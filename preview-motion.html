@@ -1518,8 +1518,6 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
 </script>
 
 <style>
-/* --- preview harness: freeze motion frames for visual check --- */
-#heroVisual.is-sealed .shroud{opacity:1}
 #heroVisual .silk-drop{
   animation:silkFall 1.1s cubic-bezier(.45,.03,.72,1) 0s forwards !important;
   animation-delay:calc(var(--t,550) * -1ms) !important;
@@ -1535,18 +1533,28 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
   animation-delay:calc(var(--t,550) * -1ms) !important;
   animation-play-state:paused !important;
 }
-#heroVisual .hv.base{opacity:.55 !important;transform:scale(1.045) rotate(-.9deg) !important}
-#heroVisual .hv.open{opacity:.55 !important;transform:scale(1.01) !important}
-#heroVisual .shroud{opacity:.35 !important}
-#heroVisual .hero-lore{opacity:0 !important}
+html.hide-fx #heroVisual .streak,html.hide-fx #heroVisual .eye-flash{display:none !important}
+html.base-only #heroVisual .hv.open{opacity:0 !important}
+html.open-only #heroVisual .hv.base{opacity:0 !important}
+html.base-only #heroVisual .hv.base{opacity:1 !important;transform:scale(1.02) !important}
+html.open-only #heroVisual .hv.open{opacity:1 !important;transform:scale(1) !important}
+html.no-shroud #heroVisual .shroud{opacity:0 !important}
+html.choice-only #heroVisual .hv.base,html.choice-only #heroVisual .hv.open{opacity:0 !important}
 </style>
 <script>
 (function(){
-  var t = new URLSearchParams(location.search).get('t') || 550;
+  var q = new URLSearchParams(location.search);
+  var t = q.get('t') || 550;
   var hv = document.getElementById('heroVisual');
   hv.style.setProperty('--t', t);
   hv.classList.add('is-sealed');
   hv.classList.add('is-awake');
+  var d = document.documentElement.classList;
+  if(q.get('fx')==='0') d.add('hide-fx');
+  if(q.get('img')==='base') d.add('base-only');
+  if(q.get('img')==='open') d.add('open-only');
+  if(q.get('img')==='none') d.add('choice-only');
+  if(q.get('shroud')==='0') d.add('no-shroud');
   var seq = document.getElementById('seqLine');
   if(seq){ seq.className='seq-line s2 on'; seq.textContent='당주 신유가 그대를 바라봅니다'; }
 })();
