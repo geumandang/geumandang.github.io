@@ -2590,6 +2590,14 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     return {d:d, a:analyze(d), ss:sipsinMap(d), natal:natalBranches(d), slots:natalSlots(d)};
   }
   function suf(s,w,wo){ return hasJong(s)?w:wo; }
+  /* 한자 간지 뒤의 조사는 한글 독음으로 고른다 (丁→정, 戊→무 …) */
+  function hjSuf(han,w,wo){
+    var i=STEM.indexOf(han);
+    if(i>=0) return suf(STEM_KR[i],w,wo);
+    var j=BR.indexOf(han);
+    if(j>=0) return suf(BR_KR[j],w,wo);
+    return suf(han,w,wo);
+  }
   function whoOf(p){ return p.name ? p.name+' 님' : '그대'; }
   function otherOf(p){ return p.partner && p.partner.name ? p.partner.name : '상대'; }
   function birthOf(p){
@@ -2627,7 +2635,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     '시시':'두 사람의 속마음끼리 부딪히오. 겉으로는 조용한데 안에서 자주 어긋나오.'
   };
   function clashScene(pa,pb,kind){
-    var s=CLASH_SCENE[pa+pb]||'두 사람의 '+pa+'자리와 '+pb+'자리가 부딪히오.';
+    var s=CLASH_SCENE[pa+pb]||('두 사람의 '+pa+'지와 '+pb+'지가 부딪히오. 그 자리에서 오는 서운함이 다른 자리로 번지지 않게 하시오.');
     if(kind==='형') return s+' 형(刑)은 시비의 자리라, 다툰 일에 옛 일까지 끌어오면 끝이 없소.';
     if(kind==='해') return s+' 해(害)는 서운함이 곪는 자리라, 말하지 않은 것이 먼저 상처를 내오.';
     if(kind==='원진') return s+' 원진(怨嗔)은 이유 없이 밉고 이유 없이 그리운 자리요. 이별과 재회가 되풀이되오.';
@@ -2721,15 +2729,15 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
   function stemHapSentence(g){
     var s1=g.A.d.day.stem, s2=g.B.d.day.stem;
     if(g.stemHap){
-      return '두 사람의 일간 <b>'+STEM[s1]+'</b>과 <b>'+STEM[s2]+'</b>는 천간합('+STEM[s1]+STEM[s2]+'合'+EL_HZ[g.stemHap]+')이오. '
+      return '두 사람의 일간 <b>'+STEM[s1]+'</b>'+hjSuf(STEM[s1],'과','와')+' <b>'+STEM[s2]+'</b>'+hjSuf(STEM[s2],'은','는')+' 천간합('+STEM[s1]+STEM[s2]+'合'+EL_HZ[g.stemHap]+')이오. '
         +'하늘에서 이미 한 몸으로 묶인 자리라, 처음 만난 날에도 오래 알던 사람처럼 느껴졌을 것이오. 함께 있는 동안 두 사람 사이에는 '+EL_HZ[g.stemHap]+'('+g.stemHap+')의 기운이 실제로 돋오.';
     }
     var k=g.stemK.kind;
-    if(k==='생아') return '상대의 일간 <b>'+STEM[s2]+'</b>이 그대의 <b>'+STEM[s1]+'</b>을 살리는 자리요. 그대가 지쳐 있을 때 상대가 먼저 물을 주는 사이요.';
-    if(k==='아생') return '그대의 일간 <b>'+STEM[s1]+'</b>이 상대의 <b>'+STEM[s2]+'</b>를 살리는 자리요. 그대가 먼저 챙기고 먼저 기다리는 사이요.';
+    if(k==='생아') return '상대의 일간 <b>'+STEM[s2]+'</b>'+hjSuf(STEM[s2],'이','가')+' 그대의 <b>'+STEM[s1]+'</b>'+hjSuf(STEM[s1],'을','를')+' 살리는 자리요. 그대가 지쳐 있을 때 상대가 먼저 물을 주는 사이요.';
+    if(k==='아생') return '그대의 일간 <b>'+STEM[s1]+'</b>'+hjSuf(STEM[s1],'이','가')+' 상대의 <b>'+STEM[s2]+'</b>'+hjSuf(STEM[s2],'을','를')+' 살리는 자리요. 그대가 먼저 챙기고 먼저 기다리는 사이요.';
     if(k==='비화') return '두 일간이 같은 '+STEM_EL[s1]+'의 기운이오. 말하지 않아도 통하는 데가 있으나, 같은 곳에서 함께 막히오.';
-    if(k==='극아') return '상대의 일간 <b>'+STEM[s2]+'</b>이 그대를 누르는 자리요. 상대는 옳은 말을 하지만 그대에게는 채찍으로 들리오.';
-    return '그대의 일간 <b>'+STEM[s1]+'</b>이 상대를 누르는 자리요. 그대는 다스리려 하고 상대는 숨으려 하오.';
+    if(k==='극아') return '상대의 일간 <b>'+STEM[s2]+'</b>'+hjSuf(STEM[s2],'이','가')+' 그대를 누르는 자리요. 상대는 옳은 말을 하지만 그대에게는 채찍으로 들리오.';
+    return '그대의 일간 <b>'+STEM[s1]+'</b>'+hjSuf(STEM[s1],'이','가')+' 상대를 누르는 자리요. 그대는 다스리려 하고 상대는 숨으려 하오.';
   }
   function relNameOf(list){
     return list.map(function(r){ return r.kind; }).join('·');
@@ -2742,7 +2750,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
       ['일지', BR[d1.day.branch]+' '+BR_KR[d1.day.branch]+' '+BR_EL[d1.day.branch], BR[d2.day.branch]+' '+BR_KR[d2.day.branch]+' '+BR_EL[d2.day.branch]],
       ['일간의 관계', g.stemHap?('천간합 · '+EL_HZ[g.stemHap]):g.stemK.text, '—'],
       ['일지의 관계', g.dayRel.length?relNameOf(g.dayRel):'부딪힘 없음', '—'],
-      ['오행 보완', g.fill1N?('상대가 '+g.fill1.map(function(x){return EL_HZ[x.el]+x.n;}).join('·')+'를 채움'):'채우는 기운 없음', g.fill2N?('내가 '+g.fill2.map(function(x){return EL_HZ[x.el]+x.n;}).join('·')+'를 채움'):'채우는 기운 없음'],
+      ['오행 보완', g.fill1N?('상대가 '+g.fill1.map(function(x){return EL_HZ[x.el]+' '+x.n+'자';}).join('·')+'를 채움'):'채우는 기운 없음', g.fill2N?('내가 '+g.fill2.map(function(x){return EL_HZ[x.el]+' '+x.n+'자';}).join('·')+'를 채움'):'채우는 기운 없음'],
       ['원국 사이', '합 '+g.hapN+' · 충 '+g.chungN+' · 형 '+g.hyeongN+' · 해 '+g.haeN+' · 원진 '+g.wonjinN, g.fulls.length?(g.fulls[0].name+' 완성'):'삼합 없음']
     ];
     var h='';
@@ -2974,7 +2982,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
         +(partnerEl&&c[partnerEl]===0?'그 기운은 밖에서 빌려 와야 하니, 그대와 다른 결의 사람이 와야 살림이 차오.'
           :partnerEl&&c[partnerEl]>=3?'그 결이 넘치니 그대와 비슷한 사람끼리 만나면 같은 곳에서 막히오.'
           :'그 결이 한 번 서는 사람과 만나면 그대의 빈자리가 채워지오.')),
-      P('배우자 자리에 앉은 '+BR[d.day.branch]+suf(BR[d.day.branch],'은','는')+' '+(YANG_BRANCH[BR[d.day.branch]]?'양지(陽支)라 관계가 빠르게 열리나 식는 것도 빠르오.':'음지(陰支)라 시작은 더디나 한 번 열면 오래 가오.')
+      P('배우자 자리에 앉은 '+BR[d.day.branch]+hjSuf(BR[d.day.branch],'은','는')+' '+(YANG_BRANCH[BR[d.day.branch]]?'양지(陽支)라 관계가 빠르게 열리나 식는 것도 빠르오.':'음지(陰支)라 시작은 더디나 한 번 열면 오래 가오.')
         +' 그 자리의 결은 '+BR_EL[d.day.branch]+'이니, 그 결을 가진 사람과 만날 때 그대의 안방이 채워지오.')
     ]));
     chs.push(CH('四','引力 — 끌리는 사람의 결','引力',[
@@ -3033,7 +3041,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     var chs=[];
     var who1=whoOf(p), who2=otherOf(p);
     chs.push(CH('一','開卷 — 두 사람의 여덟 글자','開卷',[
-      LEAD(who1+'와 '+who2+', 두 사람의 여덟 글자를 한 상에 올렸소.'),
+      LEAD(who1+suf(who1,'과','와')+' '+who2+', 두 사람의 여덟 글자를 한 상에 올렸소.'),
       P('그대의 사주는 '+fourOf(d1)+'이고, '+who2+'의 사주는 '+fourOf(d2)+'이오.'),
       P('일주는 부부의 자리요. 그대의 일주는 '+ganji(d1.day.stem,d1.day.branch)+', '+who2+'의 일주는 '+ganji(d2.day.stem,d2.day.branch)+'. 이 두 글자가 어떻게 만나는지가 이 책의 첫 물음이오.'),
       P('아래의 계산은 모두 실제 글자에서 나온 것이오 — 천간의 합, 지지의 육합과 삼합과 충과 형, 그리고 두 사람의 여덟 글자가 서로의 부족한 기운을 채우는지. 느낌이 아니라 자리로 적었소.'),
@@ -3055,22 +3063,22 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
       TB(['자리', who1, who2], rows),
       P('표에서 첫째로 볼 것은 두 사람의 用神이 서로의 원국에 있는지요. 그대의 用神은 '+EL_HZ[a1.yong]+'('+a1.yong+')이고, '+who2+'의 用神은 '+EL_HZ[a2.yong]+'('+a2.yong+')이오. 두 사람이 서로의 약을 들고 있는지, 아니면 둘 다 같은 약을 밖에서 찾아야 하는지가 아래에서 갈리오.')
     ]));
-    var dayRelNames = g.dayRel.length ? g.dayRel.map(function(r){ return r.kind+(r.el?'('+EL_HZ[r.el]+')':''); }).join('·') : '부딪히지도 얽히지도 않는 자리';
+    var dayRelNames = g.dayRel.length ? g.dayRel.map(function(r){ return r.kind+(r.el?'('+EL_HZ[r.el]+')':''); }).join('·') : '아무 관계도 없는 자리';
     var crossList = g.cross.slice(0,8).map(function(c){
-      return c.pa+'지 '+c.a+'와 '+c.pb+'지 '+c.b+' — '+c.rels.map(function(r){ return r.kind+(r.el?'('+EL_HZ[r.el]+'국)':''); }).join('·');
+      return c.pa+'지 '+c.a+suf(c.a,'과','와')+' '+c.pb+'지 '+c.b+' — '+c.rels.map(function(r){ return r.kind+(r.el?'('+EL_HZ[r.el]+'국)':''); }).join('·');
     });
     chs.push(CH('三','天干地合 — 하늘과 땅의 관계','合沖',[
       H('일간 — 하늘의 자리'),
       P(g.stemHap
-        ? '두 사람의 일간 '+STEM[d1.day.stem]+'과 '+STEM[d2.day.stem]+'는 천간합('+STEM[d1.day.stem]+STEM[d2.day.stem]+'合'+EL_HZ[g.stemHap]+')이오. 하늘에서 이미 묶인 자리라, 처음 만난 날에도 오래 알던 사람 같았을 것이오. 다만 합은 곧 매임이기도 하여, 한 사람이 숨을 곳을 잃으면 그 합이 족쇄가 되오.'
-        : '두 사람의 일간 '+STEM[d1.day.stem]+'과 '+STEM[d2.day.stem]+'은 천간합이 아니오. 대신 '+g.stemK.text+' 자리요. '
+        ? '두 사람의 일간 '+STEM[d1.day.stem]+hjSuf(STEM[d1.day.stem],'과','와')+' '+STEM[d2.day.stem]+hjSuf(STEM[d2.day.stem],'은','는')+' 천간합('+STEM[d1.day.stem]+STEM[d2.day.stem]+'合'+EL_HZ[g.stemHap]+')이오. 하늘에서 이미 묶인 자리라, 처음 만난 날에도 오래 알던 사람 같았을 것이오. 다만 합은 곧 매임이기도 하여, 한 사람이 숨을 곳을 잃으면 그 합이 족쇄가 되오.'
+        : '두 사람의 일간 '+STEM[d1.day.stem]+hjSuf(STEM[d1.day.stem],'과','와')+' '+STEM[d2.day.stem]+hjSuf(STEM[d2.day.stem],'은','는')+' 천간합이 아니오. 대신 '+g.stemK.text+' 자리요. '
           +(g.stemK.kind==='생아'?'그대가 지칠 때 '+who2+'가 먼저 물을 주오. 그대가 그 손을 당연히 여기면 그 물이 마르오.'
           :g.stemK.kind==='아생'?'그대가 먼저 챙기고 먼저 기다리는 사이요. 그대가 지치면 이 관계가 먼저 흔들리오.'
           :g.stemK.kind==='비화'?'같은 기운이라 말하지 않아도 통하는 데가 있으나, 같은 곳에서 함께 막히오.'
           :g.stemK.kind==='극아'?who2+'가 그대를 누르오. 상대는 옳은 말을 하지만 그대에게는 채찍으로 들리오.'
           :'그대가 '+who2+'를 누르오. 다스리려는 마음이 먼저 나오면 상대는 숨으오.')),
       H('일지 — 안방의 자리'),
-      P('두 사람의 일지 '+BR[d1.day.branch]+'과 '+BR[d2.day.branch]+'는 '+dayRelNames+'요. '
+      P('두 사람의 일지 — 그대의 '+BR[d1.day.branch]+hjSuf(BR[d1.day.branch],'과','와')+' '+who2+'의 '+BR[d2.day.branch]+' — 의 관계는 '+dayRelNames+'요. '
         +(g.dayRel.some(function(r){return r.kind==='육합';})?'육합은 살림의 자리가 맞물린다는 뜻이오. 같은 집에 살면 살림이 서로를 채워 주오.'
         :g.dayRel.some(function(r){return r.kind==='반합';})?'반합은 한쪽이 다른 쪽의 빈자리를 채우는 자리요. 한 사람이 먼저 손을 내밀면 기운이 완성되오.'
         :g.dayRel.some(function(r){return r.kind==='충';})?'충은 살림의 자리가 정면으로 부딪힌다는 뜻이오. 끌림이 강한 대신 같은 문제로 자주 다투오.'
@@ -3117,7 +3125,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
       });
       clashBlocks.push(P('이 자리들이 무섭게 느껴질 것이오. 그러나 충은 두 사람이 서로 다른 사람임을 알려 주는 표지요. 충을 없애려 하지 말고, 충이 터질 때 무엇을 말하지 말아야 하는지를 정해 두시오.'));
     }
-    clashBlocks.push(P('두 사람이 다투는 방식도 글자에 적혀 있소. 그대는 '+ctxTopSipsin(A)+'이 두터운 사람이라 '+(A.ss['비견']+A.ss['겁재']>=2?'맞서면 물러서지 않소':'말보다 마음에 오래 담아 두오')+'. '+who2+'는 '+ctxTopSipsin(B)+'이 두터운 사람이라 '+(B.ss['상관']>=2?'말이 먼저 나가는 버릇이 있소':'한 번에 터뜨리지 않고 모아 두오')+'. 그래서 두 사람의 싸움은 늘 같은 순서로 오오 — 한 사람이 삼키고, 다른 사람이 말하고, 삼킨 사람이 늦게 터지오.'));
+    clashBlocks.push(P('두 사람이 다투는 방식도 글자에 적혀 있소. 그대는 '+ctxTopSipsin(A)+suf(ctxTopSipsin(A),'이','가')+' 두터운 사람이라 '+(A.ss['비견']+A.ss['겁재']>=2?'맞서면 물러서지 않소':'말보다 마음에 오래 담아 두오')+'. '+who2+'는 '+ctxTopSipsin(B)+suf(ctxTopSipsin(B),'이','가')+' 두터운 사람이라 '+(B.ss['상관']>=2?'말이 먼저 나가는 버릇이 있소':'한 번에 터뜨리지 않고 모아 두오')+'. 그래서 두 사람의 싸움은 늘 같은 순서로 오오 — 한 사람이 삼키고, 다른 사람이 말하고, 삼킨 사람이 늦게 터지오.'));
     chs.push(CH('五','鬪 — 갈등이 터지는 자리','沖刑',clashBlocks));
 
     /* 재물·결혼 호흡 */
@@ -3129,7 +3137,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
       P('재성은 돈을 다루는 자리요. 그대의 재성은 '+jae1+'자, '+who2+'의 재성은 '+jae2+'자요. '
         +(jae1===jae2?'두 사람의 재성이 같으니 돈을 보는 눈도 비슷하오. 그래서 함께 모으는 데는 강하나, 둘 다 같은 곳에서 새는 것을 못 보오.'
           :'재성이 많은 쪽이 돈을 만지는 데 익숙하고, 적은 쪽이 돈을 아끼는 데 익숙하오.')
-        +' 장부를 쥘 사람은 '+moneyHolder+'요. 다만 쥐는 사람과 보는 사람을 나누어 두시오 — 한 사람이 다 쥐면 그 사람이 원망을 듣소.'),
+        +' 장부를 쥘 사람은 '+moneyHolder+suf(moneyHolder,'이오','요')+'. 다만 쥐는 사람과 보는 사람을 나누어 두시오 — 한 사람이 다 쥐면 그 사람이 원망을 듣소.'),
       P('두 사람의 살림은 '+(A.ss['식신']+A.ss['상관']>=2?'그대가 만들어 채우는 쪽':'그대가 아끼는 쪽')+'이오. 그래서 한 달에 한 번, 들어온 돈과 나간 돈을 같은 종이에 적는 날을 정하시오. 그 종이가 두 사람 사이의 신뢰를 대신하오.'),
       H('결혼과 동거의 호흡'),
       P('관성은 약속과 책임의 자리요. 그대의 관성은 '+gwan1+'자, '+who2+'의 관성은 '+gwan2+'자요. '
@@ -3360,7 +3368,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     chs.push(CH('一','今日 — 오늘의 총운','今日',[
       P(t.y+'년 '+t.m+'월 '+t.dd+'일, 오늘의 일진은 '+T.gz+'('+T.gzKr+')일이오. 그대의 일간 '+STEM[d.day.stem]+' 위로 '+STEM[T.stem]+josa(STEM[T.stem],'이','가')+' 지나가니, 오늘은 '+T.god+'의 날이오.'),
       LEAD(T.say.total),
-      P('오늘의 지지 '+BR[T.branch]+'이 그대의 원국에 어떻게 걸리는지 보시오. '+relsLine(T.rels)),
+      P('오늘의 지지 '+BR[T.branch]+hjSuf(BR[T.branch],'이','가')+' 그대의 원국에 어떻게 걸리는지 보시오. '+relsLine(T.rels)),
       P('하루의 결은 아침에 정해지오. 오늘 아침에 무엇을 먼저 했는지가 저녁의 결과를 절반쯤 정하오.')
     ]));
     var hourRows=[], hb=[];
