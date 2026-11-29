@@ -95,31 +95,31 @@ section{scroll-margin-top:96px}
 .hero-visual .hv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;
   transition:opacity 1.15s cubic-bezier(.22,1,.36,1),transform 2.4s cubic-bezier(.22,1,.36,1)}
 .hero-visual .hv.base{z-index:1}
-.hero-visual .hv.open{z-index:2;opacity:0;transform:scale(1.02);filter:blur(5px)}
-.hero-visual.is-sealed .hv.base{transform:scale(1.03)}
-/* 개안 — 빛 없이, 비단 안대가 흘러내린 자리에서 시선이 천천히 초점을 맞춘다 */
-.hero-visual.is-awake .hv.base{opacity:0;transform:scale(1.035) rotate(-1.1deg);transform-origin:52% 34%;filter:blur(1.6px) saturate(.9);
-  transition:opacity 1.25s cubic-bezier(.4,0,.6,1) .18s,transform 2.3s cubic-bezier(.22,1,.36,1),filter 1.25s ease}
-.hero-visual.is-awake .hv.open{opacity:1;transform:scale(1.005);filter:blur(0);
-  transition:opacity 1.5s cubic-bezier(.4,0,.55,1) .34s,transform 3s cubic-bezier(.22,1,.36,1),filter 1.7s cubic-bezier(.4,0,.55,1) .3s}
-/* 개안 — 검은 비단 안대가 눈앞에서 아래로 미끄러져 떨어지며 사라진다 */
-.hero-visual .silk-drop{
-  position:absolute;left:-8%;right:-8%;top:20.9%;height:9.4%;z-index:3;pointer-events:none;
-  opacity:0;transform:translateY(-6px);transform-origin:50% 14%;
-  background:
-    repeating-linear-gradient(112deg,rgba(255,255,255,.05) 0 5px,rgba(255,255,255,0) 5px 19px),
-    repeating-linear-gradient(112deg,rgba(0,0,0,.34) 0 9px,rgba(0,0,0,0) 9px 26px),
-    linear-gradient(180deg,rgba(6,6,10,0) 0%,rgba(9,9,14,.90) 12%,rgba(17,16,23,.96) 40%,rgba(10,10,15,.92) 72%,rgba(5,5,9,.70) 90%,rgba(5,5,9,0) 100%);
-  box-shadow:0 12px 30px -6px rgba(0,0,0,.75),inset 0 1px 0 rgba(240,221,178,.10);
-  filter:blur(.25px);
+.hero-visual .hv.open{
+  z-index:2;opacity:0;transform:scale(1.02);filter:blur(5px);
+  -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 45%,transparent 65%);
+          mask-image:linear-gradient(to bottom,#000 0%,#000 45%,transparent 65%);
+  -webkit-mask-size:100% 320%;
+          mask-size:100% 320%;
+  -webkit-mask-position:0 100%;
+          mask-position:0 100%;
+  -webkit-mask-repeat:no-repeat;
+          mask-repeat:no-repeat;
 }
-.hero-visual.is-awake .silk-drop{animation:silkFall 1.5s cubic-bezier(.5,.02,.66,.42) .05s forwards}
-@keyframes silkFall{
-  0%{opacity:0;transform:translateY(-8px) rotate(0deg)}
-  11%{opacity:.96;transform:translateY(3px) rotate(-.5deg)}
-  34%{opacity:.92;transform:translateY(46px) rotate(-1.5deg)}
-  64%{opacity:.60;transform:translateY(128px) rotate(-3.1deg)}
-  100%{opacity:0;transform:translateY(236px) rotate(-4.6deg)}
+.hero-visual.is-sealed .hv.base{transform:scale(1.03)}
+/* 개안 — 빛 없이, 검은 비단이 머리끝에서 얼굴로 스르륵 흘러내리듯 정면의 눈빛이 드러난다 */
+.hero-visual.is-awake .hv.base{
+  opacity:0;transform:scale(1.04) rotate(-1.1deg);transform-origin:52% 34%;
+  filter:blur(2.4px) brightness(.42) saturate(.82);
+  transition:opacity 1.3s ease-out .08s,transform 2.8s cubic-bezier(.22,1,.36,1),filter 1.3s ease-out .08s}
+.hero-visual.is-awake .hv.open{
+  opacity:1;transform:scale(1.005);
+  animation:silkReveal 1.5s cubic-bezier(.22,1,.36,1) .1s both;
+  transition:opacity .95s ease-out .1s,transform 3.2s cubic-bezier(.22,1,.36,1),filter 1.8s cubic-bezier(.4,0,.55,1) .3s}
+@keyframes silkReveal{
+  0%{opacity:0;-webkit-mask-position:0 100%;mask-position:0 100%;filter:blur(6px)}
+  16%{opacity:1}
+  100%{opacity:1;-webkit-mask-position:0 0;mask-position:0 0;filter:blur(0)}
 }
 .hero-visual .vignette{position:absolute;inset:0;pointer-events:none;z-index:7;
   background:radial-gradient(75% 62% at 50% 42%,transparent 40%,rgba(4,5,8,.62) 100%)}
@@ -133,7 +133,7 @@ section{scroll-margin-top:96px}
 }
 .hero-visual.is-sealed .shroud{opacity:1;transition:opacity .75s cubic-bezier(.22,1,.36,1)}
 .hero-visual.is-sealed .hero-lore{opacity:0}
-.hero-visual.is-awake .shroud{opacity:0;transition:opacity 1.5s cubic-bezier(.4,0,.5,1) .55s}
+.hero-visual.is-awake .shroud{opacity:0;transition:opacity 1.7s cubic-bezier(.4,0,.45,1) .45s}
 /* 단계별 문구 */
 .hero-visual .seq-line{
   position:absolute;left:0;right:0;bottom:26%;z-index:10;padding:0 20px;text-align:center;pointer-events:none;
@@ -569,7 +569,6 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
       <div class="hero-visual" id="heroVisual">
         <img class="hv base" src="./blindfold-1.png" alt="안대로 눈을 가린 금안당의 당주 신유" width="1122" height="1402">
         <img class="hv open" src="./blindfold-3-front.png" alt="안대가 떨어지고 정면을 똑바로 응시하는 금빛 눈의 당주 신유" width="1122" height="1402" aria-hidden="true">
-        <div class="silk-drop"></div>
         <div class="shroud"></div>
         <div class="vignette"></div>
         <div class="seal">金眼堂</div>
@@ -1386,8 +1385,8 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     showSeq('가려졌던 봉인이 풀립니다…','');
     await wait(reduce?90:440);
 
-    // ── 2단계 · 개안 — 검은 비단 안대가 1.5s 동안 아래로 미끄러져 떨어지고,
-    //      어둠이 걷히며 옆모습이 정면 응시로 조용히 바뀐다 (빛·섬광 없음)
+    // ── 2단계 · 개안 — 검은 비단이 머리끝에서 얼굴로 스르륵 흘러내리며 걷히고,
+    //      그 자리에서 정면 응시가 드러난다 (인위적인 띠·빛·섬광 없음)
     showSeq('당주 신유가 그대를 바라봅니다','s2');
     $hero.classList.add('is-awake');
     await wait(reduce?90:1560);
