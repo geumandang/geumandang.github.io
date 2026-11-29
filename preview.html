@@ -2354,7 +2354,10 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     var title = bookState.tier ? ('금안당 · '+bookTitle(bookState.tier)) : '금안당 · 당주 신유의 사주 풀이';
     var text = (p? (nameOr(p)+'의 ') : '')+'금안당 당주 신유가 읽은 '+(bookState.tier?bookTitle(bookState.tier):'2027 정미년 사주')+'. 아래를 열면 같은 풀이가 그대로 펼쳐집니다.';
     if(navigator.share){
-      navigator.share({ title:title, text:text, url:url }).catch(function(){});
+      navigator.share({ title:title, text:text, url:url }).catch(function(err){
+        if(err && err.name==='AbortError') return;   /* 사용자가 닫은 경우 */
+        copyPlain(url,'공유 창을 열지 못했소 · 주소를 복사했으니 카톡에 붙여 넣으시오');
+      });
       return;
     }
     copyPlain(url,'공유 주소를 복사했소 · 카톡에 붙여 넣으시오');
@@ -2378,7 +2381,8 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
         setTimeout(function(){ el('books').scrollIntoView({behavior:'smooth',block:'start'}); },120);
     }
     if(opts && opts.toast!==false)
-      toast(t>=3?'봉인이 풀렸소 · 풀패키지가 펼쳐집니다':(t===2?'봉인이 풀렸소 · 평생 운명의서까지 펼쳐집니다':'봉인이 풀렸소 · 2027 신년비책이 펼쳐집니다'));
+      var shown=Math.min(t,unlockState.tier);
+      toast(unlockState.tier>=3?'봉인이 풀렸소 · 풀패키지가 펼쳐집니다':(unlockState.tier===2?'봉인이 풀렸소 · 평생 운명의서까지 펼쳐집니다':'봉인이 풀렸소 · 2027 신년비책이 펼쳐집니다'));
     return t;
   }
 
@@ -2510,7 +2514,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     el('mOrig').textContent=pk.orig;
     el('mNote').textContent=pk.note;
     var toc='';
-    pk.toc.forEach(function(m){ toc+='<li><span>'+m[0]+'</span>'+m[1]+'</li>'; });
+    bookToc(id).forEach(function(m){ toc+='<li><span>'+m[0]+'</span>'+m[1]+'</li>'; });
     el('modalToc').innerHTML=toc;
     syncModalTo(id);
     $modal.classList.add('on'); document.body.style.overflow='hidden';
@@ -2563,6 +2567,35 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
      11. 결제·해금·복사·공유 배선
      ========================================================= */
   var modalTier=2;
+
+
+  /* 결제 시트에 보이는 목차 — 실제 서책의 장과 같은 이름 */
+  function bookToc(pkgId){
+    var tier = pkgId==='p3'?3:(pkgId==='p2'?2:1);
+    var list=[
+      ['一','開卷 — 봉인을 풀며'],
+      ['二','2027 정미년 총운'],
+      ['三','상반기 — 재물·직업·인연·몸'],
+      ['四','하반기 — 늦여름에서 겨울'],
+      ['五','정미년 열두 달'],
+      ['六','기회의 달과 주의할 달'],
+      ['七','정미년 개운 처방']
+    ];
+    if(tier>=2) list=list.concat([
+      ['八','命盤 詳解 — 타고난 여덟 글자'],
+      ['九','돈 버는 구조'],
+      ['十','타고난 자리 — 직업과 적성'],
+      ['十一','대운의 흐름'],
+      ['十二','평생 인연운']
+    ]);
+    if(tier>=3) list=list.concat([
+      ['十三','2027–2029 삼 년의 흐름'],
+      ['十四','맞춤 개운 처방 — 색·방위·수·직업'],
+      ['十五','귀인과 피할 인연'],
+      ['十六','結卷 — 당주 신유의 당부']
+    ]);
+    return list;
+  }
 
   function syncModalTo(pkgId){
     var tier = pkgId==='p3'?3:(pkgId==='p2'?2:1);
