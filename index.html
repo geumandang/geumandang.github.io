@@ -3266,7 +3266,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
       chanceBlocks.push(P('이 달의 하늘은 '+r.god+suf(r.god,'이오','요')+'. '+MONTH_SIPSIN[r.god]+' '
         +(r.rel.hap.length?'원국의 '+uniqList(r.rel.hap).join('·')+' 자리와 합하니, 사람을 거쳐 돈이 들어오오.':'')
         +(r.rel.samhap?'원국과 '+r.rel.samhap+'을 이루어 기운이 모이니, 한자리에서 크게 거둘 수 있소.':'')
-        +' 재물에 대해서는 이 한 가지만 하시오 — 미뤄 둔 청구서를 이 달에 내고, 값을 올릴 일은 이 달에 올리시오.'));
+        +r.m+'월 초순에 미뤄 둔 청구서를 내고, '+r.m+'월 하순에 값을 올릴 일을 정하시오. 이 순서를 지키면 같은 달에서도 받는 돈이 달라지오.'));
     });
     chanceBlocks.push(P('이 세 달을 놓치면 같은 문은 내년에나 다시 열리오. 달의 초순에 일을 걸고 하순에 값을 받는 순서로 움직이시오.'));
     chs.push(CH('四','2027 財路 — 재물이 트이는 달','財路',chanceBlocks));
@@ -3276,7 +3276,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
       warnBlocks.push(H(mMonth(r)+' · '+r.god));
       warnBlocks.push(P((r.rel.chung.length?'원국의 '+uniqList(r.rel.chung).join('·')+' 자리와 부딪히는 달이오. ':'')
         +'이 달에는 '+(r.god==='겁재'?'빌려주는 말과 보증이 가장 비싼 손실이 되오.':(r.god==='편관'?'예상 밖의 지출과 독촉이 오오. 값을 흥정하지 말고 정해진 것을 먼저 내시오.':'값을 깎는 말과 충동 결제를 삼가시오.'))
-        +' 계약서에 서명하기 전에 날짜와 숫자를 세 번 읽으시오.'));
+        +' '+r.m+'월에 서명할 서류가 있다면 날짜와 숫자를 세 번 읽고, 되돌릴 수 없는 계약은 이 달을 피해 다음 달로 미루시오. 이 달에 낸 돈은 돌아오지 않소.'));
     });
     warnBlocks.push(P('새는 달을 피하는 것만으로도 그해 재물의 절반이 지켜지오. 벌이는 달에 벌고, 새는 달에 지키는 것이 그대 사주의 재물법이오.'));
     chs.push(CH('五','2027 財戒 — 계약과 지출의 달','財戒',warnBlocks));
@@ -3305,8 +3305,8 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
         P('표에서 재성이 서는 십 년을 찾으시오 — '+ (function(){
           var nowAge=new Date().getFullYear()-p.y;
           var arr=ctx.dw.list.filter(function(w){ var gg=tenGod(d.day.stem,w.stem); return (gg==='정재'||gg==='편재') && (w.age+9)>=nowAge; });
-          return arr.length?(arr.map(function(w){ return w.age+'세 무렵('+ganji(w.stem,w.branch)+')'; }).join(', ')+'요'):'아직 앞으로 드러나지 않았소';
-        })() +' 그 십 년 전까지 자격과 사람을 쌓아 두어야 그때 그릇이 넘치지 않소.'),
+          return arr.length?(arr.map(function(w){ return w.age+'세 무렵('+ganji(w.stem,w.branch)+')'; }).join(', ')+'요. '):'아직 앞으로 드러나지 않았소. ';
+        })() +'그 십 년 전까지 자격과 사람을 쌓아 두어야 그때 그릇이 넘치지 않소.'),
         P('반대로 겁재와 편관이 서는 십 년은 벌이보다 지키기에 쓰시오. 그때 큰 투자를 하면 뒤의 십 년이 그 빚을 갚는 데 쓰이오.')
       ]));
       chs.push(CH('八','財庫와 負債 — 빚을 다루는 법','財庫',[
