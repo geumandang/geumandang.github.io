@@ -611,6 +611,8 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
 .bk-ch-num{font-size:10.5px;letter-spacing:.2em;color:#14100A;background:linear-gradient(180deg,#E7CB8F,#C9A45C);border-radius:2px;padding:2px 6px;flex:0 0 auto}
 .bk-ch-h h3{margin:0;font-size:16px;font-weight:600;letter-spacing:.01em;line-height:1.45;flex:1;word-break:keep-all}
 .bk-ch-han{font-size:10.5px;letter-spacing:.16em;color:var(--gold-deep);flex:0 0 auto}
+.bk-ch-tier{font-size:9.5px;letter-spacing:.12em;color:#E0C88C;border:1px solid rgba(217,182,108,.38);border-radius:2px;padding:1px 5px;flex:0 0 auto;transform:translateY(-1px)}
+.book .bk-verdict{margin:15px 0;padding:11px 13px;border:1px solid rgba(217,182,108,.42);border-left-width:3px;border-radius:2px;background:rgba(217,182,108,.055);font-size:14.2px;line-height:1.9;color:#F3E7CB;font-weight:600;letter-spacing:.005em;word-break:keep-all}
 .book p{margin:9px 0;font-size:13.8px;line-height:2.02;color:#DCD4C3;letter-spacing:.005em;word-break:keep-all;text-wrap:pretty}
 .book .bk-lead{margin:14px 0;padding:2px 0 2px 13px;border-left:2px solid rgba(217,182,108,.55);font-size:14.5px;color:var(--paper)}
 .book .bk-h{margin:20px 0 4px;font-size:12.5px;font-weight:600;letter-spacing:.1em;color:var(--gold-2);word-break:keep-all}
@@ -916,7 +918,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
         <span class="rd" aria-hidden="true"></span>
         <span class="pkg-main">
           <span class="pkg-name">2027 금안당 密書 한 권</span>
-          <span class="pkg-sub">2027년 다가올 위기와 기회</span>
+          <span class="pkg-sub">상·하반기 판정 + 올해의 금기·개운</span>
         </span>
         <span class="pkg-price">
           <span class="pct"><b>45%</b> <s>27,000원</s></span>
@@ -929,7 +931,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
         <span class="rd" aria-hidden="true"></span>
         <span class="pkg-main">
           <span class="pkg-name"><em class="badge">추천</em>密書 + 평생 운명의서</span>
-          <span class="pkg-sub">2027년 운세와 평생의 재물·직업운까지 한 번에!</span>
+          <span class="pkg-sub">월별 신호등 🟢🟡🔴 + 십 년 대운·업/부업 TOP 3</span>
         </span>
         <span class="pkg-price">
           <span class="pct"><b>50%</b> <s>59,000원</s></span>
@@ -942,7 +944,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
         <span class="rd" aria-hidden="true"></span>
         <span class="pkg-main">
           <span class="pkg-name">2027 인생 사주 풀패키지</span>
-          <span class="pkg-sub">신년운세 + 평생 운명의서 + 연애비책 전부</span>
+          <span class="pkg-sub">VIP 삼 년 비교 + 이직·계약·혼인 GO/STOP + 개운 부적</span>
         </span>
         <span class="pkg-price">
           <span class="pct"><b>55%</b> <s>89,000원</s></span>
@@ -1706,9 +1708,9 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
   var LATPEED_URLS = { tier1:'', tier2:'', tier3:'' };
   var UNLOCK_CODES = { 'GEUM2027':1, 'GEUM3Y':2, 'GEUMVIP':3 };
   var TIER_META = {
-    1:{ code:'GEUM2027', name:'2027 정미년 신년비책', price:'14,900원', short:'1단 · 신년비책', urlKey:'tier1' },
-    2:{ code:'GEUM3Y',   name:'신년비책 + 평생 운명의서', price:'29,900원', short:'2단 · +평생 운명의서', urlKey:'tier2' },
-    3:{ code:'GEUMVIP',  name:'2027 인생 사주 풀패키지', price:'39,900원', short:'3단 · +3개년·개운', urlKey:'tier3' }
+    1:{ code:'GEUM2027', name:'2027 정미년 신년비책', price:'14,900원', short:'1단 · 상·하반기 비책', urlKey:'tier1' },
+    2:{ code:'GEUM3Y',   name:'신년비책 + 월별 신호등·평생 명반', price:'29,900원', short:'2단 · 월별 신호등', urlKey:'tier2' },
+    3:{ code:'GEUMVIP',  name:'2027 인생 사주 풀패키지', price:'39,900원', short:'3단 · VIP 삼 년', urlKey:'tier3' }
   };
 
   var SAENG={목:'화',화:'토',토:'금',금:'수',수:'목'};
@@ -2120,9 +2122,17 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
   }
 
   /* =========================================================
-     8. 서책 본문 조립 — 실제 원국 값으로 문단을 만든다
+     8. 서책 본문 조립 — 여덟 글자 위에서 판정만 내린다
      ========================================================= */
-  function CH(num,title,han,blocks){ return {num:num,title:title,han:han,blocks:blocks}; }
+  function CH(title,han,blocks,tier){ return {num:'',title:title,han:han,blocks:blocks,tier:tier||1}; }
+  function numHan(n){
+    var d=['','一','二','三','四','五','六','七','八','九','十'];
+    if(n<=10) return d[n];
+    if(n<20) return '十'+d[n-10];
+    var t=Math.floor(n/10), r=n%10;
+    return d[t]+'十'+(r?d[r]:'');
+  }
+  function numChs(chs){ chs.forEach(function(ch,i){ ch.num=numHan(i+1); }); return chs; }
   /* 조사 — 받침에 따라 이/가, 을/를, 과/와, 으로/로를 고른다 */
   function hasJong(s){
     if(!s) return false;
@@ -2139,6 +2149,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
   function KV(x){ return {t:'kv',x:x}; }
   function TB(head,rows){ return {t:'table',head:head,rows:rows}; }
   function QT(x){ return {t:'quote',x:x}; }
+  function VD(x){ return {t:'verdict',x:x}; }
 
   function ganji(s,b){ return STEM[s]+BR[b]; }
   function krGanji(s,b){ return STEM_KR[s]+BR_KR[b]; }
@@ -2150,11 +2161,36 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     return bits.join(' · ');
   }
   function nameOr(p){ return p.name ? p.name+' 님' : '그대'; }
+  function age2027(p){ return Math.max(1, 2027 - p.y); }
 
   /* ---- 오행 → 몸의 자리 ---- */
   var EL_BODY={
     목:'간과 눈, 힘줄과 손톱', 화:'심장과 혈액, 얼굴빛',
     토:'위와 비장, 살과 살갗의 속', 금:'폐와 기도, 피부와 대장', 수:'콩팥과 방광, 뼈와 머리카락'
+  };
+
+  /* ---- 일간 판정 한 줄 ---- */
+  var STEM_JUDGE={
+    '甲':{one:'곧게만 서려는 큰 나무요. 굽힐 줄 모르니 바람에 먼저 꺾이오.',
+         gift:'한번 세운 방향을 끝까지 미는 힘', cut:'뿌리보다 잎을 먼저 키우오'},
+    '乙':{one:'붙잡을 곳을 아는 덩굴이오. 혼자서는 약하나 기댈 곳을 고르는 눈은 있소.',
+         gift:'사람의 마음을 읽는 촉', cut:'기댈 곳을 잘못 고르면 무너지는 것은 담장이 아니라 그대요'},
+    '丙':{one:'한낮의 해요. 숨기지 못하고, 숨겨도 다 보이오.',
+         gift:'앞에 선 사람을 끌고 가는 기세', cut:'말이 먼저 나가고 마음이 뒤따르오'},
+    '丁':{one:'바람 앞의 등불이오. 조용하나 꺼지지 않소.',
+         gift:'한 사람에게 끝까지 불을 밝히는 정성', cut:'남의 기분에 제 빛을 흔드오'},
+    '戊':{one:'자리를 지키는 산이오. 그대가 버티는 동안 세상이 그대를 의지하오.',
+         gift:'맡은 일을 끝까지 지고 가는 두터움', cut:'지키려는 마음이 지나치면 문을 닫아걸오'},
+    '己':{one:'무엇이든 받아 기르는 밭이오. 남의 일을 제 일처럼 지오.',
+         gift:'사람을 품고 살림을 꾸리는 실무', cut:'거절하지 못해 떠안은 일이 그대를 지치게 하오'},
+    '庚':{one:'아직 벼려지지 않은 원석이오. 불과 물을 겪어야 날이 서오.',
+         gift:'옳고 그름을 가르는 결단', cut:'끊어야 할 것을 오래 붙들고 있소'},
+    '辛':{one:'세공을 마친 보석이오. 값어치를 증명하려는 데 기력을 쓰오.',
+         gift:'남이 놓친 결점을 찾아내는 정밀함', cut:'제 목을 겨누는 잣대가 너무 날카롭소'},
+    '壬':{one:'길을 정하지 않고 모두를 지나가는 큰물이오.',
+         gift:'막힌 곳을 돌아가는 지혜', cut:'어디서 멈출지 몰라 발이 늦소'},
+    '癸':{one:'풀잎 끝의 이슬이오. 작은 것에서 큰 것을 보오.',
+         gift:'조용히 스며드는 관찰', cut:'혼자 삼킨 생각이 곪소'}
   };
 
   /* ---- 원국 요약 ---- */
@@ -2172,14 +2208,17 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
             yearGod:tenGod(d.day.stem, 3)}; /* 2027 정미년 천간 丁 */
   }
 
+  /* ---- 십성의 힘 ---- */
+  var GOD_SCORE={'식신':2,'정재':2,'정관':2,'정인':1,'편재':1,'비견':0,'편관':-1,'편인':-1,'상관':-1,'겁재':-2};
+  function godScore(g){ return GOD_SCORE[g]||0; }
+
   /* ---- 2027 월운 점수 ---- */
   function monthScores(ctx){
     var ms=monthsOf2027();
-    var good={'식신':2,'정재':2,'정관':2,'정인':1,'편재':1,'비견':0,'편관':-1,'편인':-1,'상관':-1,'겁재':-2};
     return ms.map(function(mo){
       var g=tenGod(ctx.d.day.stem, mo.stem);
       var rel=branchRel(mo.branch, ctx.natal);
-      var score=good[g]||0;
+      var score=godScore(g);
       if(rel.chung.length) score-=2;
       if(rel.hap.length) score+=1;
       if(rel.samhap) score+=1;
@@ -2189,444 +2228,556 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     });
   }
 
+  /* ---- 신호등 ---- */
+  function sigOf(sc){ return sc>=2?'🟢':(sc>=-0?false:false, sc>=2?'🟢':(sc>=-1?'🟡':'🔴')); }
+  function sigWord(s){ return s==='🟢'?'공격':(s==='🟡'?'관망':'멈춤'); }
+  function sigShort(s){ return s==='🟢'?'공격':(s==='🟡'?'관망':'멈춤'); }
+
   function relLine(ctx, rel){
     var bits=[];
-    if(rel.chung.length) bits.push('원국의 '+uniqList(rel.chung).join('·')+' 자리와 부딪히는 달이라 흔들림이 있소');
-    if(rel.hap.length) bits.push('원국의 '+uniqList(rel.hap).join('·')+' 자리와 손을 맞잡는 달이라 사람의 인연이 풀리오');
-    if(rel.samhap) bits.push('원국과 '+rel.samhap+'을 이루어 기운이 크게 모이는 달이오');
+    if(rel.chung.length) bits.push('원국 '+uniqList(rel.chung).join('·')+' 자리와 부딪히오');
+    if(rel.hap.length) bits.push('원국 '+uniqList(rel.hap).join('·')+' 자리와 손을 맞잡았소');
+    if(rel.samhap) bits.push('원국과 '+rel.samhap+'을 이루었소');
     return bits.length ? bits.join('. ')+'.' : '';
   }
 
-  /* ---- 반년 흐름 — 상반기(1~6월)와 하반기(7~12월)를 따로 쓴다 ---- */
-  function halfRows(ctx, from, to){
-    var rows=monthScores(ctx).filter(function(r){ return r.m>=from && r.m<=to; })
-      .sort(function(x,y){ return y.score-x.score; });
-    return { rows:rows, best:rows[0], worst:rows[rows.length-1] };
-  }
   function mRef(r){ return r.m+'월('+ganji(r.stem,r.branch)+')'; }
-  function spanLine(range, label){
-    var b=range.best, w=range.worst;
-    if(!b) return label+'은 아직 열리지 않았소.';
-    if(b.m===w.m || b.score===w.score)
-      return label+'은 기운이 고르게 놓였소. 어느 달이 크게 열리지도 닫히지도 않으니, 달을 가리지 말고 순서를 지키는 쪽이 이기오.';
-    return label+'에서 그대의 편이 되는 달은 '+mRef(b)+'요 — '+b.god+'의 하늘이라 '+HALF_ACT[b.god]+'. 반대로 '+mRef(w)+'은 누르는 달이니, 값이 큰 결정은 그 달을 피해 앞뒤로 나누어 두시오.';
+  function mLab(r){ return r.m+'월'; }
+  function sortDesc(rows){ return rows.slice().sort(function(x,y){ return y.score-x.score; }); }
+  function sortAsc(rows){ return rows.slice().sort(function(x,y){ return x.score-y.score; }); }
+  function rowsIn(rows, from, to){ return rows.filter(function(r){ return r.m>=from && r.m<=to; }); }
+  function pick(rows, gods){
+    var arr=rows.filter(function(r){ return gods.indexOf(r.god)>=0; });
+    if(!arr.length) return null;
+    return sortDesc(arr)[0];
   }
-  var HALF_ACT={
-    '비견':'제 이름을 걸고 미뤄 둔 신청을 내시오','겁재':'사람을 모으되 돈은 문서로 남기시오',
-    '식신':'손으로 만드는 일을 이 달에 시작하시오','상관':'말과 글로 이름을 내되 한 번 접어서 하시오',
-    '편재':'바깥으로 여러 길을 열어 두시오','정재':'장부와 계약을 정확히 매듭지으시오',
-    '편관':'미뤄 둔 어려운 일을 정면으로 처리하시오','정관':'서류와 시험을 이 달에 넣으시오',
-    '편인':'배운 것을 글로 남기시오','정인':'물어볼 사람에게 묻고 자격을 챙기시오'
-  };
+  function monthNames(list){ return list.map(function(r){ return r.m+'월'; }).join('·'); }
+  function sigMonths(rows, sig){
+    var a=rows.filter(function(r){ return sigOf(r.score)===sig; });
+    return monthNames(a.length?a:rows);
+  }
 
+  /* 달마다의 한 줄 주의와 할 일 — 실제 십성·합충에서 나온다 */
+  var MONTH_TODO={
+    '비견':'내 일 하나만 끝낸다','겁재':'장부부터 적는다','식신':'미룬 일을 시작한다','상관':'글과 말을 다듬는다',
+    '편재':'바깥 길을 하나 연다','정재':'청구서를 낸다','편관':'어려운 일을 정면에 둔다','정관':'서류와 시험을 넣는다',
+    '편인':'배운 것을 글로 남긴다','정인':'묻고 자격을 챙긴다'
+  };
+  function monthWarn(r){
+    var s=sigOf(r.score), bits=[];
+    if(r.rel.chung.length) bits.push('원국 '+uniqList(r.rel.chung).join('·')+' 자리와 충');
+    if(s==='🔴'){
+      if(r.god==='겁재') bits.push('돈이 샌다');
+      else if(r.god==='편관') bits.push('압박이 온다');
+      else if(r.god==='상관') bits.push('말이 화를 부른다');
+      else if(r.god==='편인') bits.push('생각만 길어진다');
+      else if(r.god==='비견') bits.push('힘만 앞선다');
+      else bits.push('문이 좁다');
+    }else if(s==='🟡'){
+      bits.push(r.rel.hap.length?'사람은 만나되 값을 정하지 말 것':'지킨다. 새로 열지 말 것');
+    }else{
+      bits.push(r.rel.hap.length?'사람을 거쳐 열린다':((r.god==='정재'||r.god==='편재')?'값을 올릴 수 있다':'밀어도 된다'));
+    }
+    return bits.join(' · ');
+  }
+  function monthTodo(r){
+    return sigOf(r.score)==='🔴' ? '닫고 정리한다' : MONTH_TODO[r.god];
+  }
+  function signalRows(rows){
+    return rows.map(function(r){
+      var s=sigOf(r.score);
+      return [mLab(r), ganji(r.stem,r.branch)+' '+krGanji(r.stem,r.branch), s+' '+sigWord(s), monthWarn(r), monthTodo(r)];
+    });
+  }
+  function sigCount(rows){
+    var c={'🟢':0,'🟡':0,'🔴':0};
+    rows.forEach(function(r){ c[sigOf(r.score)]++; });
+    return c;
+  }
+  function bestOf(rows,n){ return sortDesc(rows).slice(0,n); }
+  function worstOf(rows,n){ return sortAsc(rows).slice(0,n); }
+
+  /* ---- 반년의 계절 문장 ---- */
   function seasonFlow(ctx, half){
     var a=ctx.a;
     var els = half==='상' ? ['목','화'] : ['금','수'];
     var n = els.map(function(k){ return EL_HZ[k]+'('+k+')'; });
+    var e=(function(i){ return EZT(els[i],'',''); });
     var span = half==='상' ? '봄의 '+n[0]+'과 초여름의 '+n[1] : '가을의 '+n[0]+'과 겨울의 '+n[1];
-    var yi=els.indexOf(a.yong), gi=els.indexOf(a.gi), hi=els.indexOf(a.hee);
+    var yi=els.indexOf(a.yong), gi=els.indexOf(a.gi);
     if(yi>=0){
-      if(half==='상')
-        return span+' 가운데 '+n[yi]+'의 결이 그대에게 약이 되는 기운 그 자체요. 계절이 등 뒤에서 밀어 주는 반년이라, 겨울에 미뤄 둔 말과 서류를 이때 꺼내면 값이 붙소.'
-          +(hi>=0?' 희신 '+n[hi]+'도 같은 계절에 서니, 사람을 만나는 자리에서는 그대가 먼저 말을 거시오.':'')
-          +' 다만 계절이 도울수록 결정을 늦추는 것이 가장 큰 손실이오 — 그 도움은 이 계절 안에서만 유효하오.';
-      return span+' 가운데 '+n[yi]+'의 결이 그대에게 약이 되는 기운 그 자체라, 이 반년은 거두는 만큼 남는 반년이오. 앞 반년에 흘려보낸 것이 이 반년에 값으로 돌아오니, 거둘 때 주저하지 마시오.';
+      if(half==='상') return span+' — 계절이 그대의 약 '+EZT(els[yi],'을','를')+' 등 뒤에서 밀어 주오. 밀어 줄 때 밀지 않으면 그 힘은 남에게 간소.';
+      return span+' — 거두는 계절에 그대의 약 '+EZT(els[yi],'이','가')+' 함께 서오. 이 반년에 손에 쥔 것이 그해의 이익이오.';
     }
     if(gi>=0){
-      if(half==='상')
-        return span+' 가운데 '+n[gi]+'의 결이 그대가 눌러야 할 忌神 그 자체요. 계절이 거꾸로 부는 반년이니, 남들이 봄에 벌일 때 그대는 봄에 다지고 초여름에 확인하는 편이 낫소. 기세로 밀어붙인 일은 여름이 끝날 무렵 청구서가 되어 돌아오오.';
-      return span+' 가운데 '+n[gi]+'의 결이 그대가 눌러야 할 忌神 그 자체라, 이 반년에 욕심을 내면 겨울에 몸이 먼저 신호를 보내오. 거두되 쥐지 말고, 쥔 것을 사람과 나누어 두시오.';
+      if(half==='상') return span+' — 계절이 그대의 독 '+EZT(els[gi],'을','를')+' 함께 세우오. 남이 벌일 때 그대는 다지시오. 봄에 밀어붙인 것은 여름 끝에 청구서로 돌아오오.';
+      return span+' — 거두는 계절에 그대의 독 '+EZT(els[gi],'이','가')+' 깊어지오. 욕심을 내면 몸이 먼저 신호를 보내오.';
     }
-    if(half==='상')
-      return span+'는 그대의 用神도 忌神도 아닌 곁의 기운이오. 그래서 이 반년의 성패는 계절이 아니라 그대가 정한 순서가 가르오. 남의 속도에 맞추지 말고, 用神인 '+EL_HZ[a.yong]+'('+a.yong+')의 결을 가진 자리와 사람 곁에 시간을 두시오.';
-    return span+'는 그대의 用神도 忌神도 아니어서, 이 반년은 계절보다 정산의 순서가 값을 가르오. 무엇을 먼저 닫느냐가 무엇을 남기느냐를 정하오.';
+    if(half==='상') return span+' — 계절은 그대의 약도 독도 아니오. 그래서 이 반년은 날씨가 아니라 순서가 값을 가르오.';
+    return span+' — 계절은 중립이오. 이 반년은 버는 힘보다 닫는 순서가 값을 가르오.';
   }
 
-  /* ---- 3장 · 상반기 — 씨를 뿌리는 반년 ---- */
-  function springHalf(ctx){
-    var h=halfRows(ctx,1,6), b=h.best, w=h.worst;
-    var out=[];
-    out.push(LEAD('정미년의 앞 여섯 달은 씨를 뿌리는 반년이오. 이 반년에 무엇을 심느냐가 가을에 거둘 몫을 정하니, 서두르되 흔들리지 마시오.'));
-
-    out.push(P('먼저 계절을 보오. '+seasonFlow(ctx,'상')));
-
-    out.push(P('그다음 달을 보오. 이 여섯 달 가운데 그대의 편이 가장 두터워지는 달은 '+mRef(b)+'이고, 가장 누르는 달은 '+mRef(w)+'요. '+b.m+'월에는 '+b.god+'의 하늘이 서니 '+HALF_ACT[b.god]+'. '+w.m+'월에는 '+w.god+'의 하늘이라 그 반대로 움직이시오 — 새 일을 열지 말고, 이미 연 일의 값을 확정하고, 몸의 리듬을 먼저 세우시오. 누르는 달에 벌인 일은 여름이 지나야 값을 치르오.'));
-
-    out.push(P('이 반년에 그대가 할 일을 네 가지로 줄이면 이러하오.'));
-    out.push(UL([
-      '직장 — 새 자리를 탐하기 전에 지금 맡은 일의 이름을 분명히 하시오. 이름이 붙은 일만 다음 자리로 따라가오.',
-      '재물 — 들어온 것의 절반은 들어온 날 묶어 두시오. 봄에 들어온 돈이 초여름에 나가는 것이 흔한 버릇이오.',
-      '인연 — 사람의 수를 늘리기보다 한 사람을 깊게 만나시오. 이 반년에 만난 사람이 가을의 소개가 되오.',
-      '컨디션 — 꽃이 지고 장마가 오는 문턱에 하루를 비워 두시오. 그 하루가 여름의 반년을 버티게 하오.'
-    ]));
-    out.push(P('몸에 대해서는 한 가지만 더 적겠소. 여덟 글자에서 '+EZT(ctx.weak,'이','가')+' 얇으니 '+josa(EL_BODY[ctx.weak],'이','가')+' 계절이 바뀔 때마다 먼저 말을 걸어 오오. 그 신호를 병으로 키우지 않으려면, 이 반년에는 잠의 시각을 고정하는 것 하나만 지키면 되오.'));
-    return out;
-  }
-
-  /* ---- 4장 · 하반기 — 거두고 갈무리하는 반년 ---- */
-  function autumnHalf(ctx){
-    var a=ctx.a;
-    var all=halfRows(ctx,7,12), aut=halfRows(ctx,7,9), win=halfRows(ctx,10,12);
-    var out=[];
-    out.push(LEAD('정미년의 뒤 여섯 달은 거두고 갈무리하는 반년이오. 앞 반년에 심은 것이 이 반년에 값을 정하니, 이때는 벌이기보다 매듭짓는 쪽에 힘을 두시오.'));
-
-    out.push(H('가을 — 거두는 문 (7·8·9월)'));
-    out.push(P('7월의 未土에서 더위가 한 번 꺾이고, 8월 申金과 9월 酉金에서 金(금)이 본격으로 서오. '+spanLine(aut,'이 석 달')));
-
-    out.push(H('겨울 — 갈무리하는 문 (10·11·12월)'));
-    out.push(P('10월의 戌土에서 해가 기울고, 11월 亥水와 12월 子水에서 水(수)가 깊어지오. '+spanLine(win,'이 석 달')));
-
-    out.push(P('계절의 결은 이러하오. '+seasonFlow(ctx,'하')+' 이 여섯 달을 통틀어 가장 값이 되는 달은 '+mRef(all.best)+'이고, 가장 조심할 달은 '+mRef(all.worst)+'요.'));
-
-    out.push(P('할 일은 네 가지요.'));
-    out.push(UL([
-      '장부 — 9월에 한 번, 12월에 한 번 펼치시오. 거둔 것과 새는 것을 같은 종이에 적어야 그해의 값이 보이오.',
-      '사람 — 한 해 동안 그대의 시간을 가져간 사람과 준 사람을 적어 보시오. 내년에 곁에 둘 사람은 그 종이에서 정해지오.',
-      '약속 — 새로 열 계약은 하나로 줄이시오. 열 개를 열기보다 하나를 매듭지어야 내년이 가벼우오.',
-      '몸 — 잠의 시각을 정하고 발과 허리를 데우시오. 水가 깊은 계절에는 생각이 길어져 잠이 짧아지오.'
-    ]));
-    out.push(P('끝으로 이 반년의 태도를 한 줄로 적겠소. 거두는 일은 베는 일이 아니오. 뿌리는 남겨 두고 열매만 따야 그 밭에 내년이 오오.'));
-    return out;
-  }
   /* ---- 한 해 총운 ---- */
   function yearOverview(ctx){
     var a=ctx.a, d=ctx.d;
-    var yg=tenGod(d.day.stem,3);
+    var yg=ctx.yearGod;
     var rel=branchRel(7, ctx.natal); /* 정미년 미토 */
-    var lines=[];
-    lines.push(P('2027년은 정미년(丁未年)이오. 하늘에는 정화(丁火)가 앉고 땅에는 미토(未土)가 깔리니, 작은 불이 마른 땅 위에서 오래 타는 해요. 한 해의 하늘이 그대의 일간에게 '+josa(yg,'으로','로')+' 내려왔으니, 이 해의 물음은 늘 같은 자리에서 시작되오 — '+YEAR_TENGOD[yg]));
-    var strengthLine = a.strong
-      ? '그대의 사주는 일간을 돕는 기운이 두터운 신강(身强)한 원국이오. 넘치는 기운은 가만히 있으면 안으로 곪으니, 밖으로 흘려보내고 값으로 바꾸어야 그 해가 편안하오.'
-      : '그대의 사주는 일간을 돕는 기운이 얇은 신약(身弱)한 원국이오. 그 해의 기운을 혼자 다 지면 몸이 먼저 꺾이니, 사람과 제도에 기대는 것이 약함이 아니라 지혜요.';
-    lines.push(P(strengthLine+' '+a.why));
-    var relText='정미년의 미토(未土)는 그대의 원국과 '+(rel.chung.length?'부딪히는 자리(沖)에 있소 — '+josa(uniqList(rel.chung).join('·'),'과','와')+' 맞부딪히니 몸과 살림의 자리가 흔들리고, 그 흔들림이 오히려 묵은 것을 내려놓게 하오.':(rel.hap.length?'손을 맞잡는 자리(合)에 있소 — '+josa(uniqList(rel.hap).join('·'),'과','와')+' 합하니 사람이 모이고 일이 풀리는 쪽으로 흐르오.':'직접 부딪히지도 얽히지도 않는 자리에 있소. 그래서 이 해는 밖에서 오는 사건보다 그대가 정한 방향이 결과를 가르오.'));
-    lines.push(P(relText));
-    var yongLine='이 해에 그대가 써야 할 기운은 '+EL_HZ[a.yong]+'('+a.yong+')요. 그 기운을 어디서 만나고 어떻게 들이는지는 일곱째 장의 처방에 적었소. 여기서는 한 가지만 더 적겠소. 해의 문은 2월 4일 무렵 열리고, 여름의 문은 8월 7일 무렵 바뀌오 — 그 두 무렵에 몸과 살림의 자리를 한 번씩 정리하면, 그 정리가 열두 달의 바탕이 되오.';
-    lines.push(P(yongLine));
-    return lines;
+    var out=[];
+    out.push(P('2027년은 정미년(丁未年)이오. 하늘에 丁火, 땅에 未土 — 작은 불이 마른 땅 위에서 오래 타는 해요.'));
+    out.push(P('그대의 일간에게 이 해의 하늘은 '+josa(yg,'으로','로')+' 내려왔소. '+YEAR_TENGOD[yg]));
+    var ms=monthScores(ctx), b=bestOf(ms,2), w=worstOf(ms,2);
+    out.push(VD('2027년, 그대의 문은 '+monthNames(b)+'에 열리고 '+sigMonths(ms,'🔴')+'에 닫히오. 그 사이에 그해의 것이 다 오가오.'));
+    out.push(P('그대의 사주는 '+(a.strong?'일간을 돕는 기운이 '+a.support+'자 — 넘치는 신강(身强)이오. 넘치는 것을 안에 두면 곪소.':'일간을 돕는 기운이 '+a.support+'자 — 모자라는 신약(身弱)이오. 혼자 다 지면 몸이 먼저 꺾이오.')));
+    out.push(P((rel.chung.length
+      ? '미토(未土)가 원국의 '+uniqList(rel.chung).join('·')+' 자리와 정면으로 부딪히오. 몸과 살림의 자리가 흔들리고, 그 흔들림이 묵은 것을 내려놓게 하오.'
+      : rel.hap.length
+      ? '미토(未土)가 원국의 '+uniqList(rel.hap).join('·')+' 자리와 손을 맞잡았소. 사람을 거쳐 일이 풀리고, 풀린 일이 값이 되오.'
+      : '미토(未土)는 원국과 부딪히지도 얽히지도 않소. 밖에서 오는 사건보다 그대가 정한 방향이 결과를 가르오.')));
+    out.push(P('이 해에 그대가 써야 할 기운은 '+EL_HZ[a.yong]+'('+a.yong+') 하나요. 해의 문은 2월 4일 무렵 열리고, 여름의 문은 8월 7일 무렵 바뀌오. 그 두 날에 몸과 살림을 한 번씩 정리하시오.'));
+    return out;
   }
 
-  /* ---- 열두 달 ---- */
-  function monthChapter(ctx){
-    var rows=monthScores(ctx), blocks=[];
-    var good=rows.slice().sort(function(x,y){ return y.score-x.score; });
-    var best=good.slice(0,2).map(function(r){ return r.m; });
-    var worst=good.slice(-2).map(function(r){ return r.m; });
-    rows.forEach(function(r){
-      var tag = best.indexOf(r.m)>=0 ? ' · 기회의 달' : (worst.indexOf(r.m)>=0 ? ' · 주의할 달' : '');
-      var rel=relLine(ctx,r.rel);
-      blocks.push(H(r.m+'월 · '+ganji(r.stem,r.branch)+' ('+krGanji(r.stem,r.branch)+')'+tag));
-      blocks.push(P(MONTH_BASE[r.m]+' 이 달의 하늘은 '+r.god+'이오. '+MONTH_SIPSIN[r.god]+(rel?' '+rel:'')));
-    });
-    return { blocks:blocks, best:best, worst:worst };
-  }
-
-  /* ---- 개운 처방 — 이 해를 건너는 법 ---- */
-  function remedyChapter(ctx){
-    var a=ctx.a, r=EL_REMEDY[a.yong];
-    var rel=branchRel(7, ctx.natal); /* 정미년 미토 */
-    var rows=[['用神', EL_HZ[a.yong]+' '+a.yong+' — '+r.color],
-              ['方位', r.dir],
-              ['數', r.num],
-              ['味', r.taste],
-              ['物件', r.item],
-              ['業', r.job],
-              ['處', r.place]];
-    var yearLine;
-    if(rel.chung.length)
-      yearLine='올해의 미토(未土)가 그대의 원국 '+uniqList(rel.chung).join('·')+' 자리와 부딪히니, 이 해의 처방은 무엇을 더하는 일보다 흔들리는 자리를 붙잡는 일이 되오. 서명과 이사처럼 되돌리기 어려운 일은 그 흔들림이 지나간 뒤로 미루고, 잠과 밥의 시각을 먼저 고정하시오.';
-    else if(rel.hap.length)
-      yearLine='올해의 미토(未土)가 그대의 원국 '+uniqList(rel.hap).join('·')+' 자리와 손을 맞잡으니, 사람을 거쳐 들어오는 기운이 크오. 그래서 이 해의 개운은 혼자 하는 쪽보다 함께 하는 쪽에 힘이 실리오 — 같은 색을 나누어 입고, 같은 자리에 함께 모이는 사람이 그대의 약이 되오.';
-    else
-      yearLine='올해의 미토(未土)는 그대의 원국과 부딪히지도 얽히지도 않소. 그래서 이 해의 처방은 사건을 막는 부적이 아니라, 그대가 정한 방향을 열두 달 동안 흔들리지 않게 붙잡아 주는 일이오.';
-    return [
-      P('개운(開運)이란 부적을 사서 붙이는 일이 아니라, 부족한 기운을 생활의 자리에 되돌려 놓는 일이오. 그대의 사주에서 가장 얇은 자리는 '+EZT(ctx.weak,'이','가')+'고, 그대에게 약이 되는 기운은 '+EL_HZ[a.yong]+'('+a.yong+')요.'),
-      KV(rows),
-      P(yearLine),
-      P('입에 들이시오. '+r.taste+'. 이 맛은 그대의 기운을 데우나 날마다 과하면 도리어 화가 되니, 하루 한 번 밥상 위에서만 만나시오. 손 가까이에는 '+josa(r.item,'을','를')+' 두고, 시간은 '+r.place+'에서 보내시오. 흉을 보러 가는 자리보다 그 자리에서 보내는 한 시간이 그대의 기운을 되돌리오.'),
-      P('몸에 익히시오. '+r.habit+' 이 하나는 값이 들지 않으면서 그대의 여덟 글자를 고치는 일이오. 한 해를 이어 가면 사람이 먼저 그 변화를 알아보오.')
-    ];
-  }
   /* =========================================================
-     2단계 — 평생 원국
+     1단 — 상·하반기 핵심 비책
      ========================================================= */
-  function moneyStructure(ctx){
+  function openingChapter(ctx,p){
+    var a=ctx.a, d=ctx.d;
+    var sj=STEM_JUDGE[STEM[d.day.stem]];
+    var elCount=EL.map(function(k){ return EL_HZ[k]+' '+d.counts[k]; }).join(' · ');
+    var out=[];
+    out.push(P(nameOr(p)+'의 여덟 글자를 받았소. '+birthLine(p)+'.'));
+    out.push(P('년주 '+ganji(d.year.stem,d.year.branch)+' · 월주 '+ganji(d.month.stem,d.month.branch)+' · 일주 '+ganji(d.day.stem,d.day.branch)+(d.hour?' · 시주 '+ganji(d.hour.stem,d.hour.branch):' · 시주 미상')+'. 오행은 '+elCount+'요.'));
+    out.push(VD('판정은 하나요. '+(a.strong
+      ? '그대는 기운이 넘치는 사주요. 넘치는 기운을 안에 두면 곪소. 밖으로 흘려 값으로 바꾸는 '+EL_HZ[a.yong]+'('+a.yong+') 하나면 이 사주는 무기가 되오.'
+      : '그대는 기운이 얇은 사주요. 혼자 다 지면 몸이 먼저 꺾이오. '+EL_HZ[a.yong]+'('+a.yong+')을 채워 주는 사람과 자리를 곁에 두시오. 그것은 위로가 아니라 조건이오.')));
+    out.push(P('일간은 '+STEM[d.day.stem]+'('+STEM_DEEP[STEM[d.day.stem]].kr+'). '+sj.one));
+    out.push(P('무기는 '+josa(sj.gift,'이오','요')+'. 약점은 정해져 있소. '+sj.cut+'.'));
+    out.push(P('약은 '+EL_HZ[a.yong]+'('+a.yong+'), 독은 '+EL_HZ[a.gi]+'('+a.gi+')이오. 이 책의 모든 판정은 그 둘 위에 서 있소.'));
+    out.push(QT('쓸데없는 말은 덜겠소. 여기서부터는 판정만 적소.'));
+    return out;
+  }
+
+  function halfChapter(ctx, half){
+    var a=ctx.a;
+    var all=monthScores(ctx);
+    var rows=half==='상'?rowsIn(all,1,6):rowsIn(all,7,12);
+    var b=bestOf(rows,2), w=worstOf(rows,2);
+    var money=pick(rows,['정재','편재','식신']);
+    var moneyLow=sortAsc(rows.filter(function(r){ return r.god==='겁재'||r.rel.chung.length; }))[0]||sortAsc(rows)[0];
+    var work=pick(rows,['정관','편관']);
+    var love=pick(rows,['정재','정관','편재'])||b[0];
+    var loveHap=rows.filter(function(r){ return r.rel.hap.length; })[0];
+    var bodyLow=sortAsc(rows)[0];
+    var out=[];
+    if(half==='상'){
+      out.push(LEAD('1월부터 6월. 씨를 뿌리는 반년이오. 뿌리지 않은 것은 가을에도 없소.'));
+      out.push(H('흐름 — 1~6월'));
+      out.push(P('이 반년에 그대의 편이 두터운 달은 '+mRef(b[0])+'과 '+mRef(b[1])+'이오. 누르는 달은 '+mRef(w[1])+'과 '+mRef(w[0])+'요.'));
+      out.push(P(seasonFlow(ctx,'상')));
+      out.push(H('재물'));
+      out.push(P((money?('재물의 문은 '+mRef(money)+'에 열리오 — '+money.god+'의 하늘이다. 값을 올릴 일은 그 달에 올리시오.'):'이 반년에 재물의 문은 크게 열리지 않소. 벌기보다 지키는 쪽으로 두시오.')
+        +(moneyLow?' 반대로 '+mRef(moneyLow)+'에 돈이 새오. 서명과 큰 결제는 그 달 앞뒤로 나누시오.':'')));
+      out.push(H('일'));
+      out.push(P(((work?('일은 '+mRef(work)+'에 정면으로 미시오 — '+josa(work.god,'이','가')+' 서는 달이오. '+MONTH_SIPSIN[work.god]):'일에서 밀어붙일 달은 이 반년에 없소. 맡은 일의 값을 확정하는 데 반년을 쓰시오.'))
+        +' 새 자리를 탐하기 전에 지금 맡은 일의 이름을 먼저 분명히 하시오. 이름이 붙은 일만 다음 자리로 따라가오.'));
+      out.push(H('인연'));
+      out.push(P((loveHap?('사람의 문은 '+mRef(loveHap)+'에 열리오 — 원국과 합이 걸린 달이다. 그 달에 만난 사람이 가을의 소개가 되오.'):'이 반년에 사람의 문은 크게 열리지 않소. 수를 늘리지 말고 한 사람을 깊게 만나시오.')
+        +' 그대의 인연성은 '+EZT(ctx.p.gender==='여'?a.gwan:a.jae,'이오','요')+'. 그 결을 가진 사람이 먼저 말을 걸어 올 것이오.'));
+      out.push(H('몸'));
+      out.push(P('여덟 글자에서 '+EZT(ctx.weak,'이','가')+' 얇으니 '+josa(EL_BODY[ctx.weak],'이','가')+' 계절이 바뀔 때마다 먼저 신호를 보내오. '+mRef(bodyLow)+'에는 그 신호가 가장 크오.'));
+      out.push(P('이 반년에 그대가 지킬 것은 하나요. 잠의 시각을 고정하시오. 그 하나가 여름의 반년을 버티게 하오.'));
+      out.push(VD('이 반년의 판정 — '+b[0].m+'월과 '+b[1].m+'월에 걸고, '+w[0].m+'월과 '+w[1].m+'월에는 아무것도 열지 마시오.'));
+    }else{
+      out.push(LEAD('7월부터 12월. 거두고 갈무리하는 반년이오. 이때는 벌이기보다 매듭짓는 쪽에 힘을 두시오.'));
+      out.push(H('수확 — 7·8·9월'));
+      var aut=rowsIn(all,7,9), autB=bestOf(aut,1)[0];
+      out.push(P('7월 未土에서 더위가 한 번 꺾이고, 8월 申金과 9월 酉金에서 金이 본격으로 서오. '+seasonFlow(ctx,'하')));
+      out.push(P('이 석 달에 거둘 것이 정해지오. '+(autB?mRef(autB)+'이 그 가운데 가장 넓은 문이오 — '+autB.god+'의 하늘이라 '+MONTH_TODO[autB.god]+'.':'')));
+      out.push(H('정산 — 10·11·12월'));
+      var win=rowsIn(all,10,12), winB=bestOf(win,1)[0], winW=sortAsc(win)[0];
+      out.push(P('10월 戌土에서 해가 기울고, 11월 亥水와 12월 子水에서 水가 깊어지오. '+mRef(winB)+'에 장부를 한 번, '+mRef(winW)+'에 한 번 더 펼치시오.'));
+      out.push(P('거둔 것과 새는 것을 같은 종이에 적으시오. 그 종이가 없으면 이 반년은 지나가고 아무것도 남지 않소.'));
+      out.push(H('경계'));
+      out.push(P('이 반년에 가장 큰 손실은 욕심이 아니라 미룬 서명이오. '+(w[0]?'특히 '+mRef(w[0])+'과 '+mRef(w[1])+'에는 새 계약을 하나로 줄이시오.':'새 계약은 하나로 줄이시오.')
+        +' 열 개를 열기보다 하나를 매듭지어야 내년이 가벼우오.'));
+      out.push(P('몸은 水가 깊은 계절에 먼저 늙소. 잠의 시각을 정하고 발과 허리를 데우시오. '+EZT(ctx.weak,'이','가')+' 얇으니 '+josa(EL_BODY[ctx.weak],'을','를')+' 겨울 내내 살피시오.'));
+      out.push(VD('이 반년의 판정 — '+w[0].m+'월 전에 매듭을 짓고, '+b[0].m+'월에 값을 확정하시오. 거두는 일은 베는 일이 아니오.'));
+    }
+    return out;
+  }
+
+  function tabooChapter(ctx,p){
+    var a=ctx.a;
+    var ms=monthScores(ctx);
+    var w=worstOf(ms,2);
+    var gi=EL_REMEDY[a.gi];
+    var out=[];
+    out.push(P('올해 그대가 하면 안 되는 것은 셋이오.'));
+    out.push(UL([
+      '금기 하나 — '+mRef(w[0])+'과 '+mRef(w[1])+'에 서명하지 마시오. 그 두 달에 낸 서명은 그해의 이익을 그 두 달에 다 가져가오.',
+      '금기 둘 — '+EL_HZ[a.gi]+'('+a.gi+')의 결이 두터운 사람과 보증·대여로 얽히지 마시오. '+gi.job+' 쪽 사람과 돈 이야기를 할 때는 문서를 먼저 꺼내시오.',
+      '금기 셋 — '+(ctx.ss['겁재']>=2?'사람을 모아 크게 한 번에 거두려는 마음을 버리시오. 그대의 사주는 나눠 가지는 쪽에서 새오.':(ctx.ss['상관']>=2?'옳은 말을 즉석에서 꺼내지 마시오. 그대의 말은 맞고, 맞는 말이 사람을 잃게 하오.':'몸의 신호를 미루지 마시오. '+josa(EL_BODY[ctx.weak],'이','가')+' 먼저 보내는 신호는 경고가 아니라 청구서요.'))
+    ]));
+    out.push(P('개운은 한 줄이오. '+EL_REMEDY[a.yong].color+' 계열을 몸에 하나, '+EL_REMEDY[a.yong].dir+' 쪽에 자리를 하나, 숫자 '+EL_REMEDY[a.yong].num+'을 하나. 값은 들지 않소.'));
+    out.push(P('그리고 '+EL_REMEDY[a.yong].taste.split(' — ')[0]+'을 하루 한 번 입에 드시오. 약은 비싼 것이 아니라 매일 하는 것이오.'));
+    out.push(QT('운은 고르는 것이 아니라 피하는 것이오. 피한 만큼 남소. — 금안당 당주 신유'));
+    return out;
+  }
+
+  /* =========================================================
+     2단 — 월별 신호등 · 십 년 대운 · 돈의 구조 · 업·부업 · 인연
+     ========================================================= */
+  function tier2OpenChapter(ctx,p){
+    var a=ctx.a;
+    var ms=monthScores(ctx), b=bestOf(ms,2), w=worstOf(ms,3), sc=sigCount(ms);
+    var age=age2027(p), cur=currentDaewoon(ctx,age);
+    var M=moneyStructureOf(ctx);
+    var T=careerTop3(ctx);
+    var A=avoidTypes(ctx);
+    var out=[];
+    out.push(LEAD('1단에서 그대는 문이 어디인지까지만 보았소. 2단은 그 문이 언제 닫히는지, 무엇으로 벌고 누구를 피할지를 적소.'));
+    out.push(P('새로 여는 것은 넷이오 — 열두 달의 신호등, 십 년 대운의 타임라인, 돈이 들어오는 구조와 업·부업 셋, 그리고 피해야 할 인연의 유형이오.'));
+    out.push(VD('2027년 그대에게 열린 달은 '+monthNames(b)+' — 두 달이오. 나머지 열 달은 지키거나 멈추는 데 쓰시오.'));
+    out.push(P('닫힌 달은 '+sigMonths(ms,'🔴')+'이오. 그 달에 서명하면 그해의 이익이 그 달에 다 나가오.'));
+    out.push(P('열두 달의 신호는 🟢 '+sc['🟢']+' · 🟡 '+sc['🟡']+' · 🔴 '+sc['🔴']+'이오. 초록이 셋을 넘지 않는 해는 벌이보다 지키기가 답이오.'));
+    out.push(P('지금 그대는 '+age+'세, '+ganji(cur.stem,cur.branch)+' 대운의 '+(age-cur.age)+'년째요. 이 계절에 벌인 것은 이 계절 안에서 거두어야 하오.'));
+    out.push(P('돈은 '+josa(M.kind,'으로','로')+' 들어오고, 업은 '+T[0][1]+', 피할 인연은 '+A[0][0]+'이오. 아래 네 장에 근거를 적었소.'));
+    out.push(QT('문이 어디인지 아는 것과, 그 문이 언제 닫히는지 아는 것은 다른 일이오.'));
+    return out;
+  }
+
+  function currentDaewoon(ctx,age){
+    var list=ctx.dw.list;
+    for(var i=0;i<list.length;i++){
+      if(age>=list[i].age && age<=list[i].age+9) return list[i];
+    }
+    return age<list[0].age ? list[0] : list[list.length-1];
+  }
+
+  function signalChapter(ctx){
+    var ms=monthScores(ctx), b=bestOf(ms,2), w=worstOf(ms,2), sc=sigCount(ms);
+    var out=[];
+    out.push(LEAD('열두 달을 신호로 적었소. 초록에서 걸고, 붉은 데서 멈추시오.'));
+    out.push(TB(['달','간지','신호','한 줄 주의','할 일'], signalRows(ms)));
+    out.push(P('🟢 공격 — 움직여도 된다. 🟡 관망 — 지킨다. 🔴 멈춤 — 서명·이직·큰돈을 두지 않는다.'));
+    out.push(P('이 해의 초록은 '+sc['🟢']+'달, 노랑은 '+sc['🟡']+'달, 붉음은 '+sc['🔴']+'달이오. 초록이 노랑보다 적은 해는 그 자체로 경고요 — 벌이보다 지키기가 답이오.'));
+    out.push(P('가장 센 초록은 '+mRef(b[0])+'이오. 값을 올릴 일은 그 달에 올리고, 사람을 만날 일은 '+mRef(b[1])+'에 두시오.'));
+    out.push(P('붉은 달은 '+sigMonths(ms,'🔴')+'이오. 그 가운데 '+mRef(w[0])+'이 가장 무겁소. '+(w[0].rel.chung.length?'원국 '+uniqList(w[0].rel.chung).join('·')+' 자리를 때리는 달이라 몸과 살림이 함께 흔들리오.':'그 달의 하늘이 그대를 누르오.')));
+    out.push(VD(mLab(w[0])+' — 이 달은 움직이지 마시오. 손해가 문 밖에 서 있소.'));
+    return out;
+  }
+
+  function daewoonChapter(ctx,p){
+    var d=ctx.d, a=ctx.a;
+    var age=age2027(p), cur=currentDaewoon(ctx,age);
+    var rows=ctx.dw.list.map(function(w){
+      var g=tenGod(d.day.stem,w.stem);
+      var sc=godScore(g);
+      if(STEM_EL[w.stem]===a.yong) sc+=1;
+      if(STEM_EL[w.stem]===a.gi) sc-=1;
+      var s=sigOf(sc);
+      return [w.age+'–'+(w.age+9)+'세', ganji(w.stem,w.branch)+' '+krGanji(w.stem,w.branch), g, s+' '+sigWord(s), DAEWOON_TEXT[g]];
+    });
+    var good=ctx.dw.list.filter(function(w){ var g=tenGod(d.day.stem,w.stem); return STEM_EL[w.stem]===a.yong || g==='정재' || g==='정관'; });
+    var bad=ctx.dw.list.filter(function(w){ var g=tenGod(d.day.stem,w.stem); return STEM_EL[w.stem]===a.gi || g==='겁재' || g==='편관'; });
+    var next=ctx.dw.list[ctx.dw.list.indexOf(cur)+1];
+    var out=[];
+    out.push(P('대운은 십 년마다 바뀌는 계절이오. 계절이 틀리면 재주도 값이 없소.'));
+    out.push(P((ctx.dw.known
+      ? (ctx.dw.forward?'그대는 월주에서 순행(順行)으로 대운을 놓았소. 시간이 흐르며 기운이 앞으로 밀고 가오.':'그대는 월주에서 역행(逆行)으로 대운을 놓았소. 시간이 흐르며 묵은 것을 거두어 가오.')
+      : '성별을 적지 않으셨으므로 순행으로 놓았소. 여성이라면 이 표의 순서가 뒤집히오.')));
+    out.push(P('첫 대운은 만 '+ctx.dw.startAge+'세에 열리고, 이후 십 년마다 계절이 바뀌오.'));
+    out.push(TB(['나이','간지','십성','신호','그 십 년의 판정'], rows));
+    out.push(P('그대가 지금 서 있는 계절은 '+ganji(cur.stem,cur.branch)+'('+tenGod(d.day.stem,cur.stem)+')요. '+DAEWOON_TEXT[tenGod(d.day.stem,cur.stem)]));
+    if(next) out.push(P('다음 계절은 '+ganji(next.stem,next.branch)+'('+tenGod(d.day.stem,next.stem)+') — '+next.age+'세부터요. '+DAEWOON_TEXT[tenGod(d.day.stem,next.stem)]));
+    out.push(P(good.length?('값이 트이는 계절은 '+good.map(function(w){ return w.age+'세('+ganji(w.stem,w.branch)+')'; }).join(', ')+'이오. 그 계절이 오기 전에 자격과 사람을 쌓아 두어야 그릇이 넘치지 않소.'):'재성이 크게 서는 계절은 아직 앞에 없소. 그릇을 넓히는 일이 먼저요.'));
+    out.push(P(bad.length?('몸이 먼저 꺾이는 계절은 '+bad.map(function(w){ return w.age+'세'; }).join(', ')+'이오. 그때는 벌이를 늘리지 말고 나가는 것을 줄이시오.'):'크게 눌리는 계절은 두드러지지 않소.'));
+    return out;
+  }
+
+  /* 돈의 구조 */
+  function moneyStructureOf(ctx){
     var a=ctx.a, d=ctx.d, c=d.counts;
     var jae=c[a.jae], sik=c[a.sik]+c[SAENG[a.me]], inC=c[a.inEl], bi=c[a.me];
     var warehouses=ctx.natal.filter(function(b){ return ['진','술','축','미'].indexOf(b)>=0; });
+    var kind, line;
+    if(sik>=2 && jae>=1){ kind='식신생재(食神生財)'; line='손으로 만든 것이 값이 되는 구조요. 만든 것을 그날 팔아야 돈이 붙소.'; }
+    else if(jae>=3){ kind='재다신약(財多身弱)'; line='돈이 여러 길로 들어오나 그만큼 여러 길로 새오. 버는 재주보다 지키는 장부가 그대의 재산이오.'; }
+    else if(bi>=3 && jae>=1){ kind='비겁쟁재(比劫爭財)'; line='사람이 늘면 돈이 나가는 구조요. 동업과 보증은 지분을 문서로 남기는 조건에서만 하시오.'; }
+    else if(inC>=2 && jae>=1){ kind='인성감재(印星監財)'; line='이름과 자격이 값을 만드는 구조요. 싼 일을 많이 하기보다 귀한 일을 적게 하시오.'; }
+    else if(jae===0){ kind='무재(無財)'; line='재성이 겉에 없소. 돈이 제 손으로 걸어오지 않고, 남이 맡긴 일과 이름이 값이 되어 들어오오.'; }
+    else { kind='정재(正財)'; line='벌어들인 만큼 쌓는 구조요. 크게 벌지 않으나 새지도 않소.'; }
+    return {kind:kind,line:line,jae:jae,sik:sik,bi:bi,inC:inC,warehouses:warehouses};
+  }
+
+  function moneyChapter(ctx,p){
+    var a=ctx.a, d=ctx.d;
+    var M=moneyStructureOf(ctx);
+    var jaeAges=ctx.dw.list.filter(function(w){ return tenGod(d.day.stem,w.stem)===a.jae; }).map(function(w){ return w.age+'세'; });
     var out=[];
-    var kind;
-    if(sik>=2 && jae>=1) kind='식신생재(食神生財)';
-    else if(jae>=2) kind='재다신약(財多身弱)의 결';
-    else if(inC>=2) kind='인성(印星)이 재물을 감싸는 결';
-    else if(bi>=3) kind='비겁(比劫)이 재물을 나누는 결';
-    else if(jae===0) kind='재성(財星)이 숨은 결';
-    else kind='정재(正財)가 천천히 쌓이는 결';
-    out.push(P('그대의 돈 버는 구조를 한 마디로 부르면 이러하오 — '+kind+'. '+(jae===0
-      ? '재성이 겉으로 드러나지 않았다고 하여 재물이 없는 것이 아니오. 이 사주는 돈이 제 손으로 걸어오지 않고, 남이 맡긴 일과 이름이 값이 되어 들어오오. 그래서 값싼 일을 많이 하는 것이 가장 크게 손해 보는 길이오.'
-      : jae>=3
-      ? '재성이 여러 자리에 흩어져 있으니 돈이 여러 길로 들어오나, 그만큼 여러 길로 새어 나가오. 버는 재주보다 지키는 장부가 그대의 진짜 재산이오.'
-      : '재성이 한두 자리에 단단히 앉았으니 크게 벌지 않으나 새지도 않소. 서른 중반까지 쌓은 것이 서른 후반에 집이 되오.')));
-    out.push(P('둘째, 재고(財庫)를 보오. '+(warehouses.length
-      ? '그대의 원국에는 '+warehouses.join('·')+'의 창고가 '+warehouses.length+'자 있소. 창고가 있는 사주는 벌어도 남기고, 남긴 것이 오래 굳소. 다만 창고는 열어 본 사람만이 쓸 수 있으니, 일 년에 한 번은 장부와 통장을 함께 펼쳐 보시오.'
-      : '그대의 원국에는 축·진·술·미의 창고가 없소. 벌어도 모이지 않는 사주라고들 말하나, 그릇이 얕은 것이 아니라 물이 흐르는 사주요. 저축과 보험처럼 흐름을 막아 두는 장치가 그대에게는 창고의 몫을 하오.')));
-    var jaeAges=ctx.dw.list.filter(function(w){ return tenGod(d.day.stem,w.stem)===a.jae; }).map(function(w){ return w.age+'세 전후'; });
-    out.push(P('셋째, 재물이 트이는 때를 보오. '+(jaeAges.length
-      ? '그대의 대운에서 재성이 서는 십 년은 '+jaeAges.join(', ')+'요. 그 십 년에는 벌이의 그릇이 달라지니, 그 전까지 자격과 사람을 쌓아 두어야 하오.'
-      : '그대의 대운에는 재성이 크게 서는 십 년이 아직 드러나지 않았소. 그렇다고 재물이 늦는 것이 아니라, 벌이의 그릇을 넓히는 일이 먼저인 사주요. 그릇이 넓으면 어떤 대운이 와도 물이 넘치지 않소.')));
-    out.push(P('넷째, 새는 곳을 막으시오. '+(a.gi?EL_HZ[a.gi]+'('+a.gi+')의 기운이 두꺼운 사람과의 자리에서는 보증과 대여를 삼가시오. ':'')+'그대의 사주에서 돈은 버는 순간보다 지키는 순간에 갈리오.'));
+    out.push(VD('그대의 돈은 '+M.kind+'이오. '+M.line));
+    out.push(P('재성 '+M.jae+'자, 식상 '+M.sik+'자, 비겁 '+M.bi+'자요. '+(M.sik>=1&&M.jae>=1?'만드는 손과 받는 그릇이 함께 있소. 앉아서 월급만 받기에는 아까운 구조요.':(M.jae===0?'만드는 손은 있으나 재성이 겉에 없소. 값을 그대가 정하지 않으면 남이 정하오.':'받는 그릇은 있으나 만드는 손이 얇소. 중개와 유통에서 그대의 몫이 생기오.'))));
+    out.push(P(M.warehouses.length
+      ? '재고(財庫)는 '+M.warehouses.join('·')+'에 '+M.warehouses.length+'자요. 벌어도 남기는 사주요. 다만 창고는 열어 본 사람만 쓰오 — 일 년에 한 번 장부와 통장을 함께 펼치시오.'
+      : '원국에 창고가 없소. 벌어도 모이지 않는 것이 아니라 물이 흐르는 구조요. 저축과 보험이 창고의 몫을 하오.'));
+    out.push(P('새는 곳은 정해져 있소. '+EL_HZ[a.gi]+'('+a.gi+')의 결이 두터운 사람 앞에서 보증과 대여를 하오. 그 자리가 그대의 가장 비싼 손실이오.'));
+    out.push(P(jaeAges.length
+      ? '재성이 서는 대운은 '+jaeAges.join(', ')+'요. 그 전까지 자격과 사람을 쌓아 두어야 그 계절에 그릇이 넘치지 않소.'
+      : '재성이 크게 서는 대운은 아직 드러나지 않았소. 그릇을 넓히는 일이 먼저요. 그릇이 넓으면 어느 계절이 와도 물이 넘치지 않소.'));
     return out;
   }
 
-  var WORK_TEXT={
-    목:'자라고 늘어나는 일 — 기획·교육·출판처럼 시간이 지나며 값이 커지는 쪽',
-    화:'드러나고 알려지는 일 — 홍보·방송·영업처럼 사람의 눈을 거치는 쪽',
-    토:'자리를 잡고 잇는 일 — 행정·중개·유통처럼 사람과 사람 사이를 잇는 쪽',
-    금:'값을 정하고 끊는 일 — 회계·법·기계처럼 숫자와 규칙으로 매듭짓는 쪽',
-    수:'흐르고 옮기는 일 — 무역·여행·상담처럼 먼 곳과 말로 이어지는 쪽'
-  };
-  function careerStructure(ctx){
-    var a=ctx.a, d=ctx.d, c=d.counts;
-    var r=EL_REMEDY[a.yong];
-    var rows=[
-      ['적성의 축', SIPSIN_DEEP[ctx.ssTop].han+' '+ctx.ssTop],
-      ['일의 결', EL_HZ[a.yong]+' '+a.yong+' — '+WORK_TEXT[a.yong]],
-      ['피하면 좋은 자리', EL_HZ[a.gi]+' '+a.gi+'의 일이 겹치는 자리, 사람을 상대하기만 하는 자리'],
-      ['맞는 시간', a.strong ? '오전에 판단하고, 오후에 사람을 만나시오' : '오전에 사람을 만나고, 오후에 혼자 마무리하시오']
+  /* 업·부업 TOP 3 */
+  function careerTop3(ctx){
+    var a=ctx.a, d=ctx.d;
+    var yjob=EL_REMEDY[a.yong].job.split('·');
+    var sjob=EL_REMEDY[a.sik].job.split('·');
+    var first=yjob[0];
+    var second=sjob[0];
+    var third, thirdWhy;
+    if(ctx.ssTop==='정관'||ctx.ssTop==='편관'){ third='자격·검사·감사처럼 규칙을 다루는 일'; thirdWhy='관성이 '+ctx.ss[ctx.ssTop]+'자로 서 있어 규칙을 아는 사람이 규칙을 다루는 자리에서 강하오.'; }
+    else if(ctx.ssTop==='정인'||ctx.ssTop==='편인'){ third='자격증·강의·문서로 배운 것을 파는 일'; thirdWhy='인성이 '+ctx.ss[ctx.ssTop]+'자라 배운 것이 값이 되는 자리에서 빛나오.'; }
+    else if(ctx.ssTop==='식신'||ctx.ssTop==='상관'){ third='직접 만들어 파는 일 — 주문·소량·수제'; thirdWhy='식상이 '+ctx.ss[ctx.ssTop]+'자라 손으로 만든 결과가 남는 일이 그대의 밥이 되오.'; }
+    else if(ctx.ssTop==='정재'||ctx.ssTop==='편재'){ third='값과 조건을 다루는 일 — 견적·정산·중개'; thirdWhy='재성이 '+ctx.ss[ctx.ssTop]+'자라 숫자와 조건을 쥐는 자리에서 강하오.'; }
+    else { third='제 이름을 걸고 조용히 시작하는 일'; thirdWhy='비겁이 '+ctx.ss[ctx.ssTop]+'자라 남의 간판보다 제 이름에서 힘이 나오오. 다만 동업은 정산을 문서로 하시오.'; }
+    return [
+      [ '1', first+' — '+EL_HZ[a.yong]+' 기운의 일', EZT(a.yong,'이','가')+' 그대의 약이오. 이 결의 일을 하면 같은 노력에 값이 더 붙소.', '90일 안에 그 일로 첫 값을 받아 보시오. 받아 본 사람만 계속하오.'],
+      [ '2', second+' — 식상으로 버는 부업', (ctx.d.counts[a.sik]+ctx.d.counts[a.me]>=2?'식상이 '+ctx.d.counts[a.sik]+'자요. 만드는 손이 있으니 하루 두 시간이면 돌아가오.':'식상이 얇으니 만드는 일보다 중개와 유통이 그대의 몫이오.'), '값을 먼저 정하고 시작하시오. 값을 나중에 정하는 부업은 취미가 되오.'],
+      [ '3', third, thirdWhy, '본업의 이름을 건드리지 않는 선에서만 하시오. 부업이 두 번째 직장이 되면 둘 다 잃소.']
     ];
-    var out=[
-      P('타고난 자리는 두 가지가 겹치는 곳에 있소. 하나는 그대의 원국에서 가장 두터운 십성인 '+ctx.ssTop+'이고, 다른 하나는 그대를 살리는 '+EL_HZ[a.yong]+'('+a.yong+')의 자리요.'),
-      KV(rows),
-      P(ctx.ssTop==='정관'||ctx.ssTop==='편관'
-        ? '관성이 중심에 선 사람은 규칙이 있는 곳에서 가장 단단해지오. 다만 규칙을 지키는 데만 쓰면 남의 자리를 대신 지키게 되니, 규칙을 아는 사람이 그 규칙을 다루는 자리까지 가야 하오.'
-        : ctx.ssTop==='정인'||ctx.ssTop==='편인'
-        ? '인성이 중심에 선 사람은 배운 것이 값이 되는 곳에서 빛나오. 자격과 문서를 하나 더 얹는 일이 곧 월급을 올리는 일이 되오.'
-        : ctx.ssTop==='식신'||ctx.ssTop==='상관'
-        ? '식상이 중심에 선 사람은 만들고 보여 주는 일에서 살아나오. 손으로 만든 결과가 남는 일을 고르시오. 말로만 하는 일은 그대를 빨리 지치게 하오.'
-        : ctx.ssTop==='정재'||ctx.ssTop==='편재'
-        ? '재성이 중심에 선 사람은 숫자를 다루는 곳에서 강하오. 사람의 돈을 맡는 자리, 값과 조건을 다루는 자리가 그대에게 맞소.'
-        : '비겁이 중심에 선 사람은 제 이름을 걸고 시작하는 일에서 강하오. 다만 동업은 정산을 문서로 남기는 조건에서만 하시오.'),
-      P('자리를 옮기는 일은 값이 아니라 사람이 정하오. 새 자리의 윗사람이 '+EL_HZ[a.yong]+'('+a.yong+')의 결을 가진 사람인지, 그가 그대의 '+josa(ctx.ssTop,'을','를')+' 알아보는 사람인지 먼저 보시오. 그 둘이 맞으면 값이 조금 모자라도 그 자리가 그대를 키우오.')
-    ];
+  }
+
+  function careerChapter(ctx,p){
+    var a=ctx.a;
+    var T=careerTop3(ctx);
+    var out=[];
+    out.push(LEAD('타고난 자리는 두 글자가 겹치는 곳에 있소 — 두터운 십성 '+ctx.ssTop+', 약이 되는 '+EL_HZ[a.yong]+'('+a.yong+').'));
+    out.push(TB(['순위','업·부업','왜 맞는가','첫 석 달에 할 일'], T));
+    out.push(P('피할 자리는 정해져 있소. '+EL_HZ[a.gi]+'('+a.gi+')의 일이 겹치는 자리, 그리고 사람만 상대하고 결과가 남지 않는 자리요. '+(a.strong?'넘치는 기운을 말로만 쓰면 그 달에 지치오.':'얇은 기운을 사람에게 다 쓰면 몸이 먼저 꺾이오.')));
+    out.push(P('자리를 옮길 때는 값이 아니라 사람을 보시오. 새 윗사람이 '+EL_HZ[a.yong]+'의 결인지, 그대의 '+josa(ctx.ssTop,'을','를')+' 알아보는 사람인지. 그 둘이 맞으면 값이 조금 모자라도 그 자리가 그대를 키우오.'));
     return out;
   }
 
-  function daewoonChapter(ctx){
-    var d=ctx.d, dw=ctx.dw, a=ctx.a;
-    var rows=dw.list.map(function(w){
-      var g=tenGod(d.day.stem,w.stem);
-      return [w.age+'–'+(w.age+9)+'세', ganji(w.stem,w.branch), g, DAEWOON_TEXT[g]];
-    });
-    var blocks=[
-      P('대운(大運)은 십 년마다 바뀌는 삶의 계절이오. '+(dw.known
-        ? (dw.forward?'그대는 월주에서 순행(順行)으로 대운을 놓으니, 시간이 흐르며 기운이 앞으로 밀고 가오.':'그대는 월주에서 역행(逆行)으로 대운을 놓으니, 시간이 흐르며 묵은 것을 거두어 가는 쪽으로 흐르오.')
-        : '성별을 적지 않으셨으므로 순행으로 놓았소. 여성이라면 이 표의 순서가 뒤집히니, 그때는 당주에게 다시 물으시오.')),
-      P('그대는 만 '+dw.startAge+'세에 첫 대운을 열고, 이후 십 년마다 계절이 바뀌오.'),
-      TB(['나이','간지','십성','그 십 년의 결'], rows),
-      P('이 가운데 몸과 돈이 함께 움직이는 때는 '+dw.list.filter(function(w){
-        var g=tenGod(d.day.stem,w.stem);
-        return g==='정재'||g==='편재'||g==='정관';
-      }).map(function(w){ return w.age+'세 전후('+ganji(w.stem,w.branch)+')'; }).join(', ')+'요. 그 무렵에 큰 결정을 모아 두면 대운이 그 결정을 실어 나르오.'),
-      P('반대로 '+dw.list.filter(function(w){
-        var g=tenGod(d.day.stem,w.stem);
-        return g==='편관'||g==='겁재';
-      }).map(function(w){ return w.age+'세 전후'; }).join(', ')+'에는 몸이 먼저 지치는 때요. 그때는 벌이를 늘리기보다 나가는 것을 줄이시오. 그대의 사주는 줄이는 쪽에서 오히려 크게 남소.')
-    ];
-    return blocks;
+  /* 피해야 할 인연 유형 */
+  function avoidTypes(ctx){
+    var a=ctx.a, d=ctx.d;
+    var out=[];
+    out.push(['기운이 반대인 사람', EL_HZ[a.gi]+'('+a.gi+')의 결이 두터운 사람', '좋은 사람이어도 그 곁에서 그대가 마르오. 만나면 값을 치르고 나오오.']);
+    if(ctx.ss['겁재']>=2) out.push(['돈에 앞서는 사람','처음 만난 자리에서 돈 이야기를 먼저 꺼내는 사람','보증과 동업으로 이어지고, 정산에서 그대가 손해를 떠안소.']);
+    else if(ctx.ss['상관']>=2) out.push(['재주를 깎는 사람','남의 글과 일을 웃으며 깎아 내리는 사람','그 말이 그대에게도 돌아와, 하려던 일을 스스로 접게 하오.']);
+    else if(ctx.ss['편관']>=2) out.push(['압박하는 사람','말로 겁을 주고 빨리 정하라고 재촉하는 사람','그 사람 앞에서만 판단이 흐려지고, 서명을 서두르게 되오.']);
+    else out.push(['사정이 많은 사람','약속마다 사정이 생기고 갚을 날을 말하지 않는 사람','시간과 돈을 빌려 가고 돌려주지 않소.']);
+    out.push(['부딪히는 띠', CHUNG[BR_KR[d.day.branch]]+' 띠 — '+josa(BR_KR[d.day.branch],'과','와')+' 충하는 자리','이 사람과 오래 곁에 있으면 살림의 자리가 흔들리오.']);
+    return out;
   }
 
-  function loveChapter(ctx){
-    var a=ctx.a, d=ctx.d, c=d.counts;
-    var partnerEl = ctx.p.gender==='여' ? a.gwan : a.jae;
-    var dohwa=DOHWA[BR[d.day.branch]];
-    var hasDohwa = ctx.natal.indexOf(dohwa)>=0;
-    var dayEl=BR_EL[d.day.branch];
-    var dayElText={
-      목:'나무의 자리라 자라는 것을 함께 보고 싶어 하는 사람과 오래 가오. 그 성장을 재촉하는 사람과는 금이 가오.',
-      화:'불의 자리라 정이 뜨겁게 오나 식는 것도 빠르오. 그 열을 하루씩 나누어 쓰는 사람이 그대의 배우자요.',
-      토:'흙의 자리라 말보다 밥과 잠을 챙겨 주는 사람에게 마음이 놓이오. 요란한 고백은 오히려 그대를 물러서게 하오.',
-      금:'쇠의 자리라 약속과 정돈이 맞는 사람에게 마음이 열리오. 흐리멍덩한 사람과는 오래 견디지 못하오.',
-      수:'물의 자리라 말이 통하는 사람에게 먼저 마음이 가오. 침묵이 어색하지 않은 사람이 그대의 오랜 짝이 되오.'
-    };
-    var out=[
-      P('배우자의 자리는 일지(日支)요. 그대의 안방에는 '+BR[d.day.branch]+'('+BR_KR[d.day.branch]+')의 기운이 앉아 있소. '+dayElText[dayEl]),
-      P('그대의 인연은 '+(partnerEl?EL_HZ[partnerEl]:'')+'('+(partnerEl||'')+')의 사람에게서 열리오. '+ (c[partnerEl]===0
-        ? '그 기운이 원국에 드러나지 않았으니, 인연이 늦게 오오. 서른 중반을 넘겨 만나는 사람이 오히려 오래가니, 늦음을 조급함으로 바꾸지 마시오.'
-        : c[partnerEl]>=3
-        ? '그 기운이 여러 자리에 있으니 사람이 끊이지 않소. 다만 그중에서 고르는 일이 어려우니, 설렘보다 그 사람의 하루를 보시오.'
-        : '그 기운이 한두 자리에 반듯이 있으니, 한 사람에게 마음이 오래 머무오.')),
-      P('도화(桃花)는 '+dohwa+'에 있소. '+(hasDohwa
-        ? '그대의 원국에 도화가 함께 앉아 있으니 사람의 눈에 먼저 띄는 사주요. 다만 그 눈길이 다정함인지 호기심인지를 가려야 하오.'
-        : '그대의 원국에는 도화가 드러나지 않았으니, 첫눈에 띄는 인연보다 오래 곁에 있던 사람에게서 정이 열리오.')),
-      P('평생의 인연에서 그대가 조심할 것은 하나요. '+(d.counts[a.me]>=2
-        ? '제 뜻이 강하여 상대의 말을 끝까지 듣지 않는 것. 그 한 가지를 고치면 곁에 온 사람이 떠나지 않소.'
-        : '혼자 삼키고 혼자 정하는 것. 물어야 할 것을 묻는 순간, 인연이 그대 쪽으로 한 걸음 오오.'))
-    ];
+  function avoidChapter(ctx,p){
+    var A=avoidTypes(ctx);
+    var gwi=CHEONEUL[STEM[ctx.d.day.stem]];
+    var out=[];
+    out.push(LEAD('인연은 고르는 것이 아니라 거르는 것이오. 걸러야 할 유형은 셋이오.'));
+    out.push(TB(['유형','알아보는 표지','그 곁에서 생기는 일'], A));
+    out.push(P('반대로 귀인은 따로 있소. 그대의 천을귀인은 '+gwi+' 띠요. 3단에서 그 사람의 표지와 만나는 자리를 적었소.'));
+    out.push(P('한 가지만 기억하시오. 그대가 도움을 받은 날을 적어 두고 갚을 때에 갚으시오. 그 장부가 인연을 십 년 더 길게 하오.'));
     return out;
   }
 
   /* =========================================================
-     3단계 — 3개년 · 개운 · 귀인
+     3단 — 3개년 · 타이밍 · 개운 부적 · 귀인
      ========================================================= */
   var YEAR_SHORT={
     '비견':'내 힘이 앞에 서는 해','겁재':'나눠 갖는 해','식신':'재주가 밥이 되는 해','상관':'말과 재주가 밖으로 나가는 해',
     '편재':'바깥의 돈이 드나드는 해','정재':'장부가 값을 만드는 해','편관':'시험과 압박의 해','정관':'자리와 이름이 서는 해',
     '편인':'혼자 깊어지는 해','정인':'덮어 주는 해'
   };
-  function threeYears(ctx){
+  function threeYearRows(ctx){
     var d=ctx.d, a=ctx.a;
     var years=[{y:2027,s:3,b:7},{y:2028,s:4,b:8},{y:2029,s:5,b:9}];
-    var rows=years.map(function(v){
+    return years.map(function(v){
       var g=tenGod(d.day.stem,v.s);
       var rel=branchRel(v.b, ctx.natal);
-      var bits=[];
-      if(STEM_EL[v.s]===a.yong) bits.push('약이 되는 해');
-      if(rel.chung.length) bits.push('부딪힘');
-      if(rel.hap.length) bits.push('합');
-      if(rel.samhap) bits.push('기운이 모임');
-      return [v.y+'년', ganji(v.s,v.b), g, bits.length?bits.join(' · '):'고른 해'];
+      var sc=godScore(g)+(STEM_EL[v.s]===a.yong?1:0)-(STEM_EL[v.s]===a.gi?1:0);
+      var s=sigOf(sc);
+      return {y:v.y, stem:v.s, branch:v.b, god:g, rel:rel, score:sc, sig:s,
+              note:YEAR_SHORT[g]+(rel.chung.length?' · 부딪힘':(rel.hap.length?' · 합':(rel.samhap?' · 기운이 모임':'')))};
     });
-    var out=[
-      P('세 해를 겹쳐 놓으면 그대의 길이 보이오. 한 해는 문을 열고, 한 해는 값을 치르고, 한 해는 자리를 잡소.'),
-      TB(['해','간지','그대에게 오는 기운','결'], rows)
-    ];
-    years.forEach(function(v){
-      var g=tenGod(d.day.stem,v.s);
-      var rel=branchRel(v.b,ctx.natal);
-      var tail;
-      if(STEM_EL[v.s]===a.yong) tail='그 해의 하늘은 그대에게 약이 되는 '+EL_HZ[a.yong]+'('+a.yong+')라 몸이 가볍고 말이 잘 통하오.';
-      else if(STEM_EL[v.s]===a.gi) tail='그 해의 하늘은 그대가 눌러야 할 '+EL_HZ[a.gi]+'('+a.gi+')라, 벌이보다 회복에 시간을 두시오.';
-      else tail='그 해의 하늘은 그대의 用神도 忌神도 아니라, 정한 것을 지키는 만큼 남는 해요.';
-      out.push(P(v.y+'년 '+ganji(v.s,v.b)+' — '+YEAR_SHORT[g]+'. '+tail
-        +(rel.chung.length?' 원국의 '+uniqList(rel.chung).join('·')+' 자리와 부딪히니, 그 해의 큰 결정은 넓은 달로 미루시오.':'')
-        +(rel.hap.length?' 원국의 '+uniqList(rel.hap).join('·')+' 자리와 합하니 사람을 거쳐 들어오는 것이 그 해의 몫이오.':'')));
-    });
-    out.push(P('이 세 해를 한 줄로 꿰면 이렇게 되오. 2027년에 벌인 것을 2028년에 값으로 바꾸고, 2029년에 그 값을 자리로 굳히시오. 순서를 뒤집으면 같은 운도 흔들리오.'));
+  }
+
+  function tier3OpenChapter(ctx,p){
+    var a=ctx.a;
+    var Y=threeYearRows(ctx);
+    var heavy=sortAsc(Y)[0];
+    var tm=timingOf(ctx);
+    var gwi=CHEONEUL[STEM[ctx.d.day.stem]];
+    var out=[];
+    out.push(LEAD('1단은 이 해를, 2단은 열두 달을 보았소. 3단은 삼 년을 한 상에 올리고, 움직일 때와 멈출 때를 날짜로 자르오.'));
+    out.push(VD('2027년에 문을 열고, 2028년에 값을 치르고, 2029년에 자리를 굳히시오. 순서를 뒤집으면 같은 운도 흔들리오.'));
+    out.push(P('삼 년 가운데 가장 무거운 해는 '+heavy.y+'년('+ganji(heavy.stem,heavy.branch)+')이오. '+heavy.god+'의 하늘이라 '+YEAR_SHORT[heavy.god]+'. 그 해에 큰 결정을 몰아 두시오.'));
+    out.push(P('움직일 때는 '+tm[0].goText+', 멈출 때는 '+tm[0].stopText+'요. 네 가지 결정의 날짜를 아래 표에 다 적었소.'));
+    out.push(P('부적은 색·방위·수·시간 네 가지요. 값은 들지 않소. 사서 붙이는 부적보다 오래 가오.'));
+    out.push(P('귀인은 '+gwi+' 띠, 피할 사람은 '+avoidTypes(ctx)[2][1]+'요. 3단은 그 둘까지 짚어 드리오.'));
+    out.push(QT('삼 년을 한눈에 보는 사람은 조급해하지 않소. 조급함은 대개 순서를 모르는 데서 오오.'));
     return out;
   }
 
-  function customRemedy(ctx){
-    var a=ctx.a, d=ctx.d, r=EL_REMEDY[a.yong], r2=EL_REMEDY[a.hee];
-    var gwi=CHEONEUL[STEM[d.day.stem]];
-    var gwiEl=BR_EL[BR_KR.indexOf(gwi.split('·')[0])];
-    var rows=[
-      ['보조색', r2.color+' — 주색 곁에 한 가지로만'],
-      ['자는 자리', r.dir+' — 머리를 그쪽으로, 발은 벽에 붙이지 말고'],
-      ['數', r.num+' — 비밀번호·좌석·날짜에 하나씩'],
-      ['시간', a.strong?'오전 5–9시에 결정, 오후 3–7시에 사람':'오전 9–11시에 사람, 밤 9–11시에 정리'],
-      ['귀인', gwi+'의 사람 — '+EL_HZ[gwiEl]+'의 결을 가진 사람']
-    ];
-    return [
-      KV(rows),
-      P('일곱째 장에 적은 처방은 그해를 건너는 법이었소. 여기 적는 것은 그 위에 얹는 평생의 습관이오. 색과 방위와 수는 이미 적었으니 다시 적지 않겠소 — 그 셋을 하루의 어디에 두는지만 적겠소.'),
-      P('첫째, 시간을 붙이시오. 그대에게 중요한 말과 서명은 위에 적은 시간에 두시오. 같은 말도 때를 어긋나면 절반이 흔들리고, 같은 서명도 때를 맞추면 값이 두 배가 되오. 돈이 들지 않는 처방이니 한 달만 지켜 보시오.'),
-      P('둘째, 귀인을 사람으로 보시오. 종이에 적은 색과 물건보다, 곁에서 '+EL_HZ[gwiEl]+'('+gwiEl+')의 결을 가진 사람이 더 큰 약이오. 그런 사람은 대개 그대보다 나이가 많고 말수가 적소. 그 사람의 말을 한 번 더 들으시오.'),
-      P('셋째, 보조색을 주색 곁에만 두시오. '+r.color+'만으로 방을 채우면 기운이 한쪽으로 쏠리오. '+josa(r2.color,'을','를')+' 하나 곁에 두어야 그 색이 오래 가오. 옷은 주색, 소품은 보조색 — 이 배합 하나면 충분하오.')
-    ];
+  function threeYearChapter(ctx,p){
+    var Y=threeYearRows(ctx);
+    var rows=Y.map(function(v){ return [v.y+'년', ganji(v.stem,v.branch)+' '+krGanji(v.stem,v.branch), v.god, v.sig+' '+sigWord(v.sig), v.note]; });
+    var out=[];
+    out.push(LEAD('세 해를 겹쳐 놓으면 그대의 길이 보이오. 한 해는 문을 열고, 한 해는 값을 치르고, 한 해는 자리를 잡소.'));
+    out.push(TB(['해','간지','십성','신호','그 해의 결'], rows));
+    Y.forEach(function(v){
+      out.push(H(v.y+'년 '+ganji(v.stem,v.branch)+' — '+v.god));
+      var tail;
+      if(STEM_EL[v.stem]===ctx.a.yong) tail='그 해의 하늘은 그대의 약 '+EL_HZ[ctx.a.yong]+'이오. 몸이 가볍고 말이 통하오. 미뤄 둔 것을 이 해에 꺼내시오.';
+      else if(STEM_EL[v.stem]===ctx.a.gi) tail='그 해의 하늘은 그대의 독 '+EL_HZ[ctx.a.gi]+'이오. 벌이보다 회복에 시간을 두시오.';
+      else tail='그 해의 하늘은 약도 독도 아니오. 정한 것을 지키는 만큼 남소.';
+      out.push(P(tail+(v.rel.chung.length?' 원국 '+uniqList(v.rel.chung).join('·')+' 자리와 부딪히니, 그 해의 큰 결정은 넓은 달로 미루시오.':'')+(v.rel.hap.length?' 원국 '+uniqList(v.rel.hap).join('·')+' 자리와 합하니, 사람을 거쳐 들어오는 것이 그 해의 몫이오.':'')));
+    });
+    out.push(VD('2027년에 벌인 것을 2028년에 값으로 바꾸고, 2029년에 그 값을 자리로 굳히시오. 이 순서 하나가 삼 년을 정하오.'));
+    return out;
   }
-  function gwiinChapter(ctx){
-    var d=ctx.d, a=ctx.a;
-    var gwi=CHEONEUL[STEM[d.day.stem]];
-    var gwiBrs=gwi.split('·');
-    var haveGwi=gwiBrs.filter(function(b){ return ctx.natal.indexOf(b)>=0; });
-    var mun=MUNCHANG[STEM[d.day.stem]];
-    var yeok=YEOKMA[BR_KR[d.day.branch]];
-    var avoid = ctx.ss['상관']>=2 ? '재주를 자랑하며 남을 깎아 내리는 사람'
-      : ctx.ss['겁재']>=2 ? '돈 이야기에 늘 앞서 나서는 사람'
-      : ctx.ss['편관']>=2 ? '말로 압박하고 겁을 주는 사람'
-      : '약속을 가볍게 여기고 늘 사정이 생기는 사람';
-    return [
-      P('귀인(貴人)은 그대를 살리는 사람이오. 그대의 일간을 기준으로 천을귀인은 '+gwi+'에 앉소. '+(haveGwi.length
-        ? '그대의 원국에는 '+haveGwi.join('·')+'의 귀인이 이미 함께 있으니, 그 자리의 사람 — 나이 든 스승, 물과 인연이 깊은 사람, 조용히 뒤에서 도와주는 사람 — 이 그대의 오랜 후원이오.'
-        : '그대의 원국에는 그 자리가 비어 있으니, 귀인은 스스로 만나야 하오. 먼저 손을 내미는 쪽이 그대가 되어야 귀인이 온다는 것을 잊지 마시오.')),
-      P('문창(文昌)은 '+mun+'에 있으니 글과 문서로 이름을 남기는 자리가 그대에게 열려 있소. 시험·자격·기록이 그대의 무기요.'),
-      P('역마(驛馬)는 '+yeok+'에 앉았소. '+(ctx.natal.indexOf(yeok)>=0
-        ? '그대의 원국에 역마가 함께 있어 움직이는 일에서 재물이 나오오. 한자리에 오래 앉아 있는 일은 그대를 답답하게 하오.'
-        : '그대의 원국에는 역마가 드러나지 않았으니, 먼 길보다 가까운 자리를 오래 다지는 쪽이 그대에게 맞소.')),
-      P('피할 인연은 정해져 있소. '+josa(avoid,'이','가')+' 그대에게는 가장 비싼 손실이오. 그 사람이 나쁜 사람이라서가 아니라, 그대의 여덟 글자가 그 사람 앞에서 힘을 잃기 때문이오.'),
-      P('귀인을 오래 두려면 한 가지를 지키시오. 도움을 받은 날을 적어 두고, 갚을 수 있는 때에 갚으시오. 그 장부가 그대의 인연을 십 년 더 길게 하오.')
+
+  /* 타이밍 판정 — 실제 월운에서 GO/STOP 달을 자른다 */
+  function timingOf(ctx){
+    var ms=monthScores(ctx);
+    var defs=[
+      {key:'이직·자리 옮김', gods:['정관','편관']},
+      {key:'사업·부업 시작', gods:['편재','정재','식신']},
+      {key:'큰 계약·큰 지출', gods:['정재','정관']},
+      {key:'혼인·동거', gods:['정재','정관','편재']}
     ];
+    return defs.map(function(def){
+      var go=ms.filter(function(r){ return def.gods.indexOf(r.god)>=0 && !r.rel.chung.length && r.score>=2; });
+      if(!go.length) go=sortDesc(ms).slice(0,1);
+      go=sortDesc(go).slice(0,3);
+      var stop=ms.filter(function(r){ return r.rel.chung.length || r.score<=-2; });
+      if(!stop.length) stop=sortAsc(ms).slice(0,1);
+      stop=sortAsc(stop).slice(0,3);
+      var goText=monthNames(go), stopText=monthNames(stop);
+      var verdict;
+      if(go.length>=2) verdict='GO — '+mLab(go[0])+'에 걸고 '+mLab(go[1])+'에 매듭지으시오.';
+      else verdict='조건부 GO — 문이 하나뿐이오. '+mLab(go[0])+'을 놓치면 그해에는 없소.';
+      return {key:def.key, go:go, stop:stop, goText:goText, stopText:stopText, verdict:verdict};
+    });
+  }
+
+  function timingChapter(ctx,p){
+    var T=timingOf(ctx);
+    var rows=T.map(function(t){ return [t.key, t.goText, t.stopText, t.verdict]; });
+    var out=[];
+    out.push(LEAD('무엇을 할지보다 언제 하는지가 값을 바꾸오. 네 가지 결정의 날짜를 잘라 적었소.'));
+    out.push(TB(['무엇','움직일 달 (GO)','멈출 달 (STOP)','판정'], rows));
+    out.push(P('공통 규칙은 하나요. 붉은 달에 이미 걸었다면, 초록 달에 매듭지시오. 붉은 달에 매듭짓는 것이 그해의 가장 비싼 실수요.'));
+    out.push(P('두 번째 규칙. 같은 결정을 두 번 하지 마시오. '+mLab(T[0].stop[0])+'에 한 번 접은 일은 그해에 다시 펴지 마시오.'));
+    out.push(VD('그대의 결정은 '+mLab(T[0].go[0])+'과 '+mLab(T[1].go[0])+'에 몰아 두시오. 나머지 달은 지키는 데 쓰시오.'));
+    return out;
+  }
+
+  function remedyChapter(ctx,p){
+    var a=ctx.a, r=EL_REMEDY[a.yong], r2=EL_REMEDY[a.hee];
+    var gwi=CHEONEUL[STEM[ctx.d.day.stem]];
+    var rows=[
+      ['행운의 색', r.color+' — 곁들일 색은 '+r2.color+' 하나'],
+      ['행운의 방위', r.dir+' — 앉는 자리와 머리 방향'],
+      ['행운의 수', r.num+' — 비밀번호·날짜·좌석에 하나씩'],
+      ['최고의 시간', a.strong?'오전 5–9시에 결정하고, 오후 3–7시에 사람을 만나시오':'오전 9–11시에 사람을 만나고, 밤 9–11시에 혼자 정리하시오'],
+      ['피할 기운', EL_HZ[a.gi]+'('+a.gi+') — 그 결이 두터운 사람과 장소'],
+      ['부적으로 쓸 물건', r.item],
+      ['귀인의 자리', gwi+' 띠 — '+EL_HZ[BR_EL[BR_KR.indexOf(gwi.split('·')[0])]]+'의 결']
+    ];
+    var out=[];
+    out.push(P('부적은 사서 붙이는 것이 아니오. 생활의 네 자리에 기운을 되돌리는 것이오. 그대의 약은 '+EL_HZ[a.yong]+'('+a.yong+'), 얇은 자리는 '+EZT(ctx.weak,'이오','요')+'.'));
+    out.push(KV(rows));
+    out.push(P('첫째, 색을 정하시오. '+r.color+' 하나를 몸에 두고, '+josa(r2.color,'을','를')+' 곁에 하나. 방을 그 색으로 채우면 기운이 한쪽으로 쏠리오.'));
+    out.push(P('둘째, 시각을 붙이시오. 중요한 말과 서명은 위의 시간에 두시오. 같은 말도 때를 어긋나면 절반이 흔들리오.'));
+    out.push(P('셋째, 물건을 하나만 두시오. '+josa(r.item,'을','를')+' 손 닿는 자리에. 여러 개를 늘어놓으면 부적이 아니라 장식이 되오.'));
+    out.push(QT('색 하나, 방위 하나, 시각 하나. 셋을 한 해 지키면 여덟 글자보다 세게 작용하오.'));
+    return out;
+  }
+
+  var TT_NAME={자:'쥐',축:'소',인:'호랑이',묘:'토끼',진:'용',사:'뱀',오:'말',미:'양',신:'원숭이',유:'닭',술:'개',해:'돼지'};
+  function gwiinChapter(ctx,p){
+    var d=ctx.d, a=ctx.a;
+    var gwi=CHEONEUL[STEM[d.day.stem]].split('·');
+    var mun=MUNCHANG[STEM[d.day.stem]];
+    var dayBr=BR_KR[d.day.branch], yearBr=BR_KR[d.year.branch];
+    var avoid=[];
+    [dayBr,yearBr].forEach(function(b){
+      var c=CHUNG[b];
+      if(c&&avoid.indexOf(c)<0&&gwi.indexOf(c)<0) avoid.push(c);
+    });
+    WONJIN_PAIRS.forEach(function(pr){
+      if(pr[0]===dayBr && avoid.indexOf(pr[1])<0 && gwi.indexOf(pr[1])<0) avoid.push(pr[1]);
+      if(pr[1]===dayBr && avoid.indexOf(pr[0])<0 && gwi.indexOf(pr[0])<0) avoid.push(pr[0]);
+    });
+    if(!avoid.length) avoid=[CHUNG[dayBr]];
+    var gwiTxt=gwi.map(function(b){ return TT_NAME[b]+'('+b+')'; }).join('·');
+    var avoidTxt=uniqList(avoid).map(function(b){ return TT_NAME[b]+'('+b+')'; }).join('·');
+    var rows=[
+      ['귀인', gwiTxt, '나이가 많고 말수가 적은 사람. 그대의 말을 끊지 않소.', '조용한 자리, 물과 나무가 있는 곳'],
+      ['귀인', TT_NAME[mun]+'('+mun+')', '문서와 기록으로 그대의 이름을 올려 주는 사람.', '시험·자격·출판의 자리'],
+      ['피할 사람', avoidTxt, '처음부터 지나치게 가까워지려 하고, 그대의 사정을 먼저 캐묻소.', '술자리와 급한 소개 자리']
+    ];
+    var out=[];
+    out.push(P('귀인은 띠로 먼저 걸러내시오. 그대의 천을귀인은 '+gwiTxt+' 띠요. 이 띠의 사람이 곁에 있으면 같은 일도 값이 다르게 붙소.'));
+    out.push(TB(['구분','띠','알아보는 표지','어디서 만나나'], rows));
+    out.push(P('피할 띠는 원국과 부딪히는 자리요 — '+avoidTxt+'. 이 띠의 사람이 나쁜 것이 아니오. 그대의 여덟 글자가 그 앞에서 힘을 잃을 뿐이오.'));
+    out.push(P('성향으로도 거르시오. '+(ctx.ss['상관']>=2?'재주를 자랑하며 남을 깎아 내리는 사람':(ctx.ss['겁재']>=2?'돈 이야기에 늘 앞서 나서는 사람':(ctx.ss['편관']>=2?'말로 압박하고 빨리 정하라고 재촉하는 사람':'약속을 가볍게 여기고 늘 사정이 생기는 사람')))+' — 그 사람 곁에서 그대는 제 판단을 잃소.'));
+    out.push(P('귀인을 오래 두려면 한 가지만 지키시오. 도움을 받은 날을 적고, 갚을 수 있는 때에 갚으시오. 그 장부가 인연을 십 년 더 길게 하오.'));
+    return out;
+  }
+
+  function closingChapter(ctx,p){
+    var out=[];
+    out.push(P('여기까지 읽었소. 여덟 글자는 바꿀 수 없소. 그 글자를 쓰는 법은 바꿀 수 있소.'));
+    out.push(P('삼 년의 순서를 지키시오. 열고, 값을 치르고, 굳히는 것 — 그 셋이오.'));
+    out.push(P('그대의 사주에서 가장 귀한 것은 '+EL_HZ[ctx.a.yong]+'('+ctx.a.yong+') 하나요. 밖에서 오는 운은 그 위에 얹히는 것일 뿐이오.'));
+    out.push(P('2027년 겨울에 이 책을 다시 펴시오. 같은 글이 다른 뜻으로 읽힐 것이오.'));
+    out.push(QT('가려진 눈이 열리는 것은 운이 아니라, 제 글자를 마주 보는 순간이오. — 금안당 당주 신유'));
+    return out;
   }
 
   /* =========================================================
      9. 서책 조립
      ========================================================= */
+  function tier1YearChapters(ctx,p){
+    return [
+      CH('開卷 — 여덟 글자, 한 줄 판정','開卷', openingChapter(ctx,p), 1),
+      CH('2027 정미년 — 총평','丁未 · 總運', yearOverview(ctx), 1),
+      CH('上半期 — 1월에서 6월','上半期', halfChapter(ctx,'상'), 1),
+      CH('下半期 — 7월에서 12월','下半期', halfChapter(ctx,'하'), 1),
+      CH('今年의 禁忌와 開運 — 한 줄','禁忌', tabooChapter(ctx,p), 1)
+    ];
+  }
+
   function buildYearBook(tier, p){
     var d=computeSaju(p.y,p.m,p.d,p.hourIdx);
     var ctx=ctxOf(d,p);
-    var name=nameOr(p);
-    var chapters=[];
-    var sipsinCount=Object.keys(ctx.ss).filter(function(k){ return ctx.ss[k]>0; })
-      .sort(function(x,y){ return ctx.ss[y]-ctx.ss[x]; })
-      .map(function(k){ return k+' '+ctx.ss[k]; }).join(' · ');
-    var elCount=EL.map(function(k){ return EL_HZ[k]+' '+d.counts[k]; }).join(' · ');
-
-    chapters.push(CH('一','開卷 — 봉인을 풀며','開卷',[
-      P(name+'의 여덟 글자를 받아 들었소. '+birthLine(p)+'.'),
-      P('년주 '+ganji(d.year.stem,d.year.branch)+', 월주 '+ganji(d.month.stem,d.month.branch)+', 일주 '+ganji(d.day.stem,d.day.branch)+(d.hour?', 시주 '+ganji(d.hour.stem,d.hour.branch):', 시주는 미상')+'이오. 오행은 '+elCount+'로 놓였소.'),
-      LEAD(STEM_DEEP[STEM[d.day.stem]].core),
-      P('이 서책은 그대의 여덟 글자 위에 2027 정미년의 열두 달을 하나씩 얹어 적은 것이오. 같은 해라도 사람마다 다른 달이 열리고 다른 달이 닫히니, 이 책의 달은 그대의 달이오.'),
-      P('읽는 법은 하나요. 급히 넘기지 마시오. 한 장을 읽고 하루를 두면, 그 장이 그대의 그달에 스스로 맞아떨어지오.')
-    ]));
-
-    chapters.push(CH('二','2027 정미년 총운','丁未 · 總運', yearOverview(ctx)));
-
-    chapters.push(CH('三','상반기 — 봄에서 초여름','上半期', springHalf(ctx)));
-    chapters.push(CH('四','하반기 — 늦여름에서 겨울','下半期', autumnHalf(ctx)));
-
-    var mc=monthChapter(ctx);
-    chapters.push(CH('五','정미년 열두 달','十二月', mc.blocks));
-
-    chapters.push(CH('六','기회의 달과 주의할 달','吉凶月',[
-      P('그대의 2027년에서 가장 문이 넓게 열리는 달은 '+mc.best.join('월과 ')+'월이오. 이 두 달은 하늘과 땅이 그대 편에 서는 때라, 같은 일을 해도 값이 두 배가 되오.'),
-      P(mc.best.map(function(m){ return m+'월'; }).join('과 ')+'에는 미뤄 둔 서류를 넣고, 만나려던 사람을 만나고, 값을 올려야 할 일의 값을 올리시오. 이 두 달에 하지 않은 일은 그해에 다시 오지 않소.'),
-      P('반대로 '+mc.worst.join('월과 ')+'월은 문이 좁은 달이오. 이 두 달에는 새로 계약하지 말고, 이미 연 일을 매듭짓고, 몸을 쉬게 하시오. 좁은 달에 벌인 일은 넓은 달에 갚아야 하오.'),
-      QT('때를 아는 자는 싸우지 않고 이기오. 그대의 때는 위의 두 달이오.')
-    ]));
-
-    chapters.push(CH('七','정미년 개운 처방','開運', remedyChapter(ctx)));
-
-    if(tier>=2){
-      chapters.push(CH('八','命盤 詳解 — 타고난 여덟 글자','命盤', [
-        H('일간 — '+STEM_DEEP[STEM[d.day.stem]].kr+' '+STEM[d.day.stem]+'의 빛과 그림자'),
-        P(STEM_DEEP[STEM[d.day.stem]].light),
-        P(STEM_DEEP[STEM[d.day.stem]].shadow),
-        H('일지 — 그대의 안방과 배우자의 자리'),
-        P(BRANCH_DAY[BR[d.day.branch]]),
-        H('십성의 분포 — 무엇이 많고 무엇이 없는가'),
-        P('그대의 원국에 드러난 십성은 '+sipsinCount+'이오. 그중 '+josa(ctx.ssTop,'이','가')+' 가장 두터우니, 그것이 그대가 세상과 만나는 방식이오. '+SIPSIN_DEEP[ctx.ssTop].line),
-        P(ctx.ssNone.length
-          ? '반면 '+ctx.ssNone.map(function(k){ return SIPSIN_DEEP[k].han+' '+k; }).join(', ')+' — 이 십성들은 원국에 드러나지 않았소. 없는 것이 곧 약점은 아니나, 그 자리는 살아가며 스스로 메워야 하오. '+ctx.ssNone.map(function(k){ return SIPSIN_DEEP[k].line; }).join(' ')
-          : '열 가지 십성이 모두 원국에 한 자리씩은 서 있소. 이는 드문 원국으로, 어느 하나에 매이지 않고 때에 따라 모습을 바꾸는 사람이오.'),
-        H('오행의 과다와 부족'),
-        P(EZT(ctx.strong,'이','가')+' 두텁고 '+EZT(ctx.weak,'이','가')+' 얇은 것이 그대 여덟 글자의 지형이오. '+EL_OVER[ctx.strong]+' '+EL_UNDER[ctx.weak]),
-        P(ctx.missing.length
-          ? '특히 '+ctx.missing.map(function(k){ return EL_HZ[k]+'('+k+')'; }).join('·')+'이 아예 놓여 있지 않소. 이 기운은 평생 그대가 빌려 써야 하는 자리요. 생활 속에서 그 결을 가진 사람과 장소를 곁에 두시오.'
-          : '다섯 오행이 모두 놓여 있으니 크게 기우는 자리는 없소. 다만 많은 것과 적은 것의 차이가 그대의 성격과 몸의 약한 자리를 만드오.')
-      ]));
-
-      chapters.push(CH('九','돈 버는 구조','財路', moneyStructure(ctx)));
-      chapters.push(CH('十','타고난 자리 — 직업과 적성','適職', careerStructure(ctx)));
-      chapters.push(CH('十一','대운의 흐름','大運', daewoonChapter(ctx)));
-      chapters.push(CH('十二','평생 인연운','緣', loveChapter(ctx)));
-    }
-
+    var chs=[];
     if(tier>=3){
-      chapters.push(CH('十三','2027–2029 삼 년의 흐름','三年', threeYears(ctx)));
-      chapters.push(CH('十四','맞춤 개운 처방 — 시간·귀인·보조색','處方', customRemedy(ctx)));
-      chapters.push(CH('十五','귀인과 피할 인연','貴人', gwiinChapter(ctx)));
-      chapters.push(CH('十六','結卷 — 당주 신유의 당부','結卷', [
-        P('여기까지 읽었소. 여덟 글자는 바꿀 수 없으나, 그 여덟 글자를 쓰는 법은 바꿀 수 있소.'),
-        P('그대의 사주에서 가장 귀한 것은 '+EL_HZ[ctx.a.yong]+'('+ctx.a.yong+')이오. 그것이 그대가 스스로에게 주어야 하는 것입니다. 밖에서 오는 운은 그 위에 얹히는 것일 뿐이오.'),
-        P('2027년이 지나거든 이 책을 다시 펼치시오. 그때의 그대는 지금의 그대와 다른 자리에 서 있을 것이고, 같은 글도 다른 뜻으로 읽히오.'),
-        QT('가려진 눈이 열리는 것은 운이 아니라, 제 글자를 마주 보는 그 한 순간이오. — 금안당 당주 신유')
-      ]));
+      chs.push(CH('三段 · 開封 — VIP 삼 년의 문','三段', tier3OpenChapter(ctx,p), 3));
+      chs.push(CH('三年 — 2027·2028·2029 비교','三年', threeYearChapter(ctx,p), 3));
+      chs.push(CH('時機 — 이직·사업·계약·혼인 GO/STOP','時機', timingChapter(ctx,p), 3));
+      chs.push(CH('開運 處方 — 맞춤 부적','處方', remedyChapter(ctx,p), 3));
+      chs.push(CH('貴人과 忌避 — 띠와 성향','貴人', gwiinChapter(ctx,p), 3));
+      chs.push(CH('結卷 — 당주 신유의 마지막 결권','結卷', closingChapter(ctx,p), 3));
     }
-    return { chapters:chapters, ctx:ctx, d:d };
+    if(tier>=2){
+      chs.push(CH('二段 · 開封 — 2단에서 새로 열린 것','二段', tier2OpenChapter(ctx,p), 2));
+      chs.push(CH('月別 信號燈 — 2027 열두 달','信號燈', signalChapter(ctx), 2));
+      chs.push(CH('大運 — 십 년 타임라인','大運', daewoonChapter(ctx,p), 2));
+      chs.push(CH('財路 — 내 돈 버는 구조','財路', moneyChapter(ctx,p), 2));
+      chs.push(CH('適業 — 업·부업 TOP 3','適業', careerChapter(ctx,p), 2));
+      chs.push(CH('忌避 — 피해야 할 인연 유형','忌避', avoidChapter(ctx,p), 2));
+    }
+    chs=chs.concat(tier1YearChapters(ctx,p));
+    numChs(chs);
+    return { chapters:chs, ctx:ctx, d:d };
   }
 
   function yearBookTitle(tier){
-    return tier>=3 ? '2027 인생 사주 풀패키지' : (tier>=2 ? '신년비책 · 평생 운명의서' : '2027 정미년 신년비책');
+    return tier>=3 ? '2027 인생 사주 풀패키지' : (tier>=2 ? '신년비책 · 월별 신호등' : '2027 정미년 신년비책');
   }
 
   /* =========================================================
@@ -2992,262 +3143,525 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
   }
 
   /* =========================================================
-     궁합 서책
+     궁합 서책 — 1단 핵심 / 2단 신호등·깊이 / 3단 삼 년·타이밍
      ========================================================= */
-  function loveSingleChapters(ctx,p,tier){
-    var a=ctx.a, d=ctx.d, c=d.counts;
-    var partnerEl = p.gender==='여' ? a.gwan : a.jae;
-    var dohwa=DOHWA[BR[d.day.branch]];
-    var gwi=CHEONEUL[STEM[d.day.stem]];
-    var ms=monthsOf2027().map(function(mo){
-      var g=tenGod(d.day.stem,mo.stem), rel=branchRel(mo.branch,ctx.natal);
-      return {m:mo.m,stem:mo.stem,branch:mo.branch,g:g,rel:rel};
+  var BR_JUDGE={
+    '子':'안방에 子水 — 밤의 자리요. 겉은 조용하나 안에서 생각이 쉬지 않소. 나이 어린 사람이나 물가에서 만난 사람이 들어오오.',
+    '丑':'안방에 丑土 — 겨울의 창고요. 속에 감추는 것이 많소. 늦게 익는 인연이 들어오오.',
+    '寅':'안방에 寅木 — 이른 봄의 싹이오. 사람이 늘고 집안이 열리는 쪽으로 흐르오.',
+    '卯':'안방에 卯木 — 꽃이 피는 자리요. 정이 많으나 그 꽃이 지는 것을 두려워하면 사랑이 먼저 지오.',
+    '辰':'안방에 辰土 — 봄의 저수지요. 모아 두는 힘이 있으나 감정을 물속에 가두면 배우자가 그 차가움을 먼저 느끼오.',
+    '巳':'안방에 巳火 — 한낮으로 오르는 불이오. 인연이 빠르게 들어오나 식는 것도 빠르오.',
+    '午':'안방에 午火 — 한낮의 해요. 밝고 뜨거우나 서로의 그늘을 인정하지 않으면 다투오.',
+    '未':'안방에 未土 — 여름의 마른 땅이오. 정이 많고 베푸나, 베푼 것을 당연히 여기는 사람에게는 베풀지 마시오.',
+    '申':'안방에 申金 — 바위 사이의 쇠요. 사랑보다 조건을 먼저 보오. 조건이 맞으면 오래가오.',
+    '酉':'안방에 酉金 — 가을의 거울이오. 맑고 반듯한 사람이 들어오나 서로의 흠을 너무 비추지 마시오.',
+    '戌':'안방에 戌土 — 가을 산기슭이오. 의리를 저버리지 않으나 옛 인연에 매이는 것이 병이 되오.',
+    '亥':'안방에 亥水 — 겨울로 들어가는 큰물이오. 인연이 멀리서 오나, 오래된 물에 새 물이 섞이도록 마음을 열어야 하오.'
+  };
+  var LOVE_TODO={
+    '비견':'내 마음을 먼저 말한다','겁재':'지갑을 닫는다','식신':'같이 밥을 먹는다','상관':'말을 한 번 접는다',
+    '편재':'자리를 넓힌다','정재':'약속을 지킨다','편관':'다툰 일을 미룬다','정관':'예의를 갖춘다',
+    '편인':'혼자 있는 시간을 말한다','정인':'고맙다고 말한다'
+  };
+
+  function lovePartnerEl(ctx,p){
+    var a=ctx.a;
+    return p.gender==='여' ? a.gwan : a.jae;
+  }
+  /* 인연 가중 월운 — 인연성이 서는 달과 합이 걸린 달을 올리고 충을 내린다 */
+  function loveMonths(ctx,p){
+    var pe=lovePartnerEl(ctx,p);
+    var peGod = p.gender==='여' ? '정관' : '정재';
+    var peGod2 = p.gender==='여' ? '편관' : '편재';
+    return monthScores(ctx).map(function(r){
+      var sc=r.score;
+      if(r.god===peGod||r.god===peGod2) sc+=1;
+      return {m:r.m, stem:r.stem, branch:r.branch, god:r.god, rel:r.rel, score:sc, pe:pe};
     });
-    var good=ms.filter(function(x){
-      return ((x.rel.hap.length||x.rel.samhap) || x.g==='정관'||x.g==='정재'||x.g==='편재') && !x.rel.chung.length;
-    }).slice(0,3);
-    if(!good.length) good=ms.slice(0,2);
+  }
+  function loveWarn(r){
+    var s=sigOf(r.score), bits=[];
+    if(r.rel.chung.length) bits.push('원국 '+uniqList(r.rel.chung).join('·')+' 자리와 충');
+    if(s==='🔴') bits.push(r.god==='겁재'?'헤어짐이 오는 달':(r.rel.chung.length?'다툼이 새로 열린다':'마음이 식는다'));
+    else if(s==='🟡') bits.push(r.rel.hap.length?'만나되 선을 넘지 말 것':'지킨다. 새 사람을 들이지 말 것');
+    else bits.push(r.rel.hap.length?'만남이 열린다':'먼저 말을 거시오');
+    return bits.join(' · ');
+  }
+  function loveSignalRows(rows){
+    return rows.map(function(r){
+      var s=sigOf(r.score);
+      return [r.m+'월', ganji(r.stem,r.branch)+' '+krGanji(r.stem,r.branch), s+' '+sigWord(s), loveWarn(r), s==='🔴'?'정리하고 닫는다':LOVE_TODO[r.god]];
+    });
+  }
+  function loveSig(rows){
+    var c={'🟢':0,'🟡':0,'🔴':0};
+    rows.forEach(function(r){ c[sigOf(r.score)]++; });
+    return c;
+  }
+  function loveGoodMonths(ctx,p,n){
+    var rows=loveMonths(ctx,p);
+    var good=rows.filter(function(r){ return !r.rel.chung.length && (r.rel.hap.length || (r.score>=3)); });
+    if(!good.length) good=rows.filter(function(r){ return !r.rel.chung.length; });
+    if(!good.length) good=rows.slice();
+    return good.sort(function(x,y){ return y.score-x.score; }).slice(0,n||3);
+  }
+  function loveRedMonths(rows){
+    var a=rows.filter(function(r){ return sigOf(r.score)==='🔴'; });
+    return monthNames(a.length?a:rows);
+  }
+  function loveBadMonths(ctx,p,n){
+    var rows=loveMonths(ctx,p);
+    var bad=rows.filter(function(r){ return r.rel.chung.length || r.score<=-2; });
+    if(!bad.length) bad=rows.slice();
+    return bad.sort(function(x,y){ return x.score-y.score; }).slice(0,n||2);
+  }
+  function loveVerdict(ctx,p){
+    var a=ctx.a, d=ctx.d, c=d.counts, pe=lovePartnerEl(ctx,p);
+    if(!pe) return '인연의 자리가 드러나지 않았소. 늦게 오오. 늦음은 흉이 아니라 진하게 익는 것이오.';
+    if(c[pe]===0) return '인연성 '+EL_HZ[pe]+'('+pe+')이 원국에 없소. 밖에서 만나야 오오. 기다리면 늦소.';
+    if(c[pe]>=3) return '인연성 '+EL_HZ[pe]+'('+pe+')이 '+c[pe]+'자요. 사람은 끊이지 않으나 고르는 눈이 없소. 그대의 병은 게으름이 아니라 사람 고르는 눈에 있소.';
+    return '인연성 '+EL_HZ[pe]+'('+pe+')이 '+c[pe]+'자에 반듯이 앉았소. 한 사람에게 오래 머무오. 문제는 만남이 아니라 그 사람을 고르는 첫 달이오.';
+  }
+
+  /* ---- 1단 — 인연 핵심 ---- */
+  function loveSingleTier1(ctx,p){
+    var a=ctx.a, d=ctx.d, c=d.counts;
+    var pe=lovePartnerEl(ctx,p);
+    var dohwa=DOHWA[BR[d.day.branch]];
+    var good=loveGoodMonths(ctx,p,3), bad=loveBadMonths(ctx,p,2);
+    var br=BR[d.day.branch];
     var chs=[];
-    chs.push(CH('一','開卷 — 한 사람의 인연','開卷',[
-      P(whoOf(p)+'의 인연을 여는 자리는 배우자궁(日支)과 인연성(財星·官星) 두 곳이오. '+birthOf(p)+'의 여덟 글자로 그 두 자리를 짚었소.'),
-      P('일주 '+ganji(d.day.stem,d.day.branch)+(d.hour?', 시주 '+ganji(d.hour.stem,d.hour.branch):', 시주 미상')+' — 이 가운데 일지가 그대의 안방이오.'),
-      LEAD('인연은 찾아 나서는 것이 아니라, 그대의 빈자리를 알아보는 사람이 오는 것이오.')
-    ]));
-    chs.push(CH('二','緣 — 인연이 오는 때','緣',[
-      P('그대의 인연성은 '+(partnerEl?(EL_HZ[partnerEl]+'('+partnerEl+')'+suf(partnerEl,'이오','요')):'드러나지 않은 자리요')+'. '+(partnerEl?('원국에 '+c[partnerEl]+'자 있소. '):'')
-        +(!partnerEl?'그 자리가 비어 있다고 인연이 없는 것이 아니라, 인연이 늦게 오는 사주요.'
-          :c[partnerEl]===0?'재성과 관성이 겉으로 드러나지 않았으니 사람을 만나는 자리가 좁소. 나가서 만나야 오오.'
-          :c[partnerEl]>=3?'그 기운이 여러 자리에 있어 사람이 끊이지 않소. 고르는 눈이 더 급하오.'
-          :'한두 자리에 반듯이 앉아 한 사람에게 오래 머무오.')),
-      P('도화는 '+dohwa+'에 있고, 천을귀인은 '+gwi+'에 앉았소. '+(ctx.natal.indexOf(dohwa)>=0
-        ? '도화가 원국에 있어 첫눈에 띄는 인연이 먼저 오오. 그 눈길이 호기심인지 다정함인지 가려야 하오.'
-        : '도화가 드러나지 않아 화려한 인연보다 오래 곁에 있던 사람에게서 정이 열리오.')),
-      P('2027년에 인연이 열리기 좋은 달은 '+good.map(function(x){ return x.m+'월('+ganji(x.stem,x.branch)+')'; }).join(', ')+'이오. 그 달에 사람을 만나는 자리를 일부러 만들면, 기다리지 않아도 문이 열리오.')
-    ]));
-    chs.push(CH('三','配偶者 — 배우자의 자리','配偶者',[
-      P(BRANCH_DAY[BR[d.day.branch]]),
-      P('배우자로 들어올 사람은 '+(partnerEl?EL_HZ[partnerEl]+'('+partnerEl+')의 결':'그대가 부족한 결')+'을 가졌소. '
-        +(partnerEl&&c[partnerEl]===0?'그 기운은 밖에서 빌려 와야 하니, 그대와 다른 결의 사람이 와야 살림이 차오.'
-          :partnerEl&&c[partnerEl]>=3?'그 결이 넘치니 그대와 비슷한 사람끼리 만나면 같은 곳에서 막히오.'
-          :'그 결이 한 번 서는 사람과 만나면 그대의 빈자리가 채워지오.')),
-      P('배우자 자리에 앉은 '+BR[d.day.branch]+hjSuf(BR[d.day.branch],'은','는')+' '+(YANG_BRANCH[BR[d.day.branch]]?'양지(陽支)라 관계가 빠르게 열리나 식는 것도 빠르오.':'음지(陰支)라 시작은 더디나 한 번 열면 오래 가오.')
-        +' 그 자리의 결은 '+BR_EL[d.day.branch]+'이니, 그 결을 가진 사람과 만날 때 그대의 안방이 채워지오.')
-    ]));
-    chs.push(CH('四','引力 — 끌리는 사람의 결','引力',[
-      P('사람은 취향이 아니라 빈자리에서 끌리오. 그대의 用神은 '+EL_HZ[a.yong]+'('+a.yong+')요, 그대에게는 그 결을 가진 사람이 약이 되오.'),
-      P(a.strong?'그대는 기운이 무거운 원국이라, 나를 눌러 주거나 흘려보내 주는 사람에게 마음이 가오. 다만 그 사람 곁에서 자꾸 작아진다면 그건 사랑이 아니라 복종이오.'
-        :'그대는 기운이 가벼운 원국이라, 나를 덮어 주고 채워 주는 사람에게 마음이 가오. 다만 그 사람이 없으면 아무것도 못 하는 사이가 되면 그건 사랑이 아니라 기대임이오.'),
-      P('값으로 따지면 '+EL_HZ[a.gi]+'('+a.gi+')의 기운이 두터운 사람과 오래 곁에 있으면 그대가 먼저 지치오. 좋은 사람이라도 그대의 여덟 글자와는 다른 결이오.')
-    ]));
-    chs.push(CH('五','2027 인연 달력','緣月',[
-      P('한 해의 인연은 달마다 다르게 열리오. 아래는 그대의 원국과 정미년의 달이 만나는 자리만 골라 적은 것이오.'),
-      TB(['달','간지','그대에게 오는 기운','인연의 결'], good.map(function(x){
-        return [x.m+'월', ganji(x.stem,x.branch), x.g,
-          (x.rel.hap.length?'합이 열리는 달':(x.rel.samhap?'기운이 모이는 달':(x.g==='정관'?'약속이 서는 달':(x.g==='정재'?'만남이 값이 되는 달':'문이 가볍게 열리는 달'))))];
-      })),
-      P('이 달들에 사람을 만나는 자리는 값을 들이지 않아도 되오. 다만 만남의 자리에서 첫마디를 그대가 먼저 꺼내야 하오 — 그대의 사주는 기다리면 늦소.')
-    ]));
-    chs.push(CH('六','處方 — 오래 가는 관계의 법','處方',[
-      P('인연을 오래 두는 법은 상대를 고치는 것이 아니라 그대의 습관을 하나 바꾸는 것이오.'),
+    chs.push(CH('開卷 — 인연, 한 줄 판정','開卷',[
+      P(whoOf(p)+'의 여덟 글자를 받았소. '+birthOf(p)+'.'),
+      P(fourOf(d)+'. 오행은 '+elCountLine(d)+'요.'),
+      VD(loveVerdict(ctx,p)),
+      P('배우자의 자리는 일지(日支)요. '+BR_JUDGE[br]),
+      P('인연은 '+(pe?EL_HZ[pe]+'('+pe+')':'드러나지 않은 자리')+'의 사람에게서 열리오. '+(pe&&c[pe]>=3?'그 결이 넘치니 그대와 비슷한 사람끼리 만나면 같은 곳에서 막히오.':'그 결이 한 번 서는 사람과 만나면 그대의 빈자리가 채워지오.')),
+      QT('그대의 빈자리를 알아보는 사람이 인연이오. 눈이 먼저 열려야 사람이 보이오.')
+    ],1));
+    chs.push(CH('緣 — 인연이 오는 자리와 때','緣',[
+      P('도화는 '+dohwa+'에 있고 '+(ctx.natal.indexOf(dohwa)>=0
+        ? '원국에 앉았소. 눈에 먼저 띄는 인연이 오나, 그 눈길이 다정함인지 호기심인지 가려야 하오.'
+        : '원국에는 없소. 첫눈보다 오래 곁에 있던 사람에게서 정이 열리오.')),
+      P('2027년에 사람의 문이 열리는 달은 '+good.map(function(r){ return mRef(r); }).join(', ')+'이오. 그 달에 만나는 자리를 일부러 만드시오. 기다리면 늦소.'),
+      VD('그대의 인연은 '+mLab(good[0])+'의 문에서 시작되오. '+mLab(bad[0])+'에는 아무것도 정하지 마시오.')
+    ],1));
+    chs.push(CH('配偶者 — 배우자의 결','配偶者',[
+      P('배우자로 들어올 사람은 '+EL_HZ[a.yong]+'('+a.yong+')의 결을 가진 사람이오. 그 결이 그대의 빈자리를 채우오.'),
+      P('일지 '+br+' — '+(YANG_BRANCH[br]?'양지(陽支)라 관계가 빠르게 열리나 식는 것도 빠르오.':'음지(陰支)라 시작은 더디나 한 번 열면 오래 가오.')+' 그 자리의 결은 '+EL_HZ[BR_EL[d.day.branch]]+'('+BR_EL[d.day.branch]+')'+(hasJong(BR_EL[d.day.branch])?'이니':'니')+', 그 결을 가진 사람과 만날 때 안방이 채워지오.'),
+      P('반대로 '+EL_HZ[a.gi]+'('+a.gi+')의 결이 두터운 사람과 오래 곁에 있으면 그대가 먼저 지치오. 좋은 사람이라도 그대의 글자와는 다른 결이오.')
+    ],1));
+    var taboos=[];
+    taboos.push(c[a.me]>=2?'제 뜻을 먼저 세우는 것 — 상대의 말을 끝까지 듣지 않소. 그 하나를 고치면 곁에 온 사람이 떠나지 않소.':'혼자 삼키고 혼자 정하는 것 — 물어야 할 것을 묻는 순간, 인연이 한 걸음 오오.');
+    taboos.push(ctx.ss['상관']>=2?'옳은 말을 먼저 꺼내는 것 — 그대의 말은 맞고, 맞는 말이 사람을 떠나게 하오.':'말해야 할 때를 놓치는 것 — 그대의 정은 꺼내야 상대가 알아보오.');
+    taboos.push(EL_HZ[a.gi]+'('+a.gi+')의 사람 곁에 오래 머무는 것 — 그 곁에서 그대의 기운이 먼저 마르오.');
+    chs.push(CH('禁忌 — 인연을 끊는 습관','禁忌',[
+      P('인연을 끊는 것은 상대가 아니라 그대의 습관이오. 셋을 적소.'),
+      UL(taboos),
+      P('셋을 다 고치라는 말이 아니오. 하나만 고쳐도 그해에 사람이 달라지오.')
+    ],1));
+    chs.push(CH('處方 — 오래 가는 한 줄','處方',[
       KV([
         ['먼저 할 말','고맙다는 말을 아끼지 마시오 — 그대의 정은 말로 꺼내야 상대가 알아보오'],
-        ['피할 말','그대는 옳은 말을 먼저 하오. 옳음보다 다정함이 먼저인 자리가 사랑이오'],
+        ['피할 말','옳음보다 다정함이 먼저인 자리가 사랑이오'],
         ['만나는 자리', EL_REMEDY[a.yong].place],
         ['함께할 색', EL_REMEDY[a.yong].color]
       ]),
-      P('그리고 한 가지 더. 그대의 사주에서 '+EZT(ctx.weak,'이','가')+' 얇으니, 사랑에 기력을 다 쓰면 몸이 먼저 신호를 보내오. 잠의 시각을 지키는 것이 그대에게는 사랑을 지키는 일이오.')
-    ]));
-    if(tier>=2){
-      chs.push(CH('七','평생 인연의 지도','緣圖',[
-        P('평생의 인연을 보려면 대운을 함께 봐야 하오. 그대의 대운에서 인연성이 서는 십 년이 언제인지가 첫 물음이오.'),
-        P('그대의 대운은 '+ctx.dw.list.slice(0,4).map(function(w){ return w.age+'세 '+ganji(w.stem,w.branch)+'('+tenGod(d.day.stem,w.stem)+')'; }).join(', ')+' 순으로 놓였소. '
-          +'그 가운데 '+(ctx.dw.list.filter(function(w){ var gg=tenGod(d.day.stem,w.stem); return gg==='정재'||gg==='정관'; }).map(function(w){ return w.age+'세'; }).join(', ')||'아직 드러나지 않은 때')+'에 인연성이 서오.'),
-        P('그 무렵에 만나는 사람은 설렘보다 생활이 먼저 맞는 사람이오. 그 사람과는 밥값을 어떻게 나누는지, 잠자는 시각이 어떻게 다른지부터 보시오.')
-      ]));
-      chs.push(CH('八','귀인과 피할 인연','貴人',[
-        P('그대를 살리는 사람은 '+gwi+'의 결을 가진 사람이오 — 대개 나이가 많고 말수가 적소.'),
-        P('반대로 그대의 사주에서 힘을 잃게 하는 사람은 '+josa(ctx.ss['겁재']>=2?'돈 이야기에 늘 앞서 나서는 사람':(ctx.ss['상관']>=2?'재주를 자랑하며 남을 깎는 사람':'약속을 가볍게 여기는 사람'),'이','가')+'요. 나쁜 사람이라서가 아니라, 그 앞에서 그대의 여덟 글자가 힘을 잃기 때문이오.')
-      ]));
-    }
-    if(tier>=3){
-      chs.push(CH('九','2027–2029 삼 년의 인연','三年',[
-        P('인연은 한 해에 정해지지 않소. 세 해를 겹쳐 보면 어느 해에 만나고 어느 해에 값을 치르는지 보이오.'),
-        P('2027년은 '+YEAR_SHORT[tenGod(d.day.stem,3)]+'이라 문이 열리는 해요, 2028년은 '+YEAR_SHORT[tenGod(d.day.stem,4)]+'이라 그 문으로 들어온 사람과 값을 맞추는 해, 2029년은 '+YEAR_SHORT[tenGod(d.day.stem,5)]+'이라 자리를 굳히는 해요.'),
-        P('그래서 이 세 해에 인연을 대하는 순서는 이러하오. 2027년에는 만남을 피하지 말고, 2028년에는 그 사람과 돈과 시간을 어떻게 나눌지 정하고, 2029년에는 그 정한 것을 문서와 생활로 굳히시오.')
-      ]));
-      chs.push(CH('十','結卷 — 당주의 당부','結卷',[
-        P('여덟 글자는 그대가 만나는 사람의 수를 정하지 않소. 다만 어느 사람 곁에서 그대가 피는지를 정할 뿐이오.'),
-        P('한 사람을 오래 보려면 그 사람의 좋은 날만 보지 말고 나쁜 날을 함께 견디시오. 그 견딤이 그대의 인연을 십 년 더 길게 하오.'),
-        QT('인연은 맞는 사람을 만나는 일이 아니라, 맞춰 가는 사람을 알아보는 일이오. — 금안당 당주 신유')
-      ]));
-    }
+      P('몸을 먼저 지키시오. '+EZT(ctx.weak,'이','가')+' 얇으니 사랑에 기력을 다 쓰면 몸이 먼저 신호를 보내오. 잠의 시각이 그대에게는 사랑을 지키는 일이오.'),
+      VD('사랑은 고르는 것이 아니라 거르는 것이오. 거른 만큼 남소.')
+    ],1));
     return chs;
   }
 
-  function lovePairChapters(g,p,tier){
-    var A=g.A, B=g.B, d1=A.d, d2=B.d, a1=A.a, a2=B.a;
+  /* ---- 2단 — 인연의 신호등과 깊이 ---- */
+  function loveSingleTier2(ctx,p){
+    var a=ctx.a, d=ctx.d;
+    var rows=loveMonths(ctx,p), b=bestOf(rows,2), w=worstOf(rows,2), sc=loveSig(rows);
+    var age=age2027(p), cur=currentDaewoon(ctx,age);
     var chs=[];
-    var who1=whoOf(p), who2=otherOf(p);
-    chs.push(CH('一','開卷 — 두 사람의 여덟 글자','開卷',[
-      LEAD(who1+suf(who1,'과','와')+' '+who2+', 두 사람의 여덟 글자를 한 상에 올렸소.'),
-      P('그대의 사주는 '+fourOf(d1)+'이고, '+who2+'의 사주는 '+fourOf(d2)+'이오.'),
-      P('일주는 부부의 자리요. 그대의 일주는 '+ganji(d1.day.stem,d1.day.branch)+', '+who2+'의 일주는 '+ganji(d2.day.stem,d2.day.branch)+'. 이 두 글자가 어떻게 만나는지가 이 책의 첫 물음이오.'),
-      P('아래의 계산은 모두 실제 글자에서 나온 것이오 — 천간의 합, 지지의 육합과 삼합과 충과 형, 그리고 두 사람의 여덟 글자가 서로의 부족한 기운을 채우는지. 느낌이 아니라 자리로 적었소.'),
-      QT('한 사람의 사주는 반쪽이오. 다른 반쪽을 만나야 여덟 글자가 열여섯이 되오.')
-    ]));
-    var rows=[];
-    [['년주',d1.year,d2.year],['월주',d1.month,d2.month],['일주',d1.day,d2.day],['시주',d1.hour,d2.hour]].forEach(function(r){
-      rows.push([r[0],
-        r[1]?ganji(r[1].stem,r[1].branch)+' ('+STEM_KR[r[1].stem]+BR_KR[r[1].branch]+')':'시 미상',
-        r[2]?ganji(r[2].stem,r[2].branch)+' ('+STEM_KR[r[2].stem]+BR_KR[r[2].branch]+')':'시 미상']);
+    chs.push(CH('二段 · 開封 — 인연의 신호등','二段',[
+      LEAD('1단에서 그대는 인연의 자리까지만 보았소. 2단은 그 문이 열리는 달과 닫히는 달을 가르오.'),
+      P('새로 여는 것은 넷이오 — 열두 달의 인연 신호등, 십 년 대운의 인연 시기, 끌리는 사람과 소모되는 사람, 피해야 할 유형이오.'),
+      VD('2027년, 그대의 사람 문이 가장 넓은 달은 '+monthNames(b)+'이오. 그 달에 사람을 만들고, '+loveRedMonths(rows)+'에는 아무도 들이지 마시오.'),
+      P('열두 달의 신호는 🟢 '+sc['🟢']+' · 🟡 '+sc['🟡']+' · 🔴 '+sc['🔴']+'이오. '+(sc['🟢']<=2?'초록이 둘을 넘지 않으니, 그 둘로 승부하시오.':'초록이 여럿이오. 그중 앞의 둘만 쓰고 나머지는 거르시오.')),
+      P('지금 그대는 '+age+'세, '+ganji(cur.stem,cur.branch)+'('+tenGod(d.day.stem,cur.stem)+') 대운이오. 이 계절에 만난 사람이 이 계절의 값이 되오.'),
+      QT('문이 열린 달에 만나지 않으면, 그 사람은 다른 문으로 들어가오.')
+    ],2));
+    chs.push(CH('月別 緣信號燈 — 2027 열두 달','緣信號',[
+      LEAD('사람의 문은 달마다 다르게 열리오. 열린 달에 열고, 닫힌 달에 닫으시오.'),
+      TB(['달','간지','신호','한 줄 주의','할 일'], loveSignalRows(rows)),
+      P('🟢 공격 — 먼저 말을 거시오. 🟡 관망 — 만나되 정하지 마시오. 🔴 멈춤 — 새 사람도, 새 약속도 두지 마시오.'),
+      P('가장 넓은 문은 '+mRef(b[0])+'이오. '+(b[0].rel.hap.length?'원국과 합이 걸린 달이라 만남이 오래가오.':'그 달의 하늘이 그대의 인연성을 함께 세우오.')+' 반대로 '+mRef(w[0])+'에는 연락도 줄이시오.'),
+      VD(mLab(w[0])+' — 이 달에 시작한 인연은 그해에 흔들리오.')
+    ],2));
+    chs.push(CH('引力 — 끌리는 사람과 소모되는 사람','引力',[
+      P('사람은 취향이 아니라 빈자리에서 끌리오. 그대의 약은 '+EL_HZ[a.yong]+'('+a.yong+')이오.'),
+      P(a.strong
+        ? '기운이 넘치는 원국이라 나를 눌러 주는 사람에게 끌리오. 그 곁에서 자꾸 작아진다면 그것은 사랑이 아니라 복종이오.'
+        : '기운이 얇은 원국이라 나를 덮어 주는 사람에게 끌리오. 그 사람이 없으면 아무것도 못 하는 사이가 되면 그것은 사랑이 아니라 기대요.'),
+      P(EL_HZ[a.gi]+'('+a.gi+')의 결이 두터운 사람과 오래 곁에 있으면 그대가 먼저 마르오. 좋은 사람이라도 그대와는 결이 다르오.'),
+      P('그래서 첫 만남에서 볼 것은 셋이오 — 그 사람의 말이 그대를 채우는지, 그 사람의 하루가 그대의 하루와 겹치는지, 그 사람 곁에서 잠이 오는지.')
+    ],2));
+    var dwRows=ctx.dw.list.map(function(w2){
+      var g=tenGod(d.day.stem,w2.stem);
+      var sc2=godScore(g)+(g==='정관'||g==='정재'?1:0)+(STEM_EL[w2.stem]===a.yong?1:0);
+      var s=sigOf(sc2);
+      return [w2.age+'–'+(w2.age+9)+'세', ganji(w2.stem,w2.branch)+' '+krGanji(w2.stem,w2.branch), g, s+' '+sigWord(s), (g==='정관'||g==='정재')?'인연성이 서는 십 년 — 만남이 값이 되오':DAEWOON_TEXT[g]];
     });
-    rows.push(['일간', STEM[d1.day.stem]+' '+STEM_EL[d1.day.stem], STEM[d2.day.stem]+' '+STEM_EL[d2.day.stem]]);
-    rows.push(['일지', BR[d1.day.branch]+' '+BR_EL[d1.day.branch], BR[d2.day.branch]+' '+BR_EL[d2.day.branch]]);
-    rows.push(['신강·신약', a1.strong?'신강':'신약', a2.strong?'신강':'신약']);
-    rows.push(['用神', EL_HZ[a1.yong]+'('+a1.yong+')', EL_HZ[a2.yong]+'('+a2.yong+')']);
-    EL.forEach(function(k){ rows.push([EL_HZ[k]+' '+k+'의 수', String(d1.counts[k]), String(d2.counts[k])]); });
-    chs.push(CH('二','兩盤 — 두 사람의 팔자 비교','兩盤',[
-      P('먼저 두 사람의 글자를 같은 자리끼리 나란히 놓았소. 무엇이 겹치고 무엇이 어긋나는지 표에서 먼저 보시오.'),
-      TB(['자리', who1, who2], rows),
-      P('표에서 첫째로 볼 것은 두 사람의 用神이 서로의 원국에 있는지요. 그대의 用神은 '+EL_HZ[a1.yong]+'('+a1.yong+')이고, '+who2+'의 用神은 '+EL_HZ[a2.yong]+'('+a2.yong+')이오. 두 사람이 서로의 약을 들고 있는지, 아니면 둘 다 같은 약을 밖에서 찾아야 하는지가 아래에서 갈리오.')
-    ]));
-    var dayRelNames = g.dayRel.length ? g.dayRel.map(function(r){ return r.kind+(r.el?'('+EL_HZ[r.el]+')':''); }).join('·') : '아무 관계도 없는 자리';
-    var crossList = g.cross.slice(0,8).map(function(c){
-      return c.pa+'지 '+c.a+suf(c.a,'과','와')+' '+c.pb+'지 '+c.b+' — '+c.rels.map(function(r){ return r.kind+(r.el?'('+EL_HZ[r.el]+'국)':''); }).join('·');
-    });
-    chs.push(CH('三','天干地合 — 하늘과 땅의 관계','合沖',[
-      H('일간 — 하늘의 자리'),
-      P(g.stemHap
-        ? '두 사람의 일간 '+STEM[d1.day.stem]+hjSuf(STEM[d1.day.stem],'과','와')+' '+STEM[d2.day.stem]+hjSuf(STEM[d2.day.stem],'은','는')+' 천간합('+STEM[d1.day.stem]+STEM[d2.day.stem]+'合'+EL_HZ[g.stemHap]+')이오. 하늘에서 이미 묶인 자리라, 처음 만난 날에도 오래 알던 사람 같았을 것이오. 다만 합은 곧 매임이기도 하여, 한 사람이 숨을 곳을 잃으면 그 합이 족쇄가 되오.'
-        : '두 사람의 일간 '+STEM[d1.day.stem]+hjSuf(STEM[d1.day.stem],'과','와')+' '+STEM[d2.day.stem]+hjSuf(STEM[d2.day.stem],'은','는')+' 천간합이 아니오. 대신 '+g.stemK.text+' 자리요. '
-          +(g.stemK.kind==='생아'?'그대가 지칠 때 '+who2+'가 먼저 물을 주오. 그대가 그 손을 당연히 여기면 그 물이 마르오.'
-          :g.stemK.kind==='아생'?'그대가 먼저 챙기고 먼저 기다리는 사이요. 그대가 지치면 이 관계가 먼저 흔들리오.'
-          :g.stemK.kind==='비화'?'같은 기운이라 말하지 않아도 통하는 데가 있으나, 같은 곳에서 함께 막히오.'
-          :g.stemK.kind==='극아'?who2+'가 그대를 누르오. 상대는 옳은 말을 하지만 그대에게는 채찍으로 들리오.'
-          :'그대가 '+who2+'를 누르오. 다스리려는 마음이 먼저 나오면 상대는 숨으오.')),
-      H('일지 — 안방의 자리'),
-      P('두 사람의 일지 — 그대의 '+BR[d1.day.branch]+hjSuf(BR[d1.day.branch],'과','와')+' '+who2+'의 '+BR[d2.day.branch]+' — 의 관계는 '+dayRelNames+'요. '
-        +(g.dayRel.some(function(r){return r.kind==='육합';})?'육합은 살림의 자리가 맞물린다는 뜻이오. 같은 집에 살면 살림이 서로를 채워 주오.'
-        :g.dayRel.some(function(r){return r.kind==='반합';})?'반합은 한쪽이 다른 쪽의 빈자리를 채우는 자리요. 한 사람이 먼저 손을 내밀면 기운이 완성되오.'
-        :g.dayRel.some(function(r){return r.kind==='충';})?'충은 살림의 자리가 정면으로 부딪힌다는 뜻이오. 끌림이 강한 대신 같은 문제로 자주 다투오.'
-        :'부딪히지도 얽히지도 않는 자리라, 두 사람 사이의 온도는 글자가 아니라 두 사람의 태도가 정하오.')),
-      H('두 원국이 만드는 합과 충'),
-      P('두 사람의 여덟 글자를 통틀어 보면 합 '+g.hapN+'자리, 충 '+g.chungN+'자리, 형 '+g.hyeongN+'자리, 해 '+g.haeN+'자리, 원진 '+g.wonjinN+'자리요.'
-        +(g.fulls.length?' 그리고 두 사람의 글자를 모으면 '+g.fulls[0].name+'이 완성되오 — 이것은 두 사람이 한자리에 모일 때만 서는 기운이라, 함께 있는 자리에서 일이 풀리오.':''))
-    ]));
-    if(crossList.length) chs[chs.length-1].blocks.push(UL(crossList));
-    chs[chs.length-1].blocks.push(P('합과 충은 어느 쪽이 좋고 나쁨이 아니오. 합은 붙잡는 힘이고 충은 깨우는 힘이오. 문제는 충만 있고 합이 없는 사이요 — 그때는 붙잡을 자리가 없어 두 사람이 함께 흔들리오.'));
+    chs.push(CH('大運 — 인연의 십 년','緣運',[
+      P('인연도 계절을 타오. 대운에서 인연성이 서는 십 년에 만난 사람이 오래 남소.'),
+      TB(['나이','간지','십성','신호','그 십 년의 인연'], dwRows),
+      P('지금 계절은 '+ganji(cur.stem,cur.branch)+'이오. 이 계절에 만나는 사람은 설렘보다 생활이 먼저 맞는 사람이오. 밥값을 어떻게 나누는지, 잠자는 시각이 어떻게 다른지부터 보시오.'),
+      VD('인연성이 서는 계절은 '+((ctx.dw.list.filter(function(w2){ var g=tenGod(d.day.stem,w2.stem); return g==='정관'||g==='정재'; }).map(function(w2){ return w2.age+'세'; }).join(', '))||'아직 앞에 없소')+'요. 그 전까지 사람을 쌓아 두시오.')
+    ],2));
+    var av=[
+      ['기운이 반대인 사람', EL_HZ[a.gi]+'('+a.gi+')의 결이 두터운 사람', '좋은 사람이어도 그 곁에서 그대가 마르오.'],
+      ['마음을 재촉하는 사람', '만난 지 얼마 되지 않아 답을 요구하는 사람', '그대는 답을 미루고, 상대는 떠나오.'],
+      [(ctx.ss['겁재']>=2?'돈에 앞서는 사람':'사정이 많은 사람'), (ctx.ss['겁재']>=2?'처음 만난 자리에서 돈 이야기를 먼저 꺼내는 사람':'약속마다 사정이 생기는 사람'), (ctx.ss['겁재']>=2?'그 사람 곁에서 지갑이 먼저 열리오.':'그 사람의 시간에 그대의 시간이 다 나가오.')]
+    ];
+    chs.push(CH('忌避 — 피해야 할 유형','忌避',[
+      P('인연은 고르는 것이 아니라 거르는 것이오. 걸러야 할 유형은 셋이오.'),
+      TB(['유형','알아보는 표지','그 곁에서 생기는 일'], av),
+      P('귀인은 따로 있소. 그대의 천을귀인은 '+CHEONEUL[STEM[d.day.stem]]+' 띠요. 3단에서 그 사람의 표지를 적었소.')
+    ],2));
+    return chs;
+  }
 
-    chs.push(CH('四','引力 — 끌리는 이유','引力',[
-      P('끌림은 취향이 아니라 기운의 빈자리에서 오오. 그대에게 약이 되는 기운은 '+EL_HZ[a1.yong]+'('+a1.yong+')'+(a1.hee?'과 '+EL_HZ[a1.hee]+'('+a1.hee+')':'')+'이오.'),
-      P(g.fill1N
-        ? who2+'의 여덟 글자에는 그 기운이 '+g.fill1.map(function(x){ return EL_HZ[x.el]+' '+x.n+'자'; }).join(', ')+' 있소. 그래서 그대는 '+who2+' 곁에서 이유 없이 숨이 편해지오. 이것이 그대가 말로 설명하지 못하던 끌림의 정체요.'
-        : who2+'의 여덟 글자에는 그대의 用神인 '+EL_HZ[a1.yong]+'이 드러나지 않았소. 그래서 끌림은 크나 곁에 오래 있으면 그대가 마르오. 두 사람이 함께 밖에서 그 기운을 채워야 하오 — 물가와 숲, 그리고 그 색의 옷이 그 역할을 하오.'),
-      P(g.yongHit
-        ? '그중에서도 '+who2+'의 일간이 '+STEM[d2.day.stem]+' '+EL_HZ[STEM_EL[d2.day.stem]]+'로, 그대의 用神 그 자체요. 이런 인연은 여덟 사람 중 하나도 드물게 나오오. 그대가 이 사람을 잊지 못하는 것은 마음이 약해서가 아니라 글자가 그렇게 생겼기 때문이오.'
-        : '두 사람의 일간은 서로의 用神을 정면으로 채우지는 않소. 그래서 이 관계는 첫눈보다 오래 곁에 있을 때 열리오.'),
-      P(g.fill2N
-        ? '반대로 그대의 여덟 글자에도 '+who2+'에게 약이 되는 기운이 '+g.fill2.map(function(x){ return EL_HZ[x.el]+' '+x.n+'자'; }).join(', ')+' 있소. 서로가 서로의 약을 들고 있는 사이요 — 이런 사이는 한쪽만 베풀지 않소.'
-        : '다만 그대의 여덟 글자는 '+who2+'의 用神을 채우지 못하오. 그래서 이 관계에서는 그대가 받는 쪽에 서기 쉬우니, 받은 것을 말과 생활로 갚으시오.'),
-      P('도화와 귀인도 겹쳐 보았소. 그대의 천을귀인은 '+CHEONEUL[STEM[d1.day.stem]]+'에 있고, '+who2+'의 일지는 '+josa(BR_KR[d2.day.branch],'이오','요')+'. '
-        +(CHEONEUL[STEM[d1.day.stem]].split('·').indexOf(BR_KR[d2.day.branch])>=0
-          ? '그 자리에 '+who2+'가 앉았으니, 이 사람은 그대의 연인이기 전에 그대의 귀인이오. 그대가 이 사람 곁에서 일이 풀리는 것은 우연이 아니오.'
-          :'귀인 자리와는 겹치지 않소. 그래서 이 사람은 편안함보다 설렘을 주는 쪽이오.'))
-    ]));
-    /* 갈등 */
+  /* ---- 3단 — 삼 년과 타이밍 ---- */
+  function loveSingleTier3(ctx,p){
+    var a=ctx.a, d=ctx.d;
+    var Y=threeYearRows(ctx);
+    var heavy=sortAsc(Y)[0];
+    var rows=loveMonths(ctx,p);
+    var tim=loveTiming(rows,p.gender);
+    var chs=[];
+    chs.push(CH('三段 · 開封 — 인연의 삼 년','三段',[
+      LEAD('2단은 이 해의 문을 보았소. 3단은 삼 년과, 고백·동거·혼인을 언제 꺼낼지를 자르오.'),
+      VD('2027년에 만나고, 2028년에 생활을 맞추고, 2029년에 문서로 굳히시오. 순서를 앞당기면 같은 인연도 흔들리오.'),
+      P('삼 년 가운데 가장 무거운 해는 '+heavy.y+'년('+ganji(heavy.stem,heavy.branch)+')이오. '+YEAR_SHORT[heavy.god]+' — 그 해에는 마음을 정하는 쪽에 시간을 쓰시오.'),
+      P('고백은 '+tim[0].goText+', 동거는 '+tim[1].goText+', 혼인은 '+tim[2].goText+'이오. 네 가지 결정의 날짜를 아래 표에 다 적었소.'),
+      P('부적은 색·자리·규칙 셋이오. 값은 들지 않소.'),
+      QT('사랑은 때를 아는 사람이 이기오. 급한 사람은 문 앞에서 지오.')
+    ],3));
+    var yrows=Y.map(function(v){ return [v.y+'년', ganji(v.stem,v.branch)+' '+krGanji(v.stem,v.branch), v.god, v.sig+' '+sigWord(v.sig), v.note]; });
+    chs.push(CH('三年 — 인연의 삼 년','三年緣',[
+      LEAD('인연은 한 해에 정해지지 않소. 세 해를 겹쳐 보면 어느 해에 만나고 어느 해에 값을 치르는지 보이오.'),
+      TB(['해','간지','십성','신호','그 해의 인연'], yrows),
+      P('2027년은 '+YEAR_SHORT[Y[0].god]+' — 만남을 피하지 마시오. 2028년은 '+YEAR_SHORT[Y[1].god]+' — 그 사람과 돈과 시간을 어떻게 나눌지 정하시오. 2029년은 '+YEAR_SHORT[Y[2].god]+' — 정한 것을 생활과 문서로 굳히시오.'),
+      VD('만남은 2027년, 값은 2028년, 자리는 2029년이오. 이 순서 하나가 삼 년을 정하오.')
+    ],3));
+    chs.push(CH('時機 — 고백·동거·혼인 GO/STOP','時機',[
+      P('무엇을 할지보다 언제 하는지가 인연의 값을 바꾸오. 네 가지로 잘랐소.'),
+      TB(['무엇','움직일 달 (GO)','멈출 달 (STOP)','판정'], tim.map(function(t){ return [t.key, t.goText, t.stopText, t.verdict]; })),
+      P('붉은 달에 이미 마음을 열었다면, 초록 달에 말을 매듭지시오. 붉은 달에 매듭짓는 것이 가장 비싼 실수요.'),
+      P('혼인은 두 사람만의 일이 아니오. 두 집안을 만나는 자리는 '+tim[2].goText+' 가운데 한 번으로 몰아 두시오.')
+    ],3));
+    chs.push(CH('處方 — 함께 두는 색과 자리','緣處方',[
+      P('인연의 부적은 상대를 묶는 것이 아니라 그대의 결을 채우는 것이오. 그대의 약은 '+EL_HZ[a.yong]+'('+a.yong+')이오.'),
+      KV([
+        ['함께할 색', EL_REMEDY[a.yong].color+' — 두 사람의 옷에 하나씩'],
+        ['만나는 자리', EL_REMEDY[a.yong].place],
+        ['정하는 시간', a.strong?'오전 5–9시에 결정하고 오후에 마음을 말하시오':'오전 9–11시에 사람을 만나고 밤에 정리하시오'],
+        ['피할 자리', EL_REMEDY[a.gi].place],
+        ['한 달에 한 번', '두 사람이 함께 '+EL_REMEDY[a.yong].taste.split(' — ')[0]+'을 먹는 날을 정하시오']
+      ]),
+      P('그리고 규칙 하나. 다툰 날에는 결론을 내지 마시오. 다음 날 같은 시각에 다시 말하시오. 그 하루가 그대의 충을 절반으로 줄이오.'),
+      QT('같은 글자를 가진 사람은 없소. 다른 글자를 어떻게 읽어 주느냐가 인연의 값이오. — 금안당 당주 신유')
+    ],3));
+    chs.push(CH('結卷 — 당주 신유의 마지막 결권','結卷',[
+      P('여기까지 읽었소. 그대가 할 일은 하나요 — 이 책을 상대에게 보여 주는 것이오.'),
+      P('혼자 읽으면 판결이 되고, 둘이 읽으면 지도가 되오.'),
+      P('부딪히는 자리를 함께 읽고 웃을 수 있다면, 그 두 사람은 이미 오래 갈 준비가 된 것이오.'),
+      QT('인연은 맞는 사람을 만나는 일이 아니라, 맞춰 가는 사람을 알아보는 일이오.')
+    ],3));
+    return chs;
+  }
+
+  function loveTiming(rows,gender){
+    var peGod = gender==='여' ? '정관' : '정재';
+    var peGod2 = gender==='여' ? '편관' : '편재';
+    var defs=[
+      {key:'고백·마음 열기', gods:[peGod,peGod2]},
+      {key:'동거 시작', gods:[peGod,'편재','정재']},
+      {key:'혼인·신고', gods:['정관','정재']},
+      {key:'관계를 접을 때', gods:['겁재','상관']}
+    ];
+    return defs.map(function(def){
+      if(def.key==='관계를 접을 때'){
+        var cut=rows.filter(function(r){ return r.rel.chung.length; }).sort(function(x,y){ return x.score-y.score; }).slice(0,2);
+        if(!cut.length) cut=rows.slice().sort(function(x,y){ return x.score-y.score; }).slice(0,1);
+        var keep=rows.filter(function(r){ return r.rel.hap.length; }).sort(function(x,y){ return y.score-x.score; }).slice(0,2);
+        if(!keep.length) keep=rows.slice().sort(function(x,y){ return y.score-x.score; }).slice(0,1);
+        return {key:def.key, go:cut, stop:keep, goText:monthNames(cut), stopText:monthNames(keep),
+                verdict:'STOP — '+mLab(keep[0])+'에 정한 결론은 한 달만 더 두시오. 접는 일은 '+mLab(cut[0])+'에 하시오.'};
+      }
+      var go=rows.filter(function(r){ return def.gods.indexOf(r.god)>=0 && !r.rel.chung.length && r.score>=3; });
+      if(!go.length) go=rows.filter(function(r){ return !r.rel.chung.length; }).sort(function(x,y){ return y.score-x.score; }).slice(0,1);
+      go=go.sort(function(x,y){ return y.score-x.score; }).slice(0,3);
+      var stop=rows.filter(function(r){ return r.rel.chung.length || r.score<=-2; });
+      if(!stop.length) stop=rows.slice().sort(function(x,y){ return x.score-y.score; }).slice(0,1);
+      stop=stop.sort(function(x,y){ return x.score-y.score; }).slice(0,3);
+      var goText=monthNames(go), stopText=monthNames(stop);
+      var verdict = go.length>=2?'GO — '+mLab(go[0])+'에 열고 '+mLab(go[1])+'에 매듭지으시오.':'조건부 GO — 문이 하나뿐이오. '+mLab(go[0])+'을 놓치면 그해에는 없소.';
+      return {key:def.key, go:go, stop:stop, goText:goText, stopText:stopText, verdict:verdict};
+    });
+  }
+
+  function loveSingleChapters(ctx,p,tier){
+    var chs=[];
+    if(tier>=3) chs=chs.concat(loveSingleTier3(ctx,p));
+    if(tier>=2) chs=chs.concat(loveSingleTier2(ctx,p));
+    chs=chs.concat(loveSingleTier1(ctx,p));
+    numChs(chs);
+    return chs;
+  }
+
+  /* =========================================================
+     두 사람의 궁합 서책
+     ========================================================= */
+  function pairSig(s){ return s>=3?'🟢':(s>=1?'🟡':'🔴'); }
+  function pairMonthsOf(g){ return pairMonths(g); }
+  function pairSignalRows(g){
+    return pairMonthsOf(g).map(function(x){
+      var s=pairSig(x.s);
+      var note;
+      if(s==='🔴') note=(x.relA.chung.length&&x.relB.chung.length)?'두 사람 모두 흔들린다':(x.relA.chung.length?'그대의 자리가 흔들린다':'상대의 자리가 흔들린다');
+      else if(s==='🟡') note=x.relA.hap.length||x.relB.hap.length?'한 사람만 마음이 열린다':'지킨다. 말을 줄이시오';
+      else note=(x.relA.hap.length&&x.relB.hap.length)?'두 사람이 함께 열린다':(x.relA.hap.length?'그대가 먼저 말을 거시오':'상대가 먼저 말을 거시오');
+      return [x.m+'월', ganji(x.stem,x.branch)+' '+krGanji(x.stem,x.branch), s+' '+sigWord(s), note, s==='🔴'?'결론을 미룬다':(s==='🟢'?'자리를 만든다':'한 번만 만난다')];
+    });
+  }
+  function pairSigCount(g){
+    var c={'🟢':0,'🟡':0,'🔴':0};
+    pairMonthsOf(g).forEach(function(x){ c[pairSig(x.s)]++; });
+    return c;
+  }
+
+  function pairOneLine(g){
+    if(g.score>=90) return '하늘에서 묶인 자리요. 다만 묶인 것이 곧 매인 것임을 잊지 마시오.';
+    if(g.score>=78) return '잘 맞는 자리요. 문제는 취향이 아니라 생활의 순서요.';
+    if(g.score>=65) return '순서를 정하면 오래 가는 사이요. 정하지 않으면 같은 자리에서 자주 부딪히오.';
+    if(g.score>=50) return '부딪히며 배우는 사이요. 지금은 끌림이 크고, 오래 가려면 규칙이 필요하오.';
+    return '서로 다른 결이오. 각오 없이 시작하면 그 각오를 나중에 값으로 치르오.';
+  }
+
+  function lovePairTier1(g,p){
+    var A=g.A, B=g.B, d1=A.d, d2=B.d, a1=A.a;
+    var who1=whoOf(p), who2=otherOf(p);
+    var jae1=A.ss['정재']+A.ss['편재'], jae2=B.ss['정재']+B.ss['편재'];
+    var gwan1=A.ss['정관']+A.ss['편관'], gwan2=B.ss['정관']+B.ss['편관'];
+    var holder = jae1>=jae2 ? who1 : who2;
+    var dayRelNames = g.dayRel.length ? g.dayRel.map(function(r){ return r.kind; }).join('·') : '아무 관계도 없는 자리';
+    var chs=[];
+    chs.push(CH('開卷 — 두 사람, 한 줄 판정','開卷',[
+      LEAD(who1+suf(who1,'과','와')+' '+who2+', 두 사람의 여덟 글자를 한 상에 올렸소.'),
+      P('그대의 사주는 '+fourOf(d1)+'이고, '+who2+'는 '+fourOf(d2)+'이오.'),
+      VD('판정은 '+g.score+'점 — '+josa(g.label,'이오','요')+'. '+pairOneLine(g)),
+      P('두 사람의 일주는 '+ganji(d1.day.stem,d1.day.branch)+'와 '+ganji(d2.day.stem,d2.day.branch)+'. 하늘과 땅에서 이 두 글자가 어떻게 만나는지가 아래 네 장의 뼈대요.'),
+      QT('한 사람의 사주는 반쪽이오. 다른 반쪽을 만나야 여덟 글자가 열여섯이 되오.')
+    ],1));
+    var ul=[];
+    ul.push('일간 — '+(g.stemHap?('천간합 '+EZT(g.stemHap,'이오','요')+'. 하늘에서 이미 묶인 자리요.'):('합은 아니오. '+g.stemK.text+' 자리요.')));
+    ul.push('일지 — '+josa(dayRelNames,'이오','요')+'. 살림의 자리가 '+(g.dayRel.some(function(r){ return r.kind==='육합'; })?'맞물렸소.':(g.dayRel.some(function(r){ return r.kind==='충'; })?'정면으로 부딪히오.':'부딪히지도 얽히지도 않소.')));
+    ul.push('원국 사이 — 합 '+g.hapN+' · 충 '+g.chungN+' · 형 '+g.hyeongN+' · 해 '+g.haeN+' · 원진 '+g.wonjinN+'이오.'+(g.fulls.length?' 두 사람을 모으면 '+g.fulls[0].name+'이 완성되오.':''));
+    ul.push('오행 보완 — '+(g.fill1N?('상대가 그대의 약 '+EZT(a1.yong,'을','를')+' '+g.fill1N+'자 들고 있소.'):('상대는 그대의 약을 들고 있지 않소.'))+' '+(g.fill2N?'그대도 상대의 약을 '+g.fill2N+'자 들고 있소.':'그대는 상대의 약을 채우지 못하오.'));
+    chs.push(CH('合 沖 — 점수의 근거','合沖',[
+      P('점수는 느낌이 아니라 글자에서 나왔소. 네 줄로 줄이면 이러하오.'),
+      UL(ul),
+      P('합은 붙잡는 힘이고 충은 깨우는 힘이오. 문제는 충만 있고 합이 없는 사이요 — 그때는 붙잡을 자리가 없어 두 사람이 함께 흔들리오.')
+    ],1));
     var clash=[];
     g.cross.forEach(function(c){
       c.rels.forEach(function(r){
-        if(r.kind==='충'||r.kind==='형'||r.kind==='해'||r.kind==='원진'||r.kind==='파')
-          clash.push({c:c,r:r});
+        if(r.kind==='충'||r.kind==='형'||r.kind==='해'||r.kind==='원진'||r.kind==='파') clash.push({c:c,r:r});
       });
     });
-    var clashBlocks=[P('부딪히는 자리를 미리 알아 두면 같은 싸움을 두 번 하지 않소. 두 사람의 글자에서 부딪히는 자리만 골라 적었소.')];
+    var cb=[];
     if(!clash.length){
-      clashBlocks.push(P('두 사람의 글자에는 충과 형과 해가 드러나지 않았소. 이것은 드문 자리로, 크게 부딪힐 자리가 없다는 뜻이오. 다만 부딪힘이 없으면 서로를 깨울 일도 없으니, 한 사람이 불만을 삼키기 시작하면 그때가 더 위험하오.'));
-      clashBlocks.push(P('그래서 이 사이에는 한 달에 한 번, 좋았던 것과 서운했던 것을 같은 자리에서 말하는 날을 정하시오. 그 날이 두 사람의 충 역할을 하오.'));
+      cb.push(P('두 사람의 글자에는 충과 형과 해가 없소. 크게 부딪힐 자리가 없다는 뜻이오.'));
+      cb.push(P('다만 부딪힘이 없으면 서로를 깨울 일도 없소. 한 사람이 불만을 삼키기 시작하면 그때가 더 위험하오.'));
+      cb.push(VD('그래서 이 사이에는 한 달에 한 번, 좋았던 것과 서운했던 것을 같은 자리에서 말하는 날을 정하시오.'));
     }else{
-      clash.slice(0,4).forEach(function(x){
-        clashBlocks.push(H(x.c.pa+'지 '+x.c.a+' · '+x.c.pb+'지 '+x.c.b+' — '+x.r.kind));
-        clashBlocks.push(P(clashScene(x.c.pa,x.c.pb,x.r.kind)));
+      cb.push(P('부딪히는 자리를 미리 알아 두면 같은 싸움을 두 번 하지 않소.'));
+      clash.slice(0,2).forEach(function(x){
+        cb.push(H(x.c.pa+'지 '+x.c.a+' · '+x.c.pb+'지 '+x.c.b+' — '+x.r.kind));
+        cb.push(P(clashScene(x.c.pa,x.c.pb,x.r.kind)));
       });
-      clashBlocks.push(P('이 자리들이 무섭게 느껴질 것이오. 그러나 충은 두 사람이 서로 다른 사람임을 알려 주는 표지요. 충을 없애려 하지 말고, 충이 터질 때 무엇을 말하지 말아야 하는지를 정해 두시오.'));
+      cb.push(VD('충은 없애는 것이 아니라 다루는 것이오. 그 자리에서 무엇을 말하지 않을지를 정하시오.'));
     }
-    clashBlocks.push(P('두 사람이 다투는 방식도 글자에 적혀 있소. 그대는 '+ctxTopSipsin(A)+suf(ctxTopSipsin(A),'이','가')+' 두터운 사람이라 '+(A.ss['비견']+A.ss['겁재']>=2?'맞서면 물러서지 않소':'말보다 마음에 오래 담아 두오')+'. '+who2+'는 '+ctxTopSipsin(B)+suf(ctxTopSipsin(B),'이','가')+' 두터운 사람이라 '+(B.ss['상관']>=2?'말이 먼저 나가는 버릇이 있소':'한 번에 터뜨리지 않고 모아 두오')+'. 그래서 두 사람의 싸움은 늘 같은 순서로 오오 — 한 사람이 삼키고, 다른 사람이 말하고, 삼킨 사람이 늦게 터지오.'));
-    chs.push(CH('五','鬪 — 갈등이 터지는 자리','沖刑',clashBlocks));
-
-    /* 재물·결혼 호흡 */
-    var jae1=A.ss['정재']+A.ss['편재'], jae2=B.ss['정재']+B.ss['편재'];
-    var gwan1=A.ss['정관']+A.ss['편관'], gwan2=B.ss['정관']+B.ss['편관'];
-    var moneyHolder = (jae1>=jae2)?who1:who2;
-    chs.push(CH('六','財緣 — 금전과 살림의 호흡','財緣',[
-      H('금전의 호흡'),
-      P('재성은 돈을 다루는 자리요. 그대의 재성은 '+jae1+'자, '+who2+'의 재성은 '+jae2+'자요. '
-        +(jae1===jae2?'두 사람의 재성이 같으니 돈을 보는 눈도 비슷하오. 그래서 함께 모으는 데는 강하나, 둘 다 같은 곳에서 새는 것을 못 보오.'
-          :'재성이 많은 쪽이 돈을 만지는 데 익숙하고, 적은 쪽이 돈을 아끼는 데 익숙하오.')
-        +' 장부를 쥘 사람은 '+moneyHolder+suf(moneyHolder,'이오','요')+'. 다만 쥐는 사람과 보는 사람을 나누어 두시오 — 한 사람이 다 쥐면 그 사람이 원망을 듣소.'),
-      P('두 사람의 살림은 '+(A.ss['식신']+A.ss['상관']>=2?'그대가 만들어 채우는 쪽':'그대가 아끼는 쪽')+'이오. 그래서 한 달에 한 번, 들어온 돈과 나간 돈을 같은 종이에 적는 날을 정하시오. 그 종이가 두 사람 사이의 신뢰를 대신하오.'),
-      H('결혼과 동거의 호흡'),
-      P('관성은 약속과 책임의 자리요. 그대의 관성은 '+gwan1+'자, '+who2+'의 관성은 '+gwan2+'자요. '
-        +(gwan1+gwan2>=2?'두 사람 모두 약속을 무겁게 여기는 자리라, 혼인 신고의 시기는 두 사람이 정하면 그대로 되오.'
-          :'관성이 얇은 쪽이 있어 약속을 미루려는 마음이 생기오. 그래서 이 사이에서는 자리보다 날짜를 먼저 정해야 하오.')),
-      P('동거를 먼저 하려면 두 가지를 먼저 정하시오. 하나는 돈을 어떻게 나눌지, 다른 하나는 다툰 날 누가 먼저 말을 걸지요. 이 둘을 정하지 않고 함께 살면, 글자가 아니라 생활이 두 사람을 갈라 놓소.'),
-      P('2027년에 두 사람이 한자리에 서기 좋은 달은 '+(function(){
-        var pm=pairMonths(g).slice().sort(function(x,y){ return y.s-x.s; });
-        return pm.slice(0,3).map(function(x){ return x.m+'월('+ganji(x.stem,x.branch)+')'; }).join(', ');
-      })()+'이오. 그 달에 두 집안을 만나거나 자리를 정하면 말이 가벼워지오.')
-    ]));
-    var remedy1=EL_REMEDY[a1.yong], remedy2=EL_REMEDY[a2.yong];
-    chs.push(CH('七','處方 — 오래 가는 법','處方',[
-      P('궁합은 맞는 것이 아니라 맞추는 것이오. 두 사람의 글자가 정해 준 처방은 아래 네 가지요.'),
+    chs.push(CH('鬪 — 갈등이 터지는 자리','沖刑',cb,1));
+    chs.push(CH('財緣 — 살림의 호흡','財緣',[
+      P('재성은 돈을 다루는 자리요. 그대의 재성은 '+jae1+'자, '+who2+'의 재성은 '+jae2+'자요. '+(jae1===jae2?'두 사람의 재성이 같으니 돈을 보는 눈도 비슷하오. 함께 모으는 데는 강하나, 둘 다 같은 곳에서 새는 것을 못 보오.':(jae1>jae2?'그대가 돈을 만지는 데 익숙하고, '+josa(who2,'이','가')+' 아끼는 데 익숙하오.':'돈을 만지는 쪽은 '+who2+'요, 아끼는 쪽은 그대요.'))),
+      P('장부를 쥘 사람은 '+holder+suf(holder,'이오','요')+'. 다만 쥐는 사람과 보는 사람을 나누시오. 한 사람이 다 쥐면 그 사람이 원망을 듣소.'),
+      P('함께 살기 전에 두 가지를 정하시오. 돈을 어떻게 나눌지, 다툰 날 누가 먼저 말을 걸지. 이 둘을 정하지 않으면 글자가 아니라 생활이 두 사람을 갈라 놓소.')
+    ],1));
+    chs.push(CH('處方 — 오래 가는 한 줄','處方',[
       KV([
-        ['함께 두면 좋은 색', remedy1.color+' 곁에 '+remedy2.color],
-        ['함께 가면 좋은 자리', remedy1.place],
-        ['다툰 날의 규칙','그날은 결론을 내지 말고, 다음 날 같은 시각에 다시 말하시오'],
-        ['한 달에 한 번','두 사람이 함께 '+EL_REMEDY[a1.yong].taste.split(' — ')[0]+'을 먹는 날을 정하시오']
+        ['함께 두면 좋은 색', (EL_REMEDY[a1.yong].color===EL_REMEDY[g.B.a.yong].color?EL_REMEDY[a1.yong].color+' — 한 색으로 통일':EL_REMEDY[a1.yong].color+' 곁에 '+EL_REMEDY[g.B.a.yong].color)],
+        ['함께 가면 좋은 자리', EL_REMEDY[a1.yong].place],
+        ['다툰 날의 규칙','그날은 결론을 내지 말고 다음 날 같은 시각에 다시 말하시오'],
+        ['한 달에 한 번','두 사람이 함께 '+EL_REMEDY[a1.yong].taste.split(' — ')[0]+'을 먹는 날']
       ]),
-      P('그리고 두 사람 사이에 한 가지 습관을 두시오. 한 사람이 말할 때 다른 사람은 끝까지 듣고, 들은 것을 한 문장으로 되돌려 주는 것이오. '
-        +'이 습관 하나가 '+g.chungN+'자리의 충을 절반으로 줄이오.'),
-      P('마지막으로, 이 책에 적은 자리는 두 사람을 가르는 표지가 아니라 서로를 이해하는 지도요. 같은 글자를 가진 사람은 없으니, 이 지도를 들고 두 사람이 함께 걷는 것이 이 책의 쓸모요.')
-    ]));
-    if(tier>=2){
-      chs.push(CH('八','緣故 — 각자의 인연을 겹쳐 보기','緣故',[
-        H('그대의 배우자 자리'),
-        P(BRANCH_DAY[BR[d1.day.branch]]),
-        H(who2+'의 배우자 자리'),
-        P(BRANCH_DAY[BR[d2.day.branch]]),
-        P('두 사람의 배우자 자리를 겹쳐 보면 이러하오. 그대는 '+BR[d1.day.branch]+'의 자리에서 '+BR_EL[d1.day.branch]+'의 결을 원하고, '+who2+'는 '+BR[d2.day.branch]+'의 자리에서 '+BR_EL[d2.day.branch]+'의 결을 원하오. '
-          +(BR_EL[d1.day.branch]===BR_EL[d2.day.branch]?'두 사람이 원하는 결이 같으니 싫증이 덜 나오. 다만 같은 결이 지나치면 서로에게 물리오.'
-            :'두 사람이 원하는 결이 다르니, 서로의 방식이 처음에는 낯설 것이오. 그 낯섦을 고치려 들면 오래 못 가오.'))
-      ]));
-      var pm=pairMonths(g).slice().sort(function(x,y){ return y.s-x.s; });
-      chs.push(CH('九','2027 — 두 사람의 해','雙年',[
-        P('한 해의 달마다 두 사람의 원국에 다르게 걸리오. 두 사람 모두에게 문이 열리는 달과 한 사람만 열리는 달을 가려 적었소.'),
-        TB(['달','간지',who1+'의 자리',who2+'의 자리'], pm.slice(0,6).map(function(x){
-          return [x.m+'월', ganji(x.stem,x.branch),
-            x.gA+(x.relA.hap.length?' · 합':(x.relA.chung.length?' · 충':'')),
-            x.gB+(x.relB.hap.length?' · 합':(x.relB.chung.length?' · 충':''))];
-        })),
-        P('두 사람 모두에게 합이 걸리는 달에는 함께 자리를 만드시오. 한 사람에게만 충이 걸리는 달에는 그 사람의 일이 흔들리오 — 그때는 조언하지 말고 곁에 있어 주시오.')
-      ]));
+      P('그리고 습관 하나. 한 사람이 말할 때 다른 사람은 끝까지 듣고, 들은 것을 한 문장으로 되돌려 주시오. 그 하나가 충 '+g.chungN+'자리를 절반으로 줄이오.'),
+      VD('궁합은 맞는 것이 아니라 맞추는 것이오. 이 책은 그 맞추는 순서를 적은 것이오.')
+    ],1));
+    return chs;
+  }
+
+  function lovePairTier2(g,p){
+    var A=g.A, B=g.B, d1=A.d, d2=B.d, a1=A.a, a2=B.a;
+    var who1=whoOf(p), who2=otherOf(p);
+    var pm=pairMonthsOf(g), best=pm.slice().sort(function(x,y){ return y.s-x.s; }), worst=pm.slice().sort(function(x,y){ return x.s-y.s; });
+    var sc=pairSigCount(g);
+    var chs=[];
+    chs.push(CH('二段 · 開封 — 두 사람의 2027','二段',[
+      LEAD(who1+suf(who1,'과','와')+' '+who2+'의 열두 달을 겹쳐 놓았소. 두 사람에게 함께 열리는 달은 그리 많지 않소.'),
+      P('새로 여는 것은 넷이오 — 두 사람의 월별 신호등, 서로의 빈자리, 각자의 안방, 이 사이를 깨는 유형이오.'),
+      VD('두 사람에게 함께 열린 달은 '+monthNames(best.slice(0,2))+'이오. 그 달에 자리를 만들고, '+monthNames(worst.slice(0,2))+'에는 결론을 미루시오.'),
+      P('열두 달의 신호는 🟢 '+sc['🟢']+' · 🟡 '+sc['🟡']+' · 🔴 '+sc['🔴']+'이오.'),
+      P('점수 '+g.score+'점은 두 사람의 글자만으로 계산한 것이오. 살아가며 만드는 몫은 그 위에 얹히오.'),
+      QT('두 사람의 달이 겹치는 곳이 적을수록, 그 적은 달을 아껴 쓰시오.')
+    ],2));
+    chs.push(CH('月別 雙信號燈 — 두 사람의 열두 달','雙信號',[
+      LEAD('한 사람에게 열린 달이 다른 사람에게 닫혀 있을 수 있소. 두 사람의 신호를 같이 적었소.'),
+      TB(['달','간지','신호','한 사람만 열린 달인지','할 일'], pairSignalRows(g)),
+      P('🟢 는 두 사람이 함께 움직일 수 있는 달이오. 🟡 는 한 사람만 열린 달이라, 그 사람의 이야기를 듣는 데 쓰시오. 🔴 는 결론을 미루는 달이오.'),
+      P('가장 센 달은 '+mRef(best[0])+'이오. 그 달에 두 집안을 만나거나 자리를 정하면 말이 가벼워지오.'),
+      VD(mLab(worst[0])+' — 이 달에 헤어짐을 말하지도, 함께 살자를 정하지도 마시오.')
+    ],2));
+    chs.push(CH('引力 — 서로의 빈자리','引力',[
+      P('끌림은 취향이 아니라 기운의 빈자리에서 오오. '+(a1.yong===a2.yong?('두 사람의 약이 같은 '+EL_HZ[a1.yong]+'('+a1.yong+')이오. 같은 약을 나눠 가지면 서로에게 물리오.'):('그대의 약은 '+EL_HZ[a1.yong]+', '+who2+'의 약은 '+EL_HZ[a2.yong]+'이오.'))),
+      P(g.fill1N
+        ? who2+'의 여덟 글자에 그대의 약이 '+g.fill1.map(function(x){ return EL_HZ[x.el]+' '+x.n+'자'; }).join(', ')+' 있소. 그래서 그 곁에서 이유 없이 숨이 편해지오. 그것이 그대가 설명하지 못하던 끌림의 정체요.'
+        : who2+'의 여덟 글자에 그대의 약이 없소. 끌림은 크나 곁에 오래 있으면 그대가 마르오. 두 사람이 밖에서 그 기운을 함께 채워야 하오.'),
+      P(g.fill2N
+        ? '그대의 글자에도 '+who2+'의 약이 '+g.fill2.map(function(x){ return EL_HZ[x.el]+' '+x.n+'자'; }).join(', ')+' 있소. 서로가 서로의 약을 들고 있는 사이요. 한쪽만 베푸는 일이 없소.'
+        : '다만 그대는 '+who2+'의 약을 채우지 못하오. 받는 쪽에 서기 쉬우니, 받은 것을 말과 생활로 갚으시오.'),
+      P('첫 만남에서 볼 것은 셋이오 — 그 사람의 말이 그대를 채우는지, 그 사람의 하루가 그대의 하루와 겹치는지, 그 사람 곁에서 잠이 오는지.')
+    ],2));
+    chs.push(CH('兩盤 — 각자의 안방','兩盤',[
+      H('그대의 안방'),
+      P(BR_JUDGE[BR[d1.day.branch]]),
+      H(who2+'의 안방'),
+      P(BR_JUDGE[BR[d2.day.branch]]),
+      P('두 사람이 원하는 결이 '+(BR_EL[d1.day.branch]===BR_EL[d2.day.branch]?'같소. 싫증이 덜 나오. 다만 같은 결이 지나치면 서로에게 물리오.':'다르오. 처음에는 그 낯섦이 끌림이 되나, 고치려 들면 오래 못 가오.')),
+      VD(BR_EL[d1.day.branch]===BR_EL[d2.day.branch]?'같은 결은 오래 가나 지루해지오. 한 사람이 다른 결을 배워 오시오.':'다른 결은 서로를 채우오. 그 차이를 고치려 들지 마시오.')
+    ],2));
+    var av=[
+      ['한 사람만 베푸는 사이', g.fill1N&&!g.fill2N?'그대가 받기만 하는 자리':'받는 쪽이 늘 같은 자리', '베푼 사람이 먼저 지치고, 지친 사람은 말없이 떠나오.'],
+      ['말을 삼키는 사람', '다툰 뒤에 결론 없이 웃어넘기는 사람', '삼킨 것이 쌓여 어느 날 한 번에 터지오.'],
+      ['두 집안을 앞세우는 사람', '만난 지 얼마 되지 않아 집안을 비교하는 사람', '두 사람의 문제가 두 집안의 문제로 번지오.']
+    ];
+    chs.push(CH('忌避 — 이 사이를 깨는 유형','忌避',[
+      P('두 사람 사이를 깨는 것은 대개 밖의 사람이 아니라 두 사람의 습관이오.'),
+      TB(['유형','알아보는 표지','그 곁에서 생기는 일'], av),
+      P('그래서 한 달에 한 번, 두 사람만의 자리에서 좋았던 것과 서운했던 것을 같은 종이에 적으시오. 그 종이가 밖의 말을 막아 주오.')
+    ],2));
+    return chs;
+  }
+
+  function lovePairTier3(g,p){
+    var A=g.A, B=g.B, d1=A.d, d2=B.d;
+    var who1=whoOf(p), who2=otherOf(p);
+    var pm=pairMonthsOf(g);
+    var best=pm.slice().sort(function(x,y){ return y.s-x.s; });
+    var worst=pm.slice().sort(function(x,y){ return x.s-y.s; });
+    var tim=pairTiming(g);
+    var chs=[];
+    chs.push(CH('三段 · 開封 — 두 사람의 삼 년','三段',[
+      LEAD('2단은 이 해의 달을 보았소. 3단은 삼 년과, 동거·혼인·정리를 언제 꺼낼지를 자르오.'),
+      VD('2027년에 서로를 알아보고, 2028년에 생활을 맞추고, 2029년에 문서로 굳히시오.'),
+      P('두 사람에게 가장 무거운 해는 '+tim.heavy+'년이오. 그 해에는 큰 결정을 하나로 줄이시오.'),
+      P('동거는 '+tim.rows[0].goText+', 혼인은 '+tim.rows[1].goText+'이오. 네 가지 결정의 날짜를 아래 표에 다 적었소.'),
+      P('부적은 두 사람이 함께 두는 색과 자리요. 값은 들지 않소.'),
+      QT('두 사람의 삼 년을 한눈에 보면, 한 해의 다툼이 작아 보이오.')
+    ],3));
+    var years=[{y:2027,s:3,b:7},{y:2028,s:4,b:8},{y:2029,s:5,b:9}];
+    var rows=years.map(function(v){
+      var g1=tenGod(d1.day.stem,v.s), g2=tenGod(d2.day.stem,v.s);
+      var rel1=branchRel(v.b, A.natal), rel2=branchRel(v.b, B.natal);
+      var sc=godScore(g1)+godScore(g2)+(rel1.chung.length?-1:0)+(rel2.chung.length?-1:0)+(rel1.hap.length?1:0)+(rel2.hap.length?1:0);
+      var s=pairSig(sc+2);
+      return [v.y+'년', ganji(v.s,v.b)+' '+krGanji(v.s,v.b), g1, g2, s+' '+sigWord(s)];
+    });
+    chs.push(CH('三年 — 두 사람의 삼 년','三年雙',[
+      P('두 사람의 해는 각자의 십성이 겹치는 자리에서 정해지오. 한 사람에게 열린 해가 다른 사람에게 닫혀 있을 수 있소.'),
+      TB(['해','간지',who1,who2,'두 사람의 결'], rows),
+      P('2027년은 '+tenGod(d1.day.stem,3)+'과 '+tenGod(d2.day.stem,3)+'의 해요. 2028년에 두 사람의 생활이 실제로 맞물리고, 2029년에 그 생활이 문서와 자리로 굳소.'),
+      VD('자리를 정하는 일은 2028년으로 두시오. 2027년에는 서로의 생활을 알아보는 데 쓰시오.')
+    ],3));
+    chs.push(CH('時機 — 동거·혼인·정리 GO/STOP','雙時機',[
+      P('무엇을 할지보다 언제 하는지가 두 사람의 값을 바꾸오. 네 가지로 잘랐소.'),
+      TB(['무엇','움직일 달 (GO)','멈출 달 (STOP)','판정'], tim.rows.map(function(t){ return [t.key, t.goText, t.stopText, t.verdict]; })),
+      P('두 사람 모두에게 초록이 걸린 달에만 큰 결정을 두시오. 한 사람만 초록인 달은 그 사람의 이야기를 듣는 달이오.'),
+      VD('가장 센 달은 '+mRef(best[0])+'이오. 그 달에 한 가지만 정하시오. 한 달에 두 결정을 몰면 둘 다 흔들리오.')
+    ],3));
+    chs.push(CH('處方 — 두 사람의 부적','雙處方',[
+      P('두 사람의 부적은 각자의 약을 함께 두는 것이오. '+(A.a.yong===B.a.yong?('두 사람의 약이 같은 '+EL_HZ[A.a.yong]+'('+A.a.yong+')이라, 그 색 하나로 방을 통일하시오.'):('그대의 약은 '+EL_HZ[A.a.yong]+', '+who2+'의 약은 '+EL_HZ[B.a.yong]+'이오.'))),
+      KV([
+        ['함께 두는 색', (EL_REMEDY[A.a.yong].color===EL_REMEDY[B.a.yong].color?EL_REMEDY[A.a.yong].color+' — 한 색으로 통일':EL_REMEDY[A.a.yong].color+'와 '+EL_REMEDY[B.a.yong].color+' — 둘을 같은 방에')],
+        ['함께 가는 자리', EL_REMEDY[A.a.yong].place],
+        ['정하는 시간', '두 사람의 약이 겹치는 '+EL_REMEDY[A.a.yong].dir+' 자리에서, 해가 기울기 전에'],
+        ['피할 자리', EL_REMEDY[A.a.gi].place],
+        ['한 달에 한 번', '두 사람이 함께 '+EL_REMEDY[A.a.yong].taste.split(' — ')[0]+'을 먹는 날']
+      ]),
+      P('그리고 세 번째 규칙. 두 사람이 다툰 날에는 아무도 결론을 내지 마시오. 다음 날 같은 시각, 같은 자리에서 다시 말하시오.'),
+      QT('부부의 부적은 색이 아니라 순서요. 말하는 순서, 갚는 순서, 사과하는 순서. — 금안당 당주 신유')
+    ],3));
+    chs.push(CH('結卷 — 당주 신유의 마지막 결권','結卷',[
+      P('두 사람의 글자를 다 읽었소. 이제 할 일은 하나요 — 이 책을 상대에게 보여 주는 것이오.'),
+      P('궁합은 혼자 읽으면 판결이 되고, 둘이 읽으면 지도가 되오.'),
+      P('부딪히는 자리를 함께 읽고 웃을 수 있다면, 그 두 사람은 이미 오래 갈 준비가 된 것이오.'),
+      QT('같은 글자를 가진 사람은 없소. 다른 글자를 어떻게 읽어 주느냐가 인연의 값이오.')
+    ],3));
+    return chs;
+  }
+
+  function pairTiming(g){
+    var pm=pairMonthsOf(g);
+    var best=pm.slice().sort(function(x,y){ return y.s-x.s; });
+    var worst=pm.slice().sort(function(x,y){ return x.s-y.s; });
+    var defs=[
+      {key:'동거 시작', test:function(x){ return (x.relA.hap.length||x.relB.hap.length)&&x.s>=3; }},
+      {key:'혼인·신고', test:function(x){ return (x.gA==='정관'||x.gA==='정재'||x.gB==='정관'||x.gB==='정재')&&x.s>=3; }},
+      {key:'두 집안 만남', test:function(x){ return x.s>=4&&!x.relA.chung.length&&!x.relB.chung.length; }},
+      {key:'관계를 접을 때', test:function(x){ return x.relA.chung.length&&x.relB.chung.length; }}
+    ];
+    function monthsOf(fn, fallback){
+      var arr=pm.filter(fn);
+      if(!arr.length) arr=fallback;
+      arr=arr.slice().sort(function(x,y){ return (fn===defs[3].test?x.s-y.s:y.s-x.s); }).slice(0,3);
+      return monthNames(arr);
     }
-    if(tier>=3){
-      chs.push(CH('十','三年 — 2027에서 2029까지','三年',[
-        P('두 사람의 관계는 한 해에 완성되지 않소. 세 해를 겹쳐 보면 어느 해에 만나고, 어느 해에 값을 치르고, 어느 해에 자리를 굳히는지 보이오.'),
-        TB(['해','간지',who1,who2],[
-          [2027, '丁未', tenGod(d1.day.stem,3), tenGod(d2.day.stem,3)],
-          [2028, '戊申', tenGod(d1.day.stem,4), tenGod(d2.day.stem,4)],
-          [2029, '己酉', tenGod(d1.day.stem,5), tenGod(d2.day.stem,5)]
-        ]),
-        P('2027년은 두 사람에게 '+tenGod(d1.day.stem,3)+'과 '+tenGod(d2.day.stem,3)+'의 해요. 한 사람에게는 문이 열리고 다른 사람에게는 값이 매겨지는 해라, 한쪽만 서두르면 어긋나오. 2028년에 두 사람의 생활이 실제로 맞물리고, 2029년에 그 생활이 문서와 자리로 굳소.'),
-        P('그러니 두 사람이 자리를 정하는 일은 2028년으로 두고, 2027년에는 서로의 생활을 알아가는 데 쓰시오. 순서를 앞당기면 같은 운도 흔들리오.')
-      ]));
-      chs.push(CH('十一','結卷 — 당주의 당부','結卷',[
-        P('두 사람의 글자를 다 읽었소. 이제 그대가 할 일은 하나요 — 이 책을 상대에게 보여 주는 것이오.'),
-        P('궁합은 혼자 읽으면 판결이 되고, 둘이 읽으면 지도가 되오. 부딪히는 자리를 함께 읽고 웃을 수 있다면, 그 두 사람은 이미 오래 갈 준비가 된 것이오.'),
-        QT('같은 글자를 가진 사람은 없소. 다른 글자를 어떻게 읽어 주느냐가 인연의 값이오. — 금안당 당주 신유')
-      ]));
-    }
+    var rows=defs.map(function(def){
+      var go, stop, verdict;
+      if(def.key==='관계를 접을 때'){
+        go=monthNames(pm.filter(function(x){ return x.relA.chung.length&&x.relB.chung.length; }).slice(0,2));
+        if(!go) go=monthNames(worst.slice(0,1));
+        stop=monthNames(best.slice(0,2));
+        verdict='STOP — 접는 일은 서두르지 마시오. '+go+'에 정한 마음은 한 달만 더 두시오.';
+      }else{
+        go=monthsOf(def.test, best.slice(0,1));
+        stop=monthNames(worst.slice(0,3));
+        verdict='GO — '+go+' 가운데 한 달만 고르시오. 두 결정을 한 달에 몰지 마시오.';
+      }
+      return {key:def.key, goText:go, stopText:stop, verdict:verdict};
+    });
+    var years=[2027,2028,2029].map(function(y,i){
+      var s=[3,4,5][i];
+      var g1=tenGod(g.A.d.day.stem,s), g2=tenGod(g.B.d.day.stem,s);
+      return {y:y, w:godScore(g1)+godScore(g2)};
+    }).sort(function(x,y){ return x.w-y.w; });
+    return {rows:rows, heavy:years[0].y};
+  }
+
+  function lovePairChapters(g,p,tier){
+    var chs=[];
+    if(tier>=3) chs=chs.concat(lovePairTier3(g,p));
+    if(tier>=2) chs=chs.concat(lovePairTier2(g,p));
+    chs=chs.concat(lovePairTier1(g,p));
+    numChs(chs);
     return chs;
   }
   function ctxTopSipsin(C){
@@ -3255,151 +3669,255 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
   }
 
   /* =========================================================
-     재물·사업운 서책
+     재물·사업운 서책 — 1단 핵심 / 2단 신호등·대운 / 3단 삼 년·타이밍
      ========================================================= */
   var MONEY_DAEWOON={
     '비견':'내 간판을 거는 십 년이오. 값은 더디 오르나 한번 오른 값은 쉽게 내려오지 않소.',
-    '겁재':'버는 만큼 새는 십 년이오. 사람을 통해 들어온 돈은 반드시 장부에 먼저 적으시오.',
-    '식신':'손으로 만든 것이 팔리는 십 년이오. 기술 하나를 깊게 파면 그 기술이 십 년치 월급이 되오.',
+    '겁재':'버는 만큼 새는 십 년이오. 사람을 통해 들어온 돈은 장부에 먼저 적으시오.',
+    '식신':'손으로 만든 것이 팔리는 십 년이오. 기술 하나를 깊게 파면 십 년치 월급이 되오.',
     '상관':'이름이 값이 되는 십 년이나 말이 화를 부르오. 재주를 팔되 사람은 깎지 마시오.',
-    '편재':'돈이 여러 길로 드나드는 십 년이오. 한 길이 막혀도 견디도록 길을 셋 이상 열어 두시오.',
-    '정재':'모으는 십 년이오. 이 시절에 만든 장부가 그 뒤의 모든 재물을 지키는 성이 되오.',
+    '편재':'돈이 여러 길로 드나드는 십 년이오. 길을 셋 이상 열어 두시오.',
+    '정재':'모으는 십 년이오. 이 시절에 만든 장부가 그 뒤의 모든 재물을 지키오.',
     '편관':'압박 속에서 값이 매겨지는 십 년이오. 버는 것보다 몸을 지키는 데 먼저 쓰시오.',
-    '정관':'직함과 자격이 돈이 되는 십 년이오. 문서를 챙기고 서류를 남기면 그 이름이 값을 만드오.',
+    '정관':'직함과 자격이 돈이 되는 십 년이오. 문서를 남기면 그 이름이 값을 만드오.',
     '편인':'혼자 파고들어 버는 십 년이오. 배운 것을 상품으로 바꾸는 일을 미루지 마시오.',
-    '정인':'윗사람이 돈을 들여 주는 십 년이오. 소개와 추천을 가볍게 여기지 마시오.',
+    '정인':'윗사람이 돈을 들여 주는 십 년이오. 소개와 추천을 가볍게 여기지 마시오.'
   };
+  var MONEY_TODO={
+    '비견':'내 이름으로 청구한다','겁재':'장부를 먼저 적는다','식신':'만들어서 판다','상관':'값을 먼저 부른다',
+    '편재':'바깥 길을 연다','정재':'청구서를 낸다','편관':'나갈 돈을 막는다','정관':'서류를 갖춘다',
+    '편인':'배운 것을 판다','정인':'추천을 받는다'
+  };
+
+  function moneyMonths(ctx){
+    return monthScores(ctx).map(function(r){
+      var sc=r.score;
+      if(r.god==='정재'||r.god==='편재') sc+=1;
+      if(r.god==='겁재') sc-=1;
+      return {m:r.m, stem:r.stem, branch:r.branch, god:r.god, rel:r.rel, score:sc};
+    });
+  }
+  function moneyWarn(r){
+    var s=sigOf(r.score), bits=[];
+    if(r.rel.chung.length) bits.push('원국 '+uniqList(r.rel.chung).join('·')+' 자리와 충');
+    if(s==='🔴') bits.push(r.god==='겁재'?'돈이 샌다. 보증·대여 금지':(r.god==='편관'?'독촉이 온다. 흥정 금지':'나갈 돈이 크다'));
+    else if(s==='🟡') bits.push(r.rel.hap.length?'사람을 거쳐 들어오나 작다':'지킨다. 새 지출을 열지 말 것');
+    else bits.push(r.rel.hap.length?'값을 올려도 받힌다':'값을 올리고 청구하시오');
+    return bits.join(' · ');
+  }
+  function moneySignalRows(rows){
+    return rows.map(function(r){
+      var s=sigOf(r.score);
+      return [r.m+'월', ganji(r.stem,r.branch)+' '+krGanji(r.stem,r.branch), s+' '+sigWord(s), moneyWarn(r), s==='🔴'?'지출을 닫는다':(s==='🟢'?'값을 올리고 청구한다':MONEY_TODO[r.god])];
+    });
+  }
+  function moneySig(rows){
+    var c={'🟢':0,'🟡':0,'🔴':0};
+    rows.forEach(function(r){ c[sigOf(r.score)]++; });
+    return c;
+  }
+  function moneyTop3(ctx){
+    var a=ctx.a, d=ctx.d;
+    var yjob=EL_REMEDY[a.yong].job.split('·');
+    var sjob=EL_REMEDY[a.sik].job.split('·');
+    var third;
+    if(ctx.ssTop==='정관'||ctx.ssTop==='편관') third='자격·감사·정산처럼 규칙을 쥐는 자리';
+    else if(ctx.ssTop==='정인'||ctx.ssTop==='편인') third='강의·자격·문서로 배운 것을 파는 자리';
+    else if(ctx.ssTop==='식신'||ctx.ssTop==='상관') third='주문을 받아 직접 만드는 자리';
+    else if(ctx.ssTop==='정재'||ctx.ssTop==='편재') third='견적과 정산을 쥐는 자리';
+    else third='제 이름을 걸고 작게 시작하는 자리';
+    return [
+      ['1', yjob[0], EZT(a.yong,'이','가')+' 그대의 약이오. 이 결의 일은 같은 노력에 값이 더 붙소.'],
+      ['2', sjob[0], (d.counts[a.sik]+d.counts[a.me]>=2?'식상이 '+d.counts[a.sik]+'자라 만드는 손이 있소. 하루 두 시간이면 돌아가는 일을 고르시오.':'만드는 손이 얇으니 남이 만든 것을 유통하고 중개하는 쪽을 고르시오.')],
+      ['3', third, josa(ctx.ssTop,'이','가')+' '+ctx.ss[ctx.ssTop]+'자로 두터우니, 이 자리에서 그대의 이름이 먼저 서오.']
+    ];
+  }
+
+  function moneyTier1(ctx,p){
+    var a=ctx.a, d=ctx.d;
+    var M=moneyOf(ctx,p);
+    var ms=moneyMonths(ctx);
+    var chance=ms.filter(function(r){ return (r.god==='정재'||r.god==='편재'||r.god==='식신') && !r.rel.chung.length; }).sort(function(x,y){ return y.score-x.score; }).slice(0,3);
+    var warn=ms.filter(function(r){ return r.rel.chung.length || r.god==='겁재' || r.god==='편관'; }).sort(function(x,y){ return x.score-y.score; }).slice(0,3);
+    if(!chance.length) chance=ms.slice().sort(function(x,y){ return y.score-x.score; }).slice(0,2);
+    if(!warn.length) warn=ms.slice().sort(function(x,y){ return x.score-y.score; }).slice(0,2);
+    var chs=[];
+    chs.push(CH('開卷 — 돈 그릇, 한 줄 판정','開卷',[
+      P(whoOf(p)+'의 여덟 글자에서 돈만 골라 읽었소. '+birthOf(p)+'. '+fourOf(d)+'.'),
+      VD('그대의 돈 그릇은 '+M.type+'이오. '+M.typeLine),
+      P('재성 '+M.jae+'자, 식상 '+M.sik+'자, 비겁 '+M.bi+'자요. '+(M.sik>=1&&M.jae>=1?'만드는 손과 받는 그릇이 함께 있소. 앉아서 월급만 받기에는 아까운 구조요.':(M.jae===0&&M.sik>=1?'만드는 손은 있으나 재성이 겉에 없소. 값을 그대가 정하지 않으면 남이 정하오.':(M.sik===0?'만드는 손이 얇소. 남이 만든 것을 유통하고 중개하는 자리에서 그대의 몫이 생기오.':'받는 그릇은 있으나 만드는 손이 얇소. 중개와 유통에서 그대의 몫이 생기오.')))),
+      P(M.warehouses.length?'재고(財庫)는 '+M.warehouses.join('·')+'에 '+M.warehouses.length+'자요. 벌어도 남기오. 다만 창고는 열어 본 사람만 쓰오.':'창고가 원국에 없소. 그릇이 얕은 것이 아니라 물이 흐르는 사주요. 저축과 보험이 창고의 몫을 하오.'),
+      QT('돈은 쫓는 자에게 숨고, 그릇을 갖춘 자에게 걸어 들어오오.')
+    ],1));
+    chs.push(CH('財路 — 구조와 새는 곳','財路',[
+      P('그대가 돈을 버는 방식은 '+M.empl+'이오. '+M.emplLine),
+      P('새는 곳은 정해져 있소 — '+EL_HZ[a.gi]+'('+a.gi+')의 사람에게 서는 보증이오. 그 자리에서 그대의 돈이 먼저 나가오.'),
+      P('들어오는 길은 '+(M.jae>=2?'여럿이오. 한 길이 막혀도 견디오.':'하나요. 그 길이 막히면 바로 흔들리오. 그래서 비상금이 먼저요.')),
+      VD('버는 재주보다 지키는 장부가 그대의 재산이오.')
+    ],1));
+    chs.push(CH('2027 — 트이는 달과 새는 달','財年',[
+      P('정미년 열두 달에서 재물의 문이 열리는 달만 골랐소.'),
+      UL(chance.map(function(r){ return mRef(r)+' — '+r.god+'의 하늘. '+(r.rel.hap.length?'사람을 거쳐 들어오오.':'값을 올릴 수 있소.'); })
+        .concat(warn.map(function(r){ return mRef(r)+' — '+(r.rel.chung.length?'원국과 부딪히오. ':'')+(r.god==='겁재'?'보증과 대여를 하지 마시오.':(r.god==='편관'?'독촉이 오오. 값을 흥정하지 마시오.':'큰 지출을 미루시오.')); }))),
+      P('초록 달의 초순에 청구하고 하순에 값을 받으시오. 붉은 달에는 서명하지 마시오. 이 순서 하나가 그해 재물의 절반을 정하오.'),
+      VD('그대의 재물은 '+mLab(chance[0])+'에 벌고 '+mLab(warn[0])+'에 지키는 것이오.')
+    ],1));
+    chs.push(CH('禁忌 — 돈을 잃는 방식','損財',[
+      P('그대가 돈을 잃는 방식은 시장이 아니라 사람에게서 정해져 있소.'),
+      UL([
+        '보증 — '+EL_HZ[a.gi]+'('+a.gi+')의 결을 가진 사람의 부탁에 서는 보증. 그 부탁이 가장 비싼 부탁이오.',
+        '동업 — '+josa(ctx.ssTop,'이','가')+' 두터운 사주라 '+(ctx.ssTop==='비견'||ctx.ssTop==='겁재'?'지분과 손익을 종이에 적지 않으면 그 종이가 그대의 몫이 되오.':'시작 전에 정산의 규칙을 정하지 않으면 그 규칙을 상대가 정하오.'),
+        '값을 나중에 정하는 일 — 값을 미루면 그 값을 상대가 정하오. 그대의 사주는 값이 이름이 되는 구조요.'
+      ]),
+      P('피할 사람의 표지는 셋이오 — 처음 만난 자리에서 돈 이야기를 먼저 꺼내는 사람, 약속마다 사정이 생기는 사람, 그대의 사정을 알면서도 갚을 날을 말하지 않는 사람이오.')
+    ],1));
+    chs.push(CH('處方 — 지키는 한 줄','處方',[
+      KV([
+        ['지갑', EL_REMEDY[a.yong].color+' 계열 — 주색 하나, 보조색 하나'],
+        ['통장', '두 개로 나누시오 — 들어오는 통장, 나가는 통장'],
+        ['장부의 날', '매달 같은 날 한 번, '+EL_REMEDY[a.yong].place+'에서'],
+        ['숫자', EL_REMEDY[a.yong].num+' — 비밀번호나 금액 끝자리에'],
+        ['피할 것', EL_HZ[a.gi]+'('+a.gi+')의 사람과의 보증']
+      ]),
+      P('재물은 버는 날보다 쓰는 날에 그릇이 드러나오. 비상금은 월수입의 석 달치를 먼저 채우시오. 그 석 달이 그대의 성이 되오.'),
+      VD('벌이는 달에 벌고, 새는 달에 지키는 것 — 그대 사주의 재물법은 이것 하나요.')
+    ],1));
+    return chs;
+  }
+
+  function moneyTier2(ctx,p){
+    var a=ctx.a, d=ctx.d;
+    var M=moneyOf(ctx,p);
+    var rows=moneyMonths(ctx), b=bestOf(rows,2), w=worstOf(rows,2), sc=moneySig(rows);
+    var age=age2027(p), cur=currentDaewoon(ctx,age);
+    var T=moneyTop3(ctx);
+    var chs=[];
+    chs.push(CH('二段 · 開封 — 재물의 신호등','二段',[
+      LEAD('1단에서 그대는 돈의 그릇까지만 보았소. 2단은 그 그릇이 언제 차고 언제 비는지를 가르오.'),
+      P('새로 여는 것은 넷이오 — 열두 달의 재물 신호등, 십 년 대운의 부의 흐름, 돈의 구조와 업·부업 셋, 그리고 재물을 잃는 사람의 유형이오.'),
+      VD('2027년 그대의 돈은 '+monthNames(b)+'에 들어오고 '+sigMonths(rows,'🔴')+'에 나가오. 그 달이 다르면 같은 노력도 값이 달라지오.'),
+      P('열두 달의 신호는 🟢 '+sc['🟢']+' · 🟡 '+sc['🟡']+' · 🔴 '+sc['🔴']+'이오.'),
+      P('지금 그대는 '+age+'세, '+ganji(cur.stem,cur.branch)+' 대운이오. 이 계절의 돈은 이 계절 안에서 매듭지어야 남소.'),
+      P('돈은 '+M.type+'으로 들어오고, 업은 '+T[0][1]+'이오. 아래 세 장에 근거를 적었소.'),
+      QT('돈이 들어오는 달을 아는 것과, 그 달에 값을 부르는 것은 다른 일이오.')
+    ],2));
+    chs.push(CH('月別 財信號燈 — 2027 열두 달','財信號',[
+      LEAD('재물의 문은 달마다 다르게 열리오. 초록에 청구하고, 붉은 데서 닫으시오.'),
+      TB(['달','간지','신호','돈의 주의','할 일'], moneySignalRows(rows)),
+      P('🟢 공격 — 값을 올리고 청구하시오. 🟡 관망 — 지키고, 새 지출을 열지 마시오. 🔴 멈춤 — 서명·보증·큰돈을 두지 마시오.'),
+      P('가장 센 초록은 '+mRef(b[0])+'이오. 미뤄 둔 청구서를 그 달에 내고, 값을 올릴 일을 그 달에 올리시오.'),
+      VD(mLab(w[0])+' — 이 달에 낸 돈은 돌아오지 않소.')
+    ],2));
+    var dwRows=ctx.dw.list.map(function(w2){
+      var g=tenGod(d.day.stem,w2.stem);
+      var sc2=godScore(g)+(STEM_EL[w2.stem]===a.yong?1:0)+(g==='정재'||g==='편재'?1:0);
+      var s=sigOf(sc2);
+      return [w2.age+'–'+(w2.age+9)+'세', ganji(w2.stem,w2.branch)+' '+krGanji(w2.stem,w2.branch), g, s+' '+sigWord(s), MONEY_DAEWOON[g]];
+    });
+    var jaeAges=ctx.dw.list.filter(function(w2){ var g=tenGod(d.day.stem,w2.stem); return g==='정재'||g==='편재'; }).map(function(w2){ return w2.age+'세'; });
+    chs.push(CH('大運 — 십 년 재물 타임라인','財運',[
+      P('대운은 십 년마다 바뀌는 계절이오. 그 계절마다 돈이 들어오는 문이 다르게 열리오.'),
+      TB(['나이','간지','십성','신호','그 십 년의 재물'], dwRows),
+      P(jaeAges.length?('재성이 서는 십 년은 '+jaeAges.join(', ')+'요. 그 전까지 자격과 사람을 쌓아 두어야 그 계절에 그릇이 넘치지 않소.'):'재성이 크게 서는 십 년은 아직 앞에 없소. 그릇을 넓히는 일이 먼저요.'),
+      P('겁재와 편관이 서는 십 년에는 벌이를 줄이시오. 그때 큰 투자를 하면 뒤의 십 년이 빚을 갚는 데 쓰이오.'),
+      VD('그대의 재물은 '+ctx.dw.list.filter(function(w2){ var g=tenGod(d.day.stem,w2.stem); return g==='정재'||g==='편재'; }).map(function(w2){ return w2.age+'세'; }).join(', ')+' 무렵에 그릇이 커지오.')
+    ],2));
+    chs.push(CH('財路 詳解 — 구조와 업·부업 TOP 3','適業',[
+      P('벌이가 되는 자리는 그대의 두터운 십성 '+ctx.ssTop+'과 약 '+EL_HZ[a.yong]+'('+a.yong+')이 겹치는 곳이오.'),
+      TB(['순위','업·부업','왜 이 자리인가'], T),
+      P('피할 자리는 '+EL_HZ[a.gi]+'('+a.gi+')의 일이 겹치는 곳, 그리고 사람만 상대하고 결과가 남지 않는 곳이오.'),
+      P('부업은 값을 먼저 받고 시작할 수 있는 일이어야 하오. 하루 두 시간을 넘으면 부업이 아니라 두 번째 직장이 되오.')
+    ],2));
+    var av=[
+      ['보증을 부탁하는 사람', '친분을 앞세우고 서류는 뒤로 미루는 사람', '그 서류가 없으면 빚이 그대 이름으로 남소.'],
+      ['동업을 재촉하는 사람', '지분 이야기를 피하고 시작부터 하자는 사람', '정산에서 그대가 손해를 떠안소.'],
+      ['값을 나중에 정하자는 사람', '견적 없이 먼저 일을 시키는 사람', '그대의 값이 상대의 값이 되오.']
+    ];
+    chs.push(CH('損財 — 잃는 사람의 유형','損財人',[
+      P('그대의 재물에서 가장 큰 손실은 시장이 아니라 사람에게서 오오.'),
+      TB(['유형','알아보는 표지','그 뒤에 생기는 일'], av),
+      P('그래서 돈이 오가는 자리에서는 말보다 종이를 먼저 꺼내시오. 그 종이 하나가 인연도 지키오.')
+    ],2));
+    return chs;
+  }
+
+  function moneyTier3(ctx,p){
+    var a=ctx.a, d=ctx.d;
+    var rows=moneyMonths(ctx);
+    var tim=moneyTiming(rows);
+    var years=threeYearRows(ctx);
+    var heavy=sortAsc(years)[0];
+    var chs=[];
+    chs.push(CH('三段 · 開封 — VIP 재물의 삼 년','三段',[
+      LEAD('2단은 이 해의 달을 보았소. 3단은 삼 년과, 사업·계약·투자를 언제 걸고 언제 멈출지를 자르오.'),
+      VD('2027년에 길을 열고, 2028년에 값을 확정하고, 2029년에 그 값을 자리로 굳히시오.'),
+      P('이 삼 년에서 돈이 가장 크게 나가는 해는 '+heavy.y+'년('+ganji(heavy.stem,heavy.branch)+')이오. 그 해에는 투자를 하나로 줄이시오.'),
+      P('사업은 '+tim[0].goText+', 계약은 '+tim[1].goText+', 투자는 '+tim[2].goText+'이오. 네 가지 결정의 날짜를 아래 표에 다 적었소.'),
+      P('부적은 지갑과 장부와 시각 셋이오. 값은 들지 않소.'),
+      QT('재물은 서두르는 사람의 손에서 서두르지 않는 사람의 곳으로 옮겨 가오.')
+    ],3));
+    var yrows=years.map(function(v){ return [v.y+'년', ganji(v.stem,v.branch)+' '+krGanji(v.stem,v.branch), v.god, v.sig+' '+sigWord(v.sig), v.note]; });
+    chs.push(CH('三年 — 재물의 삼 년','三年財',[
+      P('세 해를 겹쳐 놓으면 재물의 길이 보이오. 벌이는 해, 값을 치르는 해, 굳히는 해가 차례로 오오.'),
+      TB(['해','간지','십성','신호','그 해의 재물'], yrows),
+      P('2027년에 새 길을 열고, 2028년에 그 길의 값을 확정하고, 2029년에 그 값을 자리로 굳히시오. 2027년에 굳히려 하면 그해의 문이 닫히오.'),
+      VD('재물의 순서는 하나요 — 열고, 값을 치르고, 굳히시오. 뒤집으면 같은 돈도 새오.')
+    ],3));
+    chs.push(CH('時機 — 사업·계약·투자 GO/STOP','財時機',[
+      P('무엇을 할지보다 언제 하는지가 돈의 값을 바꾸오. 네 가지로 잘랐소.'),
+      TB(['무엇','움직일 달 (GO)','멈출 달 (STOP)','판정'], tim.map(function(t){ return [t.key, t.goText, t.stopText, t.verdict]; })),
+      P('붉은 달에 걸었다면 초록 달에 닫으시오. 매듭을 붉은 달에 짓는 것이 돈이 새는 가장 빠른 길이오.'),
+      P('같은 결정을 두 번 하지 마시오. '+mLab(tim[1].stop[0])+'에 접은 일은 그해에 다시 펴지 마시오.')
+    ],3));
+    chs.push(CH('處方 — 재물의 부적','財處方',[
+      P('재물의 부적은 세 자리요 — 지갑, 장부, 시각. 그대의 약은 '+EL_HZ[a.yong]+'('+a.yong+')이오.'),
+      KV([
+        ['지갑', EL_REMEDY[a.yong].color+' 계열 하나 — '+josa(EL_REMEDY[a.hee].color,'을','를')+' 곁에'],
+        ['장부', '매달 같은 날, '+EL_REMEDY[a.yong].place+'에서 펼치시오'],
+        ['시각', a.strong?'오전 5–9시에 값을 부르고 오후에 사람을 만나시오':'오전 9–11시에 사람을 만나고 밤에 장부를 닫으시오'],
+        ['숫자', EL_REMEDY[a.yong].num+' — 금액 끝자리와 비밀번호에'],
+        ['피할 기운', EL_HZ[a.gi]+'('+a.gi+')의 사람과의 보증']
+      ]),
+      P('그리고 비상금은 월수입의 석 달치를 먼저 채우시오. 그 석 달이 그대의 성이 되오.'),
+      QT('돈은 그릇만큼 들어오오. 그릇을 넘겨 받으려 하면 넘친 물이 발등을 적시오. — 금안당 당주 신유')
+    ],3));
+    chs.push(CH('結卷 — 당주 신유의 마지막 결권','結卷',[
+      P('여기까지 읽었소. 그대의 그릇은 '+moneyOf(ctx,p).type+'이오. 이 그릇을 부정하지 말고, 이 그릇에 맞는 일을 고르시오.'),
+      P('삼 년의 순서를 지키시오. 열고, 값을 치르고, 굳히시오.'),
+      P('돈은 쫓는 자에게 숨소. 그릇을 갖춘 자에게 걸어 들어오오.'),
+      QT('재물은 여덟 글자에 적힌 그릇만큼 들어오오. 그릇을 부정하지 마시오.')
+    ],3));
+    return chs;
+  }
+
+  function moneyTiming(rows){
+    var defs=[
+      {key:'사업·부업 시작', gods:['편재','식신']},
+      {key:'큰 계약·서명', gods:['정재','정관']},
+      {key:'투자·대출', gods:['편재','정인']},
+      {key:'이직·자리 옮김', gods:['정관','편관']}
+    ];
+    return defs.map(function(def){
+      var go=rows.filter(function(r){ return def.gods.indexOf(r.god)>=0 && !r.rel.chung.length && r.score>=2; });
+      if(!go.length) go=rows.filter(function(r){ return !r.rel.chung.length; }).sort(function(x,y){ return y.score-x.score; }).slice(0,1);
+      go=go.sort(function(x,y){ return y.score-x.score; }).slice(0,3);
+      var stop=rows.filter(function(r){ return r.rel.chung.length || r.score<=-1; });
+      if(!stop.length) stop=rows.slice().sort(function(x,y){ return x.score-y.score; }).slice(0,1);
+      stop=stop.sort(function(x,y){ return x.score-y.score; }).slice(0,3);
+      var goText=monthNames(go), stopText=monthNames(stop);
+      var verdict = go.length>=2?'GO — '+mLab(go[0])+'에 걸고 '+mLab(go[1])+'에 매듭지으시오.':'조건부 GO — 문이 하나뿐이오. '+mLab(go[0])+'을 놓치면 그해에는 없소.';
+      return {key:def.key, go:go, stop:stop, goText:goText, stopText:stopText, verdict:verdict};
+    });
+  }
 
   function buildMoneyBook(tier,p){
     var d=computeSaju(p.y,p.m,p.d,p.hourIdx);
     var ctx=ctxOf(d,p);
-    var M=moneyOf(ctx,p);
-    var a=ctx.a, who=whoOf(p);
-    var rec=EL_REMEDY[a.yong], rec2=EL_REMEDY[a.hee];
     var chs=[];
-    chs.push(CH('一','開卷 — 타고난 돈 그릇','開卷',[
-      LEAD(who+'의 여덟 글자에서 돈만 골라 읽었소.'),
-      P(birthOf(p)+'. '+fourOf(d)+'. 오행은 '+elCountLine(d)+'요.'),
-      P('그대의 돈 그릇은 '+M.type+'이오. '+M.typeLine),
-      P('이 책의 순서는 이러하오. 먼저 재성과 식상의 구조를 보고, 그다음 월급형과 사업형 중 어느 쪽이 그대의 자리인지 가리고, 정미년 열두 달에서 재물이 트이는 달과 새는 달을 짚은 뒤, 대운과 처방으로 마무리하오.')
-    ]));
-    chs.push(CH('二','財星과 食傷 — 재물의 구조','財星',[
-      P('재성은 돈 그 자체요, 식상은 돈을 만드는 손이오. 그대의 원국에는 재성이 '+M.jae+'자, 식상이 '+M.sik+'자요. '
-        +(M.sik>=1&&M.jae>=1?'손과 돈이 함께 있으니 만들어 파는 길이 열려 있소. 이 구조는 월급만 받고 앉아 있기 아까운 사주요.'
-          :M.jae===0?'돈을 만드는 손은 있으나 재성이 겉에 없소. 그래서 버는 순간보다 받는 순간에 값이 정해지오 — 값을 내가 정하지 않으면 남이 정하오.'
-          :M.sik===0?'돈은 있으나 만드는 손이 없소. 남이 만든 것을 유통하고 중개하는 자리에서 그대의 몫이 생기오.'
-          :'재성과 식상이 고르게 있으니 크게 벌지 않고 꾸준히 쌓는 쪽이오.')),
-      P('재고(財庫)는 '+(M.warehouses.length
-        ? M.warehouses.join('·')+'에 '+M.warehouses.length+'자 있소. 창고가 있는 사주는 벌어도 남기나, 열지 않으면 쌓이기만 하고 쓰지 못하오. 일 년에 한 번 통장과 장부를 함께 펼치는 날을 정하시오.'
-        :'원국에 드러나지 않았소. 창고가 없는 그릇은 물이 흐르는 그릇이라, 저축과 보험이 창고를 대신해야 하오.')),
-      P('비겁은 재물을 나눠 가지려는 자리요. 그대의 원국에 비겁이 '+M.bi+'자요. '
-        +(M.bi>=3?'셋 이상이면 사람을 통해 들어오는 돈도 많으나 나가는 돈도 많소. 동업은 반드시 지분과 정산을 문서로 남기시오.'
-          :'비겁이 많지 않으니 사람 때문에 크게 잃는 자리는 아니오. 다만 친한 사람의 부탁에는 한 번 더 물으시오.')),
-      P('관성은 돈을 지키는 울타리요. 그대의 관성은 '+M.gwan+'자요. '+(M.gwan>=1?'울타리가 있으니 규칙과 문서를 지키면 새지 않소.':'울타리가 얇으니 계약서와 장부가 그 울타리를 대신해야 하오.'))
-    ]));
-    chs.push(CH('三','月給型과 社業型 — 그대의 자리','適職',[
-      P('같은 돈이라도 버는 방식이 다르오. 그대는 '+M.empl+'이오. '+M.emplLine),
-      TB(['갈래','그대에게 맞는 모습','피해야 할 모습'],[
-        ['버는 방식', M.empl==='조직·급여형'?'한 곳에서 자리를 세우고 값을 올리기':'여러 길에서 작게 거두기', M.empl==='조직·급여형'?'연봉만 기다리며 자리를 옮기기':'한 곳에 크게 걸기'],
-        ['쓰는 방식', M.sik>=2?'만들어서 팔고 값을 매기기':'값을 먼저 정하고 사기', M.sik>=2?'값을 깎아 주며 팔기':'충동 결제'],
-        ['사람', M.bi>=2?'정산을 문서로 남기는 동업':'혼자 다 지기', M.bi>=2?'보증과 큰 대여':'사람을 피하기'],
-        ['시간', a.strong?'오전에 판단하고 오후에 사람을 만나기':'밤늦게 결정하기', a.strong?'하루를 통째로 비우기':'아침을 거르기']
-      ]),
-      P('부업을 하나 얹는다면 이렇게 고르시오. 그대의 식상이 '+M.sik+'자이니 '+EL_HZ[a.sik]+'('+a.sik+')의 결이 있는 일 — '+EL_REMEDY[a.sik].job+' — 이 손에 붙오. '
-        +'값을 먼저 받고 시작할 수 있는 일이어야 하고, 하루 두 시간 안에 끝나는 일이어야 하오. 그 두 조건을 넘으면 부업이 아니라 두 번째 직장이 되오.')
-    ]));
-    var chanceBlocks=[P('정미년 열두 달에서 재물이 트이는 달만 골랐소. 이 달에는 값을 올리고, 청구하고, 새 일을 여시오.')];
-    M.chance.forEach(function(r){
-      chanceBlocks.push(H(mMonth(r)+' · '+r.god));
-      chanceBlocks.push(P('이 달의 하늘은 '+r.god+suf(r.god,'이오','요')+'. '+MONTH_SIPSIN[r.god]+' '
-        +(r.rel.hap.length?'원국의 '+uniqList(r.rel.hap).join('·')+' 자리와 합하니, 사람을 거쳐 돈이 들어오오.':'')
-        +(r.rel.samhap?'원국과 '+r.rel.samhap+'을 이루어 기운이 모이니, 한자리에서 크게 거둘 수 있소.':'')
-        +r.m+'월 초순에 미뤄 둔 청구서를 내고, '+r.m+'월 하순에 값을 올릴 일을 정하시오. 이 순서를 지키면 같은 달에서도 받는 돈이 달라지오.'));
-    });
-    chanceBlocks.push(P('이 세 달을 놓치면 같은 문은 내년에나 다시 열리오. 달의 초순에 일을 걸고 하순에 값을 받는 순서로 움직이시오.'));
-    chs.push(CH('四','2027 財路 — 재물이 트이는 달','財路',chanceBlocks));
-
-    var warnBlocks=[P('반대로 새는 달은 미리 알고 있어야 하오. 이 달에는 새 계약을 열지 말고, 이미 연 일의 값을 확정하시오.')];
-    M.warn.forEach(function(r){
-      warnBlocks.push(H(mMonth(r)+' · '+r.god));
-      warnBlocks.push(P((r.rel.chung.length?'원국의 '+uniqList(r.rel.chung).join('·')+' 자리와 부딪히는 달이오. ':'')
-        +'이 달에는 '+(r.god==='겁재'?'빌려주는 말과 보증이 가장 비싼 손실이 되오.':(r.god==='편관'?'예상 밖의 지출과 독촉이 오오. 값을 흥정하지 말고 정해진 것을 먼저 내시오.':'값을 깎는 말과 충동 결제를 삼가시오.'))
-        +' '+r.m+'월에 서명할 서류가 있다면 날짜와 숫자를 세 번 읽고, 되돌릴 수 없는 계약은 이 달을 피해 다음 달로 미루시오. 이 달에 낸 돈은 돌아오지 않소.'));
-    });
-    warnBlocks.push(P('새는 달을 피하는 것만으로도 그해 재물의 절반이 지켜지오. 벌이는 달에 벌고, 새는 달에 지키는 것이 그대 사주의 재물법이오.'));
-    chs.push(CH('五','2027 財戒 — 계약과 지출의 달','財戒',warnBlocks));
-
-    chs.push(CH('六','財運處方 — 재물을 부르는 습관','處方',[
-      P('재물의 개운은 부적이 아니라 습관이오. 그대의 用神은 '+EL_HZ[a.yong]+'('+a.yong+')이니, 그 결을 돈과 함께 두시오.'),
-      KV([
-        ['지갑', rec.color+' 계열 — 주색 하나, 보조색 하나'],
-        ['통장', '두 개로 나누시오 — 들어오는 통장, 나가는 통장'],
-        ['장부의 날', '매달 같은 날 한 번, '+rec.place+'에서'],
-        ['숫자', rec.num+' — 비밀번호나 금액 끝자리에'],
-        ['먹는 것', rec.taste],
-        ['피할 것', EL_HZ[a.gi]+'('+a.gi+')의 결이 두터운 사람과의 보증']
-      ]),
-      P('그리고 한 가지를 더 적겠소. 재물은 버는 날보다 쓰는 날에 그릇이 드러나오. 그대는 '+(M.jae>=2?'들어오는 돈이 여러 길인 사주라, 어느 한 길이 막혀도 견디오.':'들어오는 길이 하나인 사주라, 그 길이 막히면 바로 흔들리오.')+' 그래서 비상금은 월수입의 석 달치를 먼저 채우시오. 그 석 달이 그대의 재물을 지키는 성이 되오.'),
-      P('마지막으로, '+josa(rec2.color,'을','를')+' 곁에 두어 '+EL_HZ[a.yong]+'의 색이 지나치게 쏠리지 않게 하시오. 재물의 개운도 균형이오.')
-    ]));
-    if(tier>=2){
-      var rows=ctx.dw.list.map(function(w){
-        var gg=tenGod(d.day.stem,w.stem);
-        return [w.age+'–'+(w.age+9)+'세', ganji(w.stem,w.branch), gg, MONEY_DAEWOON[gg]];
-      });
-      chs.push(CH('七','大運 — 십 년마다의 부의 흐름','大運',[
-        P('대운은 십 년마다 바뀌는 삶의 계절이오. 그 계절마다 돈이 들어오는 문이 다르게 열리오.'),
-        TB(['나이','간지','십성','그 십 년의 재물'],rows),
-        P('표에서 재성이 서는 십 년을 찾으시오 — '+ (function(){
-          var nowAge=new Date().getFullYear()-p.y;
-          var arr=ctx.dw.list.filter(function(w){ var gg=tenGod(d.day.stem,w.stem); return (gg==='정재'||gg==='편재') && (w.age+9)>=nowAge; });
-          return arr.length?(arr.map(function(w){ return w.age+'세 무렵('+ganji(w.stem,w.branch)+')'; }).join(', ')+'요. '):'아직 앞으로 드러나지 않았소. ';
-        })() +'그 십 년 전까지 자격과 사람을 쌓아 두어야 그때 그릇이 넘치지 않소.'),
-        P('반대로 겁재와 편관이 서는 십 년은 벌이보다 지키기에 쓰시오. 그때 큰 투자를 하면 뒤의 십 년이 그 빚을 갚는 데 쓰이오.')
-      ]));
-      chs.push(CH('八','財庫와 負債 — 빚을 다루는 법','財庫',[
-        P('재물의 그릇은 버는 힘보다 빚을 다루는 힘에서 드러나오. 그대의 원국에서 재성은 '+M.jae+'자, 비겁은 '+M.bi+'자요. '
-          +(M.bi>M.jae?'나눠 가지려는 기운이 재성보다 크니, 사람을 통해 빚이 생기기 쉬운 구조요.':'재성이 비겁보다 크니 빚이 생겨도 갚을 길이 함께 있는 구조요.')),
-        P(M.warehouses.length?'재고가 있는 사주는 빚도 창고에 넣어 두면 정리가 되오. 빚을 한 통에 모으고 이자를 낮은 것부터 갚으시오.':'재고가 없으니 빚은 흐르오. 자동이체를 걸어 두는 것이 그대에게는 창고요.'),
-        P('그리고 빚을 진 사람과 빚을 받을 사람을 같은 자리에 두지 마시오. 그 자리가 그대 사주에서 가장 비싼 자리요.')
-      ]));
-      chs.push(CH('九','財를 잃는 사람','損財',[
-        P('그대의 재물에서 가장 큰 손실은 시장이 아니라 사람에게서 오오.'),
-        P('그대의 원국에서 '+josa(ctx.ssTop,'이','가')+' 두터우니, '+(ctx.ssTop==='비견'||ctx.ssTop==='겁재'?'친구와 동업에서 정산이 흐려지오. 시작 전에 지분과 손익을 종이에 적으시오.'
-          :ctx.ssTop==='정인'||ctx.ssTop==='편인'?'아는 사람의 사정에 돈을 걸기 쉬우오. 사정과 사업을 같은 자리에 두지 마시오.'
-          :ctx.ssTop==='식신'||ctx.ssTop==='상관'?'재주를 알아봐 준다는 말에 값 없이 일을 해 주기 쉬우오. 값을 먼저 말하시오.'
-          :'윗사람의 부탁에 보증을 서기 쉬우오. 그 부탁이 가장 비싼 부탁이오.')),
-        P('피해야 할 사람의 표지는 이러하오 — 처음 만난 자리에서 돈 이야기를 먼저 꺼내는 사람, 약속에 늘 사정이 생기는 사람, 그리고 그대의 사정을 알면서도 갚을 날을 말하지 않는 사람이오.')
-      ]));
-    }
-    if(tier>=3){
-      chs.push(CH('十','三年 — 2027에서 2029까지의 재물','三年',[
-        P('세 해를 겹쳐 놓으면 재물의 길이 보이오. 벌이는 해, 값을 치르는 해, 굳히는 해가 차례로 오오.'),
-        TB(['해','간지','그대에게 오는 기운','재물의 결'],[
-          ['2027년',ganji(3,7),tenGod(d.day.stem,3),'문을 열고 값을 매기는 해'],
-          ['2028년',ganji(4,8),tenGod(d.day.stem,4),'연 일이 값을 치르는 해'],
-          ['2029년',ganji(5,9),tenGod(d.day.stem,5),'번 것을 자리로 굳히는 해']
-        ]),
-        P('2027년에 새 길을 열고, 2028년에 그 길의 값을 확정하고, 2029년에 그 값을 자리로 굳히시오. 순서를 뒤집어 2027년에 굳히려 하면 그해의 문이 닫히오.')
-      ]));
-      chs.push(CH('十一','부업·사업 실행 달력','實行',[
-        P('말로만 두면 부업은 취미가 되오. 그대의 정미년 열두 달에 맞춰 실행의 순서를 적었소.'),
-        UL([
-          '1–2월 — 팔 물건과 값을 정하시오. 이 두 달에 정한 값이 그해 내내 쓰이오.',
-          '3–4월 — 첫 손님을 만나고 후기를 받으시오. 값이 아니라 후기가 자산이 되오.',
-          '5–6월 — 반복해서 팔 수 있는 틀을 만드시오. 손이 아니라 틀이 돈을 벌오.',
-          '7–8월 — 새는 곳을 막으시오. 재료비와 배송비를 다시 계산하시오.',
-          '9–10월 — 가장 큰 매출이 나는 때요. 재고와 일정을 미리 채우시오.',
-          '11–12월 — 장부를 닫고 내년에 남길 것과 버릴 것을 정하시오.'
-        ]),
-        P('이 달력은 그대의 사주가 아니라 정미년의 계절에 맞춘 것이오. 계절을 타면 적은 힘으로도 값이 붙소.')
-      ]));
-      chs.push(CH('十二','結卷 — 당주의 당부','結卷',[
-        P('재물은 여덟 글자에 적힌 그릇만큼 들어오오. 그릇을 넘겨 받으려 하면 넘친 물이 발등을 적시오.'),
-        P('그대의 그릇은 '+M.type+'이오. 이 그릇을 부정하지 말고, 이 그릇에 맞는 일을 고르시오. 그때 돈이 그대를 따라오오.'),
-        QT('돈은 쫓는 자에게 숨고, 그릇을 갖춘 자에게 걸어 들어오오. — 금안당 당주 신유')
-      ]));
-    }
+    if(tier>=3) chs=chs.concat(moneyTier3(ctx,p));
+    if(tier>=2) chs=chs.concat(moneyTier2(ctx,p));
+    chs=chs.concat(moneyTier1(ctx,p));
+    numChs(chs);
     return {chapters:chs, ctx:ctx, d:d};
   }
 
@@ -3413,36 +3931,39 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     var T=todayOf(d);
     var t=T.t;
     var chs=[];
-    chs.push(CH('一','今日 — 오늘의 총운','今日',[
-      P(t.y+'년 '+t.m+'월 '+t.dd+'일, 오늘의 일진은 '+T.gz+'('+T.gzKr+')일이오. 그대의 일간 '+STEM[d.day.stem]+' 위로 '+STEM[T.stem]+hjSuf(STEM[T.stem],'이','가')+' 지나가니, 오늘은 '+T.god+'의 날이오.'),
+    chs.push(CH('今日 — 오늘의 판정','今日',[
+      P(t.y+'년 '+t.m+'월 '+t.dd+'일. 오늘의 일진은 '+T.gz+'('+T.gzKr+')일이오. 그대의 일간 '+STEM[d.day.stem]+' 위로 '+STEM[T.stem]+hjSuf(STEM[T.stem],'이','가')+' 지나가니, 오늘은 '+T.god+'의 날이오.'),
       LEAD(T.say.total),
-      P('오늘의 지지 '+BR[T.branch]+hjSuf(BR[T.branch],'이','가')+' 그대의 원국에 어떻게 걸리는지 보시오. '+relsLine(T.rels)),
-      P('하루의 결은 아침에 정해지오. 오늘 아침에 무엇을 먼저 했는지가 저녁의 결과를 절반쯤 정하오.')
-    ]));
-    var hourRows=[], hb=[];
+      P('오늘의 지지 '+BR[T.branch]+hjSuf(BR[T.branch],'이','가')+' 원국에 이렇게 걸리오. '+relsLine(T.rels)),
+      P('하루의 결은 아침에 정해지오. 오늘 아침에 무엇을 먼저 했는지가 저녁의 절반을 정하오.')
+    ],1));
+    var hourRows=[], bestH=null, worstH=null;
     for(var h=0;h<12;h++){
       var hs=mod(d.day.stem*2+h,10);
       var g=tenGod(d.day.stem,hs);
       hourRows.push([hourLabelOf(h),ganji(hs,h),g,TODAY_HOUR_SHORT[g]]);
-      hb.push(H(HOUR_LABEL[h]+' · '+BR_KR[h]+'시 · '+ganji(hs,h)+' — '+g));
-      hb.push(P(TODAY_SAY[g].total.split('.')[0]+'. 이 시각에 '+(g==='정재'||g==='편재'?'돈에 관한 말을 꺼내면 잘 통하오.':(g==='정관'||g==='편관'?'윗사람을 만나거나 서류를 내기 좋소.':(g==='식신'||g==='상관'?'손으로 만드는 일과 말이 잘 풀리오.':'혼자 정리하고 결정하기 좋소.')))));
+      var sc=godScore(g);
+      if(!bestH||sc>bestH.sc) bestH={h:h,g:g,sc:sc};
+      if(!worstH||sc<worstH.sc) worstH={h:h,g:g,sc:sc};
     }
-    chs.push(CH('二','時辰 — 오늘 열두 시진','時辰',[
-      P('같은 날이라도 시각마다 하늘의 글자가 달라지오. 오늘 그대에게 열두 시진이 어떻게 걸리는지 적었소.'),
-      TB(['시각','간지','십성','한 줄'],hourRows)
-    ]));
-    chs.push(CH('三','財·業·緣 — 세 가지 자리','財業緣',[
+    chs.push(CH('時辰 — 오늘 열두 시진','時辰',[
+      P('같은 날이라도 시각마다 하늘의 글자가 달라지오. 오늘 그대의 열두 시진을 폈다.'),
+      TB(['시각','간지','십성','한 줄'], hourRows),
+      P('가장 좋은 시각은 '+HOUR_LABEL[bestH.h]+'('+bestH.g+')요. 값을 부르거나 서명할 일은 그 시각에 두시오.'),
+      P('가장 눌리는 시각은 '+HOUR_LABEL[worstH.h]+'('+worstH.g+')요. 그 시각에는 큰 결정을 두지 말고 몸을 움직이시오.')
+    ],1));
+    chs.push(CH('財·業·緣 — 세 가지 자리','財業緣',[
       H('재물'),
       P(T.say.money),
-      P('오늘의 지지가 그대의 재성 자리와 '+(T.rels.some(function(r){return r.kind==='충';})?'부딪히니, 큰 결제는 내일로 미루시오.':'얽히지 않으니, 정해진 돈은 정해진 대로 움직이시오.')),
+      P('오늘의 지지가 그대의 재성 자리와 '+(T.rels.some(function(r){return r.kind==='충';})?'부딪히오. 큰 결제는 내일로 미루시오.':'얽히지 않소. 정해진 돈은 정해진 대로 움직이시오.')),
       H('일'),
       P(T.say.work),
-      P('오늘 처리할 일은 하나만 정하시오. 두 개를 정하면 둘 다 반쯤 남소.'),
+      P('오늘 처리할 일은 하나만 정하시오. 둘을 정하면 둘 다 반쯤 남소.'),
       H('연애'),
       P(T.say.love),
-      P('오늘 연락할 사람이 있다면 밤보다 낮에 하시오. 밤의 말은 낮보다 무겁게 들리오.')
-    ]));
-    chs.push(CH('四','幸運色과 避할 것','幸運',[
+      P('연락할 사람이 있으면 밤보다 낮에 하시오. 밤의 말은 낮보다 무겁게 들리오.')
+    ],1));
+    chs.push(CH('幸運色과 避할 것','幸運',[
       KV([
         ['행운색', T.color],
         ['행운의 수', T.luckyNum],
@@ -3451,27 +3972,27 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
         ['피할 행동', T.say.avoid]
       ]),
       P(T.colorNote),
-      P('피할 시간에 대해서는 이렇게 쓰시오. '+T.avoidHour+'에 큰 결정과 서명을 두지 말고, 그 시간에는 몸을 움직이거나 물을 마시시오. 그 두 가지가 그대의 기운을 돌리오.'),
-      P('그리고 오늘 하루 한 번, '+EL_REMEDY[T.A.yong].taste.split(' — ')[0]+'을 입에 드시오. 값이 들지 않는 처방이오.')
-    ]));
+      P('피할 시간에는 큰 결정과 서명을 두지 마시오. 그 시간에는 몸을 움직이거나 물을 마시시오. 그 둘이 기운을 돌리오.'),
+      P('그리고 하루 한 번, '+EL_REMEDY[T.A.yong].taste.split(' — ')[0]+'을 입에 드시오. 값이 들지 않는 처방이오.')
+    ],1));
     var wk=[], now=new Date();
     for(var i=0;i<7;i++){
       var dd2=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i);
       var idx=mod(jdn(dd2.getFullYear(),dd2.getMonth()+1,dd2.getDate())+49,60);
       var s2=idx%10, b2=idx%12, g2=tenGod(d.day.stem,s2);
-      var rel2=branchPairRels(BR[b2],BR[T.branch]);
       wk.push([String(dd2.getMonth()+1).padStart(2,'0')+'.'+String(dd2.getDate()).padStart(2,'0'), ganji(s2,b2), g2,
         (BR_KR[b2]===CHUNG[BR_KR[d.day.branch]]?'그대의 일지와 부딪힘':TODAY_WEEK_SHORT[g2])]);
     }
-    chs.push(CH('五','七日 — 이번 주의 흐름','七日',[
+    chs.push(CH('七日 — 이번 주의 흐름','七日',[
       P('오늘부터 이레를 미리 놓았소. 큰 약속은 십성이 좋은 날에 두시오.'),
       TB(['날짜','간지','십성','그날의 결'],wk),
       P('이 표는 매일 새로 계산되오. 내일 아침에 다시 펴면 내일의 자리로 바뀌어 있소.')
-    ]));
-    chs.push(CH('六','結 — 오늘의 한 줄','結',[
+    ],1));
+    chs.push(CH('結 — 오늘의 한 줄','結',[
       P('오늘은 '+T.god+'의 날이오. 그 결을 거스르지 말고 그 결에 맞춰 움직이시오.'),
       QT(T.say.avoid+' — 오늘 이 한 가지만 피하면 하루가 무사하오.')
-    ]));
+    ],1));
+    numChs(chs);
     return {chapters:chs, ctx:ctx, d:d};
   }
 
@@ -3495,14 +4016,14 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
   function tierShort(tier,theme){
     var th=themeKey(theme);
     if(th===THEME_TODAY) return '오늘의 서책';
-    if(th===THEME_LOVE) return tier>=3?'3단 · +삼 년의 인연':(tier>=2?'2단 · +인연의서':'1단 · 궁합비책');
-    if(th===THEME_MONEY) return tier>=3?'3단 · +삼 년의 부':(tier>=2?'2단 · +평생 재물의서':'1단 · 재물비책');
+    if(th===THEME_LOVE) return tier>=3?'3단 · VIP 삼 년':(tier>=2?'2단 · 월별 신호등':'1단 · 인연 핵심');
+    if(th===THEME_MONEY) return tier>=3?'3단 · VIP 삼 년':(tier>=2?'2단 · 월별 신호등':'1단 · 재물 핵심');
     return TIER_META[tier]?TIER_META[tier].short:'1단';
   }
   function bookTitle(tier,theme){
     var th=themeKey(theme);
-    if(th===THEME_LOVE) return tier>=3?'궁합 비책 · 삼 년의 인연까지':(tier>=2?'궁합 비책 + 인연의서':'연애·궁합 비책');
-    if(th===THEME_MONEY) return tier>=3?'재물 풀패키지 · 삼 년의 부까지':(tier>=2?'2027 재물·사업 비책 + 평생 재물의서':'2027 재물·사업 비책');
+    if(th===THEME_LOVE) return tier>=3?'궁합 VIP · 삼 년과 타이밍':(tier>=2?'궁합 비책 · 월별 신호등':'연애·궁합 비책');
+    if(th===THEME_MONEY) return tier>=3?'재물 VIP · 삼 년과 타이밍':(tier>=2?'2027 재물·사업 비책 · 월별 신호등':'2027 재물·사업 비책');
     if(th===THEME_TODAY) return '오늘의 일진 서책';
     return yearBookTitle(tier);
   }
@@ -3538,6 +4059,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     if(b.t==='lead') return '<p class="bk-lead">'+esc(b.x)+'</p>';
     if(b.t==='h') return '<h4 class="bk-h">'+esc(b.x)+'</h4>';
     if(b.t==='quote') return '<blockquote class="bk-quote">'+esc(b.x)+'</blockquote>';
+    if(b.t==='verdict') return '<p class="bk-verdict">'+esc(b.x)+'</p>';
     if(b.t==='ul') return '<ul class="bk-ul">'+b.x.map(function(v){ return '<li>'+esc(v)+'</li>'; }).join('')+'</ul>';
     if(b.t==='kv') return '<dl class="bk-kv">'+b.x.map(function(r){ return '<div><dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd></div>'; }).join('')+'</dl>';
     if(b.t==='table'){
@@ -3549,6 +4071,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
   }
 
   function blockText(b){
+    if(b.t==='verdict') return '■ '+b.x;
     if(b.t==='table'){
       var lines=[ '['+b.head.join(' / ')+']' ];
       b.rows.forEach(function(r){ lines.push('· '+r.join(' / ')); });
@@ -3566,7 +4089,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     out.push(nameOr(p)+' · '+birthLine(p));
     out.push('');
     book.chapters.forEach(function(ch){
-      out.push('— '+ch.num+'. '+ch.title+' ('+ch.han+') —');
+      out.push('— '+ch.num+'. '+ch.title+' ('+ch.han+')'+(tier>1?' ['+ch.tier+'단]':'')+' —');
       ch.blocks.forEach(function(b){
         out.push((b.t==='h'?'▸ ':'')+blockText(b));
         if(b.t==='p'||b.t==='lead'||b.t==='quote') out.push('');
@@ -3603,7 +4126,9 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     built.chapters.forEach(function(ch,i){
       html+='<section class="bk-ch" style="animation-delay:'+(i*60)+'ms">'
         + '<div class="bk-ch-h"><span class="bk-ch-num">'+ch.num+'</span>'
-        + '<h3>'+esc(ch.title)+'</h3><span class="bk-ch-han">'+esc(ch.han)+'</span></div>'
+        + '<h3>'+esc(ch.title)+'</h3>'
+        + (tier>1 && ch.tier ? '<span class="bk-ch-tier">'+ch.tier+'단</span>' : '')
+        + '<span class="bk-ch-han">'+esc(ch.han)+'</span></div>'
         + ch.blocks.map(blockHTML).join('')
         + '</section>';
     });
@@ -3911,85 +4436,23 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
   var modalTier=2;
 
 
-  /* 결제 시트에 보이는 목차 — 실제 서책의 장과 같은 이름 */
+  /* 결제 시트에 보이는 목차 — 실제 서책을 그 자리에서 엮어 장 이름을 그대로 옮긴다 */
+  var TOC_GROUP={3:'VIP — 삼 년·타이밍·처방', 2:'월별 신호등 — 신호·대운·업', 1:'1단 본문 — 상·하반기 핵심'};
   function bookToc(pkgId){
     var tier = pkgId==='p3'?3:(pkgId==='p2'?2:1);
     var th = themeKey(state.theme);
-    var list;
-    if(th==='오늘 운세'){
-      list=[
-        ['一','今日 — 오늘의 총운'],
-        ['二','時辰 — 오늘 열두 시진'],
-        ['三','財·業·緣 — 세 가지 자리'],
-        ['四','幸運色과 避할 것'],
-        ['五','七日 — 이번 주의 흐름'],
-        ['六','結 — 오늘의 한 줄']
-      ];
-      return list;
-    }
-    if(th==='연애·궁합'){
-      list=[
-        ['一','開卷 — 두 사람의 여덟 글자'],
-        ['二','兩盤 — 두 사람의 팔자 비교'],
-        ['三','天干地合 — 하늘과 땅의 관계'],
-        ['四','引力 — 끌리는 이유'],
-        ['五','鬪 — 갈등이 터지는 자리'],
-        ['六','財緣 — 금전과 살림의 호흡'],
-        ['七','處方 — 오래 가는 법']
-      ];
-      if(tier>=2) list=list.concat([
-        ['八','緣故 — 각자의 인연을 겹쳐 보기'],
-        ['九','2027 — 두 사람의 해']
-      ]);
-      if(tier>=3) list=list.concat([
-        ['十','三年 — 2027에서 2029까지'],
-        ['十一','結卷 — 당주의 당부']
-      ]);
-      return list;
-    }
-    if(th==='재물·사업운'){
-      list=[
-        ['一','開卷 — 타고난 돈 그릇'],
-        ['二','財星과 食傷 — 재물의 구조'],
-        ['三','月給型과 社業型 — 그대의 자리'],
-        ['四','2027 財路 — 재물이 트이는 달'],
-        ['五','2027 財戒 — 계약과 지출의 달'],
-        ['六','財運處方 — 재물을 부르는 습관']
-      ];
-      if(tier>=2) list=list.concat([
-        ['七','大運 — 십 년마다의 부의 흐름'],
-        ['八','財庫와 負債 — 빚을 다루는 법'],
-        ['九','財를 잃는 사람']
-      ]);
-      if(tier>=3) list=list.concat([
-        ['十','三年 — 2027에서 2029까지의 재물'],
-        ['十一','부업·사업 실행 달력'],
-        ['十二','結卷 — 당주의 당부']
-      ]);
-      return list;
-    }
-    list=[
-      ['一','開卷 — 봉인을 풀며'],
-      ['二','2027 정미년 총운'],
-      ['三','상반기 — 재물·직업·인연·몸'],
-      ['四','하반기 — 늦여름에서 겨울'],
-      ['五','정미년 열두 달'],
-      ['六','기회의 달과 주의할 달'],
-      ['七','정미년 개운 처방']
-    ];
-    if(tier>=2) list=list.concat([
-      ['八','命盤 詳解 — 타고난 여덟 글자'],
-      ['九','돈 버는 구조'],
-      ['十','타고난 자리 — 직업과 적성'],
-      ['十一','대운의 흐름'],
-      ['十二','평생 인연운']
-    ]);
-    if(tier>=3) list=list.concat([
-      ['十三','2027–2029 삼 년의 흐름'],
-      ['十四','맞춤 개운 처방 — 색·방위·수·직업'],
-      ['十五','귀인과 피할 인연'],
-      ['十六','結卷 — 당주 신유의 당부']
-    ]);
+    if(th===THEME_TODAY) tier=1;
+    var p = state.profile || {y:1990,m:1,d:1,hourIdx:null,gender:'',name:'',dateLabel:'',hourLabel:'시진 미상',theme:th};
+    var built;
+    try{ built=buildBook(tier,p); }catch(e){ return []; }
+    var list=[], last=0;
+    built.chapters.forEach(function(ch){
+      if(tier>1 && ch.tier!==last){
+        list.push(['·', TOC_GROUP[ch.tier]||'']);
+        last=ch.tier;
+      }
+      list.push([ch.num, ch.title]);
+    });
     return list;
   }
 
