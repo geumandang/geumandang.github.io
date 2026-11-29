@@ -989,8 +989,8 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
   <section class="band" id="love">
     <div class="tag">緣 · 궁합</div>
     <h3>두 사람의 여덟 글자를 겹쳐 놓으면, 겹치지 않는 자리가 보입니다</h3>
-    <p>일간의 오행이 서로를 살리는지, 배우자 자리에 무엇이 앉았는지. 상대의 생년월일만 있으면 됩니다.</p>
-    <span class="soon">준비 중 · 곧 열립니다</span>
+    <p>일간의 오행이 서로를 살리는지, 배우자 자리에 무엇이 앉았는지. 상대의 생년월일만 있으면 됩니다 — 천간합·지지 합충·오행 보완을 실제 글자로 계산합니다.</p>
+    <button class="band-cta" type="button" id="loveCta">상대방 생년월일 넣고 궁합 보기 →</button>
   </section>
 
   <!-- ================= TODAY ================= -->
@@ -1649,7 +1649,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
       box.innerHTML=h;
     }
   }
-  renderToday(null);
+  /* 오늘 일진은 조각(서책 엔진)이 준비된 뒤에 채운다 — d-wiring 끝에서 renderToday 호출 */
 
   /* =========================================================
      6. 유료 서책(密書) — 결제·해금 설정
@@ -3645,6 +3645,14 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
   function applyShareParams(){
     var q;
     try{ q=new URLSearchParams(location.search); }catch(e){ return false; }
+    /* ?unlock=GEUMVIP 처럼 코드만 든 주소도 먼저 등록한다 */
+    var code0=q.get('unlock');
+    var ct0=tierForCode(code0);
+    if(ct0){
+      unlockState.tier=Math.max(unlockState.tier,ct0);
+      unlockState.code=normCode(code0);
+      saveUnlock();
+    }
     var b=q.get('b');
     if(!b) return false;
     var r=parseBirth(b);
@@ -3762,6 +3770,15 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
   el('cta').addEventListener('click',function(){
     el('formPanel').scrollIntoView({behavior:'smooth',block:'center'});
     setTimeout(function(){ el('birth').focus({preventScroll:true}); },420);
+  });
+
+  if(el('loveCta')) el('loveCta').addEventListener('click',function(){
+    setTheme('연애·궁합');
+    el('formPanel').scrollIntoView({behavior:'smooth',block:'center'});
+    setTimeout(function(){
+      var b=el('pBirth');
+      if(b) b.focus({preventScroll:true});
+    },420);
   });
 
   if(el('todayCta')) el('todayCta').addEventListener('click',function(){
@@ -4030,6 +4047,9 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
   }else{
     unlockedNote();
   }
+
+  /* 오늘의 일진 — 서책 엔진이 모두 준비된 뒤 처음 한 번 채운다 */
+  renderToday(state.data);
 })();
 </script>
 </body>
