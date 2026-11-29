@@ -2418,7 +2418,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
       '금기 둘 — '+EL_HZ[a.gi]+'('+a.gi+')의 결이 두터운 사람과 보증·대여로 얽히지 마시오. '+gi.job+' 쪽 사람과 돈 이야기를 할 때는 문서를 먼저 꺼내시오.',
       '금기 셋 — '+(ctx.ss['겁재']>=2?'사람을 모아 크게 한 번에 거두려는 마음을 버리시오. 그대의 사주는 나눠 가지는 쪽에서 새오.':(ctx.ss['상관']>=2?'옳은 말을 즉석에서 꺼내지 마시오. 그대의 말은 맞고, 맞는 말이 사람을 잃게 하오.':'몸의 신호를 미루지 마시오. '+josa(EL_BODY[ctx.weak],'이','가')+' 먼저 보내는 신호는 경고가 아니라 청구서요.'))
     ]));
-    out.push(P('개운은 한 줄이오. '+EL_REMEDY[a.yong].color+' 계열을 몸에 하나, '+EL_REMEDY[a.yong].dir+' 쪽에 자리를 하나, 숫자 '+EL_REMEDY[a.yong].num+'을 하나. 값은 들지 않소.'));
+    out.push(P('개운은 한 줄이오. '+EL_REMEDY[a.yong].color+' 계열을 몸에 하나, '+EL_REMEDY[a.yong].dir+'에 자리를 하나, 숫자 '+EL_REMEDY[a.yong].num+' 가운데 하나를. 값은 들지 않소.'));
     out.push(P('그리고 '+EL_REMEDY[a.yong].taste.split(' — ')[0]+'을 하루 한 번 입에 드시오. 약은 비싼 것이 아니라 매일 하는 것이오.'));
     out.push(QT('운은 고르는 것이 아니라 피하는 것이오. 피한 만큼 남소. — 금안당 당주 신유'));
     return out;
@@ -2478,8 +2478,9 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
       var s=sigOf(sc);
       return [w.age+'–'+(w.age+9)+'세', ganji(w.stem,w.branch)+' '+krGanji(w.stem,w.branch), g, s+' '+sigWord(s), DAEWOON_TEXT[g]];
     });
-    var good=ctx.dw.list.filter(function(w){ var g=tenGod(d.day.stem,w.stem); return STEM_EL[w.stem]===a.yong || g==='정재' || g==='정관'; });
-    var bad=ctx.dw.list.filter(function(w){ var g=tenGod(d.day.stem,w.stem); return STEM_EL[w.stem]===a.gi || g==='겁재' || g==='편관'; });
+    var ahead=ctx.dw.list.filter(function(w){ return w.age+9>=age; });
+    var good=ahead.filter(function(w){ var g=tenGod(d.day.stem,w.stem); return STEM_EL[w.stem]===a.yong || g==='정재' || g==='정관'; });
+    var bad=ahead.filter(function(w){ var g=tenGod(d.day.stem,w.stem); return STEM_EL[w.stem]===a.gi || g==='겁재' || g==='편관'; });
     var next=ctx.dw.list[ctx.dw.list.indexOf(cur)+1];
     var out=[];
     out.push(P('대운은 십 년마다 바뀌는 계절이오. 계절이 틀리면 재주도 값이 없소.'));
@@ -2490,8 +2491,8 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     out.push(TB(['나이','간지','십성','신호','그 십 년의 판정'], rows));
     out.push(P('그대가 지금 서 있는 계절은 '+ganji(cur.stem,cur.branch)+'('+tenGod(d.day.stem,cur.stem)+')요. '+DAEWOON_TEXT[tenGod(d.day.stem,cur.stem)]));
     if(next) out.push(P('다음 계절은 '+ganji(next.stem,next.branch)+'('+tenGod(d.day.stem,next.stem)+') — '+next.age+'세부터요. '+DAEWOON_TEXT[tenGod(d.day.stem,next.stem)]));
-    out.push(P(good.length?('값이 트이는 계절은 '+good.map(function(w){ return w.age+'세('+ganji(w.stem,w.branch)+')'; }).join(', ')+'이오. 그 계절이 오기 전에 자격과 사람을 쌓아 두어야 그릇이 넘치지 않소.'):'재성이 크게 서는 계절은 아직 앞에 없소. 그릇을 넓히는 일이 먼저요.'));
-    out.push(P(bad.length?('몸이 먼저 꺾이는 계절은 '+bad.map(function(w){ return w.age+'세'; }).join(', ')+'이오. 그때는 벌이를 늘리지 말고 나가는 것을 줄이시오.'):'크게 눌리는 계절은 두드러지지 않소.'));
+    out.push(P(good.length?('앞으로 값이 트이는 계절은 '+good.map(function(w){ return w.age+'세('+ganji(w.stem,w.branch)+')'; }).join(', ')+'이오. 그 계절이 오기 전에 자격과 사람을 쌓아 두어야 그릇이 넘치지 않소.'):'앞으로 재성이 크게 서는 계절은 드물소. 그릇을 넓히는 일이 먼저요.'));
+    out.push(P(bad.length?('앞으로 몸이 먼저 꺾이는 계절은 '+bad.map(function(w){ return w.age+'세'; }).join(', ')+'이오. 그때는 벌이를 늘리지 말고 나가는 것을 줄이시오.'):'앞으로 크게 눌리는 계절은 두드러지지 않소. 그래서 지금의 속도를 지키는 것이 답이오.'));
     return out;
   }
 
@@ -2653,7 +2654,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
       go=sortDesc(go).slice(0,3);
       var stop=ms.filter(function(r){ return r.rel.chung.length || r.score<=-2; });
       if(!stop.length) stop=sortAsc(ms).slice(0,1);
-      stop=sortAsc(stop).slice(0,3);
+      stop=sortAsc(stop).slice(0,5);
       var goText=monthNames(go), stopText=monthNames(stop);
       var verdict;
       if(go.length>=2) verdict='GO — '+mLab(go[0])+'에 걸고 '+mLab(go[1])+'에 매듭지으시오.';
@@ -3401,7 +3402,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
       go=go.sort(function(x,y){ return y.score-x.score; }).slice(0,3);
       var stop=rows.filter(function(r){ return r.rel.chung.length || r.score<=-2; });
       if(!stop.length) stop=rows.slice().sort(function(x,y){ return x.score-y.score; }).slice(0,1);
-      stop=stop.sort(function(x,y){ return x.score-y.score; }).slice(0,3);
+      stop=stop.sort(function(x,y){ return x.score-y.score; }).slice(0,5);
       var goText=monthNames(go), stopText=monthNames(stop);
       var verdict = go.length>=2?'GO — '+mLab(go[0])+'에 열고 '+mLab(go[1])+'에 매듭지으시오.':'조건부 GO — 문이 하나뿐이오. '+mLab(go[0])+'을 놓치면 그해에는 없소.';
       return {key:def.key, go:go, stop:stop, goText:goText, stopText:stopText, verdict:verdict};
@@ -3903,7 +3904,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
       go=go.sort(function(x,y){ return y.score-x.score; }).slice(0,3);
       var stop=rows.filter(function(r){ return r.rel.chung.length || r.score<=-1; });
       if(!stop.length) stop=rows.slice().sort(function(x,y){ return x.score-y.score; }).slice(0,1);
-      stop=stop.sort(function(x,y){ return x.score-y.score; }).slice(0,3);
+      stop=stop.sort(function(x,y){ return x.score-y.score; }).slice(0,5);
       var goText=monthNames(go), stopText=monthNames(stop);
       var verdict = go.length>=2?'GO — '+mLab(go[0])+'에 걸고 '+mLab(go[1])+'에 매듭지으시오.':'조건부 GO — 문이 하나뿐이오. '+mLab(go[0])+'을 놓치면 그해에는 없소.';
       return {key:def.key, go:go, stop:stop, goText:goText, stopText:stopText, verdict:verdict};
