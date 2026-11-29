@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0A0B0F">
 <link rel="icon" href="./favicon.png" sizes="64x64" type="image/png">
+<link rel="preload" as="image" href="./blindfold-3-front.png">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <title>금안당 金眼堂 · 가려진 눈이 열릴 때</title>
 <meta name="description" content="금안당(金眼堂) — 당주 신유가 생년월일과 시진으로 읽는 사주팔자와 2027 정미년의 흐름.">
@@ -92,15 +93,38 @@ section{scroll-margin-top:96px}
   box-shadow:0 40px 80px -46px #000, inset 0 0 60px rgba(0,0,0,.5);
 }
 .hero-visual .hv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;
-  transition:opacity 1.2s cubic-bezier(.22,1,.36,1),transform 2.6s cubic-bezier(.22,1,.36,1)}
-.hero-visual .hv.open{opacity:0;transition:opacity 1.2s cubic-bezier(.22,1,.36,1)}
-.hero-visual.is-awake .hv.open{opacity:1}
-.hero-visual.is-sealed .hv,.hero-visual.is-awake .hv{transform:scale(1.03)}
-.hero-visual .vignette{position:absolute;inset:0;pointer-events:none;
+  transition:opacity 1.15s cubic-bezier(.22,1,.36,1),transform 2.4s cubic-bezier(.22,1,.36,1)}
+.hero-visual .hv.base{z-index:1}
+.hero-visual .hv.open{z-index:2;opacity:0;transform:scale(1.015)}
+.hero-visual.is-sealed .hv.base{transform:scale(1.03)}
+/* 개안 — 옆모습이 살짝 정면 쪽으로 돌아가며 사라지고, 정면을 똑바로 응시하는 금빛 눈이 드러난다 */
+.hero-visual.is-awake .hv.base{opacity:0;transform:scale(1.04) rotate(-1.4deg);transform-origin:52% 34%;
+  transition:opacity 1.1s cubic-bezier(.22,1,.36,1) .08s,transform 2.1s cubic-bezier(.22,1,.36,1)}
+.hero-visual.is-awake .hv.open{opacity:1;transform:scale(1.005);
+  transition:opacity 1.15s cubic-bezier(.22,1,.36,1) .16s,transform 2.6s cubic-bezier(.22,1,.36,1)}
+/* 개안 — 검은 비단 안대가 눈앞에서 아래로 미끄러져 떨어지며 사라진다 */
+.hero-visual .silk-drop{
+  position:absolute;left:-8%;right:-8%;top:20.9%;height:9.4%;z-index:3;pointer-events:none;
+  opacity:0;transform:translateY(-6px);transform-origin:50% 14%;
+  background:
+    repeating-linear-gradient(112deg,rgba(255,255,255,.05) 0 5px,rgba(255,255,255,0) 5px 19px),
+    repeating-linear-gradient(112deg,rgba(0,0,0,.34) 0 9px,rgba(0,0,0,0) 9px 26px),
+    linear-gradient(180deg,rgba(6,6,10,0) 0%,rgba(9,9,14,.90) 12%,rgba(17,16,23,.96) 40%,rgba(10,10,15,.92) 72%,rgba(5,5,9,.70) 90%,rgba(5,5,9,0) 100%);
+  box-shadow:0 12px 30px -6px rgba(0,0,0,.75),inset 0 1px 0 rgba(240,221,178,.10);
+  filter:blur(.25px);
+}
+.hero-visual.is-awake .silk-drop{animation:silkFall 1.1s cubic-bezier(.45,.03,.72,1) .04s forwards}
+@keyframes silkFall{
+  0%{opacity:0;transform:translateY(-6px) rotate(0deg)}
+  14%{opacity:.94;transform:translateY(3px) rotate(-.7deg)}
+  55%{opacity:.70;transform:translateY(76px) rotate(-2.3deg)}
+  100%{opacity:0;transform:translateY(180px) rotate(-4deg)}
+}
+.hero-visual .vignette{position:absolute;inset:0;pointer-events:none;z-index:7;
   background:radial-gradient(75% 62% at 50% 42%,transparent 40%,rgba(4,5,8,.62) 100%)}
 /* 봉인 해제 단계 — 어둠이 좁혀 들어오는 비네트 */
 .hero-visual .shroud{
-  position:absolute;inset:-2px;pointer-events:none;opacity:0;
+  position:absolute;inset:-2px;pointer-events:none;opacity:0;z-index:4;
   background:
     radial-gradient(62% 54% at 50% 40%,rgba(4,5,8,0) 0%,rgba(4,5,8,.30) 55%,rgba(3,4,7,.88) 100%),
     linear-gradient(180deg,rgba(3,4,7,.38),rgba(3,4,7,.12) 45%,rgba(3,4,7,.58));
@@ -111,7 +135,7 @@ section{scroll-margin-top:96px}
 .hero-visual.is-awake .shroud{opacity:0;transition:opacity 1.2s ease .45s}
 /* 눈 선을 가로지르는 금빛 빛줄기 */
 .hero-visual .streak{
-  position:absolute;left:50%;top:24.4%;width:126%;height:2px;pointer-events:none;
+  position:absolute;left:50%;top:28.9%;width:126%;height:2px;pointer-events:none;z-index:5;
   transform:translate(-50%,-50%) scaleX(0);opacity:0;mix-blend-mode:screen;
   background:linear-gradient(90deg,transparent 0%,rgba(255,244,214,.10) 20%,rgba(255,246,220,.72) 44%,#FFF9E8 50%,rgba(255,246,220,.72) 56%,rgba(255,244,214,.10) 80%,transparent 100%);
   box-shadow:0 0 22px 7px rgba(255,224,152,.5),0 0 58px 16px rgba(217,182,108,.34);
@@ -126,7 +150,7 @@ section{scroll-margin-top:96px}
 }
 /* 단계별 문구 */
 .hero-visual .seq-line{
-  position:absolute;left:0;right:0;bottom:26%;z-index:6;padding:0 20px;text-align:center;pointer-events:none;
+  position:absolute;left:0;right:0;bottom:26%;z-index:10;padding:0 20px;text-align:center;pointer-events:none;
   font-size:12.5px;line-height:1.7;letter-spacing:.2em;color:#EFE2C4;
   text-shadow:0 0 20px rgba(217,182,108,.5),0 2px 16px rgba(0,0,0,.92);
   opacity:0;transform:translateY(9px);
@@ -136,17 +160,17 @@ section{scroll-margin-top:96px}
 .hero-visual .seq-line.on{opacity:1;transform:none}
 .hero-visual .seq-line.s2{color:#FFF4D6;font-size:13px;letter-spacing:.16em;text-shadow:0 0 26px rgba(255,222,150,.65),0 2px 16px rgba(0,0,0,.92)}
 .hero-visual .seal{
-  position:absolute;top:14px;right:14px;writing-mode:vertical-rl;text-orientation:upright;
+  position:absolute;top:14px;right:14px;z-index:9;writing-mode:vertical-rl;text-orientation:upright;
   font-size:15px;letter-spacing:.42em;color:rgba(240,221,178,.72);
   padding:9px 6px 9px 8px;border:1px solid rgba(217,182,108,.34);border-radius:2px;
   background:rgba(6,7,10,.28);backdrop-filter:blur(2px);
 }
 .hero-visual .stamp{
-  position:absolute;left:16px;top:16px;z-index:3;font-size:10px;letter-spacing:.34em;
+  position:absolute;left:16px;top:16px;z-index:9;font-size:10px;letter-spacing:.34em;
   color:rgba(217,182,108,.55)
 }
 .hero-visual .hero-lore{
-  position:absolute;left:0;right:0;bottom:0;z-index:2;padding:64px 20px 18px;text-align:center;
+  position:absolute;left:0;right:0;bottom:0;z-index:8;padding:64px 20px 18px;text-align:center;
   background:linear-gradient(180deg,transparent 0%,rgba(5,6,9,.58) 40%,rgba(5,6,9,.93) 100%);
   transition:opacity .55s ease;
 }
@@ -160,15 +184,16 @@ section{scroll-margin-top:96px}
   word-break:keep-all;text-wrap:pretty;text-shadow:0 1px 12px rgba(0,0,0,.85)
 }
 .eye-flash{
-  position:absolute;left:46%;top:24.4%;width:31%;height:11.5%;pointer-events:none;
-  transform:translate(-50%,-50%) scale(.55);opacity:0;filter:blur(7px);mix-blend-mode:screen;
-  background:radial-gradient(ellipse at 50% 50%,
-    rgba(255,247,222,.98) 0%, rgba(255,229,168,.78) 20%,
-    rgba(226,190,116,.46) 40%, rgba(217,182,108,.12) 62%, transparent 75%);
+  position:absolute;left:50%;top:28.9%;width:42%;height:9.5%;pointer-events:none;z-index:5;
+  transform:translate(-50%,-50%) scale(.55);opacity:0;filter:blur(6px);mix-blend-mode:screen;
+  background:
+    radial-gradient(ellipse 17% 44% at 39.6% 50%, rgba(255,248,226,.98) 0%, rgba(255,230,172,.80) 34%, rgba(226,190,116,.34) 58%, transparent 78%),
+    radial-gradient(ellipse 17% 44% at 60.4% 50%, rgba(255,248,226,.98) 0%, rgba(255,230,172,.80) 34%, rgba(226,190,116,.34) 58%, transparent 78%),
+    radial-gradient(ellipse 52% 62% at 50% 50%, rgba(255,226,160,.34) 0%, rgba(217,182,108,.14) 52%, transparent 76%);
 }
 .hero-visual::after{
-  content:'';position:absolute;inset:0;pointer-events:none;opacity:0;mix-blend-mode:screen;
-  background:radial-gradient(58% 42% at 45% 26%,rgba(255,216,144,.55),transparent 72%);
+  content:'';position:absolute;inset:0;pointer-events:none;opacity:0;mix-blend-mode:screen;z-index:6;
+  background:radial-gradient(58% 42% at 50% 30%,rgba(255,216,144,.55),transparent 72%);
 }
 .hero-visual.is-awake .eye-flash{animation:eyeFlash 2.4s cubic-bezier(.2,.72,.22,1) forwards}
 .hero-visual.is-awake::after{animation:warm 2.8s ease-out .1s}
@@ -582,7 +607,8 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     <div class="hero-grid">
       <div class="hero-visual" id="heroVisual">
         <img class="hv base" src="./blindfold-1.png" alt="안대로 눈을 가린 금안당의 당주 신유" width="1122" height="1402">
-        <img class="hv open" src="./blindfold-2.png" alt="안대가 풀리고 금빛 눈을 뜬 당주 신유" width="1123" height="1401" aria-hidden="true">
+        <img class="hv open" src="./blindfold-3-front.png" alt="안대가 떨어지고 정면을 똑바로 응시하는 금빛 눈의 당주 신유" width="1122" height="1402" aria-hidden="true">
+        <div class="silk-drop"></div>
         <div class="shroud"></div>
         <div class="eye-flash"></div>
         <div class="streak"></div>
@@ -1401,10 +1427,11 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     showSeq('가려졌던 봉인이 풀립니다…','');
     await wait(reduce?90:440);
 
-    // ── 2단계 · 개안 — 1.2s 크로스페이드로 안대가 걷히고 눈금이 터진다
-    showSeq('당주 신유가 눈을 떴습니다','s2');
+    // ── 2단계 · 개안 — 비단 안대가 1.1s 동안 아래로 미끄러져 떨어지고,
+    //      옆모습이 정면 응시로 전환되며 두 눈 위로 금빛 섬광이 터진다
+    showSeq('당주 신유가 그대를 바라봅니다','s2');
     $hero.classList.add('is-awake');
-    await wait(reduce?90:900);
+    await wait(reduce?90:1180);
 
     // ── 3단계 · 명반 공개 — 어둠이 걷히고 네 기둥이 한 박자 뒤에 펼쳐진다
     renderResult(p);
