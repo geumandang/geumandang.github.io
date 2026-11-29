@@ -98,8 +98,8 @@ section{scroll-margin-top:96px}
 .hero-visual .hv.open{z-index:2;opacity:0;transform:scale(1.015)}
 .hero-visual.is-sealed .hv.base{transform:scale(1.03)}
 /* 개안 — 옆모습이 살짝 정면 쪽으로 돌아가며 사라지고, 정면을 똑바로 응시하는 금빛 눈이 드러난다 */
-.hero-visual.is-awake .hv.base{opacity:0;transform:scale(1.04) rotate(-1.4deg);transform-origin:52% 34%;
-  transition:opacity 1.1s cubic-bezier(.22,1,.36,1) .08s,transform 2.1s cubic-bezier(.22,1,.36,1)}
+.hero-visual.is-awake .hv.base{opacity:0;transform:scale(1.04) rotate(-1.4deg);transform-origin:52% 34%;filter:blur(1.2px) saturate(.92);
+  transition:opacity 1.1s cubic-bezier(.22,1,.36,1) .08s,transform 2.1s cubic-bezier(.22,1,.36,1),filter 1.1s ease}
 .hero-visual.is-awake .hv.open{opacity:1;transform:scale(1.005);
   transition:opacity 1.15s cubic-bezier(.22,1,.36,1) .16s,transform 2.6s cubic-bezier(.22,1,.36,1)}
 /* 개안 — 검은 비단 안대가 눈앞에서 아래로 미끄러져 떨어지며 사라진다 */
