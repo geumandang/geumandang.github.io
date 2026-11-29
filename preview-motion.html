@@ -1499,11 +1499,15 @@ html.base-only #heroVisual .hv.open{opacity:0 !important}
 html.open-only #heroVisual .hv.base{opacity:0 !important}
 html.open-only #heroVisual .shroud{opacity:0 !important}
 html.no-shroud #heroVisual .shroud{opacity:0 !important}
-html.static-sealed #heroVisual.is-awake{animation:none !important}
+html.frozen #heroVisual .hv.open,html.frozen #heroVisual .hv.base,html.frozen #heroVisual .shroud{animation-play-state:paused !important}
 </style>
 <script>
+window.__err=[];
+window.addEventListener('error',function(e){window.__err.push('error: '+(e.message||'')+' @'+(e.filename||'')+':'+(e.lineno||''));},true);
+window.addEventListener('unhandledrejection',function(e){window.__err.push('rejection: '+e.reason);});
 (function(){
   var q=new URLSearchParams(location.search);
+  if(q.get('live')==='1') return;
   var t=q.get('t')||750;
   var hv=document.getElementById('heroVisual');
   hv.style.setProperty('--t',t);
