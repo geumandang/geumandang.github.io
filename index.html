@@ -2252,6 +2252,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     return sortDesc(arr)[0];
   }
   function monthNames(list){ return list.map(function(r){ return r.m+'월'; }).join('·'); }
+  function monthsAsc(list){ return list.slice().sort(function(x,y){ return x.m-y.m; }).map(function(r){ return r.m+'월'; }).join('·'); }
   function sigMonths(rows, sig){
     var a=rows.filter(function(r){ return sigOf(r.score)===sig; });
     return monthNames(a.length?a:rows);
@@ -2655,7 +2656,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
       var stop=ms.filter(function(r){ return r.rel.chung.length || r.score<=-2; });
       if(!stop.length) stop=sortAsc(ms).slice(0,1);
       stop=sortAsc(stop).slice(0,5);
-      var goText=monthNames(go), stopText=monthNames(stop);
+      var goText=monthNames(go), stopText=monthsAsc(stop);
       var verdict;
       if(go.length>=2) verdict='GO — '+mLab(go[0])+'에 걸고 '+mLab(go[1])+'에 매듭지으시오.';
       else verdict='조건부 GO — 문이 하나뿐이오. '+mLab(go[0])+'을 놓치면 그해에는 없소.';
@@ -3403,7 +3404,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
       var stop=rows.filter(function(r){ return r.rel.chung.length || r.score<=-2; });
       if(!stop.length) stop=rows.slice().sort(function(x,y){ return x.score-y.score; }).slice(0,1);
       stop=stop.sort(function(x,y){ return x.score-y.score; }).slice(0,5);
-      var goText=monthNames(go), stopText=monthNames(stop);
+      var goText=monthNames(go), stopText=monthsAsc(stop);
       var verdict = go.length>=2?'GO — '+mLab(go[0])+'에 열고 '+mLab(go[1])+'에 매듭지으시오.':'조건부 GO — 문이 하나뿐이오. '+mLab(go[0])+'을 놓치면 그해에는 없소.';
       return {key:def.key, go:go, stop:stop, goText:goText, stopText:stopText, verdict:verdict};
     });
@@ -3644,7 +3645,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
         verdict='STOP — 접는 일은 서두르지 마시오. '+go+'에 정한 마음은 한 달만 더 두시오.';
       }else{
         go=monthsOf(def.test, best.slice(0,1));
-        stop=monthNames(worst.slice(0,3));
+        stop=monthsAsc(worst.slice(0,3));
         verdict='GO — '+go+' 가운데 한 달만 고르시오. 두 결정을 한 달에 몰지 마시오.';
       }
       return {key:def.key, goText:go, stopText:stop, verdict:verdict};
@@ -3905,7 +3906,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
       var stop=rows.filter(function(r){ return r.rel.chung.length || r.score<=-1; });
       if(!stop.length) stop=rows.slice().sort(function(x,y){ return x.score-y.score; }).slice(0,1);
       stop=stop.sort(function(x,y){ return x.score-y.score; }).slice(0,5);
-      var goText=monthNames(go), stopText=monthNames(stop);
+      var goText=monthNames(go), stopText=monthsAsc(stop);
       var verdict = go.length>=2?'GO — '+mLab(go[0])+'에 걸고 '+mLab(go[1])+'에 매듭지으시오.':'조건부 GO — 문이 하나뿐이오. '+mLab(go[0])+'을 놓치면 그해에는 없소.';
       return {key:def.key, go:go, stop:stop, goText:goText, stopText:stopText, verdict:verdict};
     });
