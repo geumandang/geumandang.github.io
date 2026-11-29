@@ -95,13 +95,13 @@ section{scroll-margin-top:96px}
 .hero-visual .hv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;
   transition:opacity 1.15s cubic-bezier(.22,1,.36,1),transform 2.4s cubic-bezier(.22,1,.36,1)}
 .hero-visual .hv.base{z-index:1}
-.hero-visual .hv.open{z-index:2;opacity:0;transform:scale(1.015)}
+.hero-visual .hv.open{z-index:2;opacity:0;transform:scale(1.02);filter:blur(5px)}
 .hero-visual.is-sealed .hv.base{transform:scale(1.03)}
-/* 개안 — 옆모습이 살짝 정면 쪽으로 돌아가며 사라지고, 정면을 똑바로 응시하는 금빛 눈이 드러난다 */
-.hero-visual.is-awake .hv.base{opacity:0;transform:scale(1.04) rotate(-1.4deg);transform-origin:52% 34%;filter:blur(1.2px) saturate(.92);
-  transition:opacity 1.1s cubic-bezier(.22,1,.36,1) .08s,transform 2.1s cubic-bezier(.22,1,.36,1),filter 1.1s ease}
-.hero-visual.is-awake .hv.open{opacity:1;transform:scale(1.005);
-  transition:opacity 1.15s cubic-bezier(.22,1,.36,1) .16s,transform 2.6s cubic-bezier(.22,1,.36,1)}
+/* 개안 — 빛 없이, 비단 안대가 흘러내린 자리에서 시선이 천천히 초점을 맞춘다 */
+.hero-visual.is-awake .hv.base{opacity:0;transform:scale(1.035) rotate(-1.1deg);transform-origin:52% 34%;filter:blur(1.6px) saturate(.9);
+  transition:opacity 1.25s cubic-bezier(.4,0,.6,1) .18s,transform 2.3s cubic-bezier(.22,1,.36,1),filter 1.25s ease}
+.hero-visual.is-awake .hv.open{opacity:1;transform:scale(1.005);filter:blur(0);
+  transition:opacity 1.5s cubic-bezier(.4,0,.55,1) .34s,transform 3s cubic-bezier(.22,1,.36,1),filter 1.7s cubic-bezier(.4,0,.55,1) .3s}
 /* 개안 — 검은 비단 안대가 눈앞에서 아래로 미끄러져 떨어지며 사라진다 */
 .hero-visual .silk-drop{
   position:absolute;left:-8%;right:-8%;top:20.9%;height:9.4%;z-index:3;pointer-events:none;
@@ -113,12 +113,13 @@ section{scroll-margin-top:96px}
   box-shadow:0 12px 30px -6px rgba(0,0,0,.75),inset 0 1px 0 rgba(240,221,178,.10);
   filter:blur(.25px);
 }
-.hero-visual.is-awake .silk-drop{animation:silkFall 1.1s cubic-bezier(.45,.03,.72,1) .04s forwards}
+.hero-visual.is-awake .silk-drop{animation:silkFall 1.5s cubic-bezier(.5,.02,.66,.42) .05s forwards}
 @keyframes silkFall{
-  0%{opacity:0;transform:translateY(-6px) rotate(0deg)}
-  14%{opacity:.94;transform:translateY(3px) rotate(-.7deg)}
-  55%{opacity:.70;transform:translateY(76px) rotate(-2.3deg)}
-  100%{opacity:0;transform:translateY(180px) rotate(-4deg)}
+  0%{opacity:0;transform:translateY(-8px) rotate(0deg)}
+  11%{opacity:.96;transform:translateY(3px) rotate(-.5deg)}
+  34%{opacity:.92;transform:translateY(46px) rotate(-1.5deg)}
+  64%{opacity:.60;transform:translateY(128px) rotate(-3.1deg)}
+  100%{opacity:0;transform:translateY(236px) rotate(-4.6deg)}
 }
 .hero-visual .vignette{position:absolute;inset:0;pointer-events:none;z-index:7;
   background:radial-gradient(75% 62% at 50% 42%,transparent 40%,rgba(4,5,8,.62) 100%)}
@@ -132,33 +133,18 @@ section{scroll-margin-top:96px}
 }
 .hero-visual.is-sealed .shroud{opacity:1;transition:opacity .75s cubic-bezier(.22,1,.36,1)}
 .hero-visual.is-sealed .hero-lore{opacity:0}
-.hero-visual.is-awake .shroud{opacity:0;transition:opacity 1.2s ease .45s}
-/* 눈 선을 가로지르는 금빛 빛줄기 */
-.hero-visual .streak{
-  position:absolute;left:50%;top:28.9%;width:126%;height:2px;pointer-events:none;z-index:5;
-  transform:translate(-50%,-50%) scaleX(0);opacity:0;mix-blend-mode:screen;
-  background:linear-gradient(90deg,transparent 0%,rgba(255,244,214,.10) 20%,rgba(255,246,220,.72) 44%,#FFF9E8 50%,rgba(255,246,220,.72) 56%,rgba(255,244,214,.10) 80%,transparent 100%);
-  box-shadow:0 0 22px 7px rgba(255,224,152,.5),0 0 58px 16px rgba(217,182,108,.34);
-  filter:blur(.5px);
-}
-.hero-visual.is-awake .streak{animation:streakBurst 1.6s cubic-bezier(.2,.72,.22,1) .08s forwards}
-@keyframes streakBurst{
-  0%{opacity:0;transform:translate(-50%,-50%) scaleX(.04)}
-  20%{opacity:1;transform:translate(-50%,-50%) scaleX(1.04)}
-  42%{opacity:.72;transform:translate(-50%,-50%) scaleX(.92)}
-  100%{opacity:0;transform:translate(-50%,-50%) scaleX(1.24)}
-}
+.hero-visual.is-awake .shroud{opacity:0;transition:opacity 1.5s cubic-bezier(.4,0,.5,1) .55s}
 /* 단계별 문구 */
 .hero-visual .seq-line{
   position:absolute;left:0;right:0;bottom:26%;z-index:10;padding:0 20px;text-align:center;pointer-events:none;
   font-size:12.5px;line-height:1.7;letter-spacing:.2em;color:#EFE2C4;
-  text-shadow:0 0 20px rgba(217,182,108,.5),0 2px 16px rgba(0,0,0,.92);
+  text-shadow:0 1px 14px rgba(0,0,0,.95),0 0 3px rgba(0,0,0,.7);
   opacity:0;transform:translateY(9px);
   transition:opacity .6s ease,transform .8s cubic-bezier(.22,1,.36,1);
   word-break:keep-all;
 }
 .hero-visual .seq-line.on{opacity:1;transform:none}
-.hero-visual .seq-line.s2{color:#FFF4D6;font-size:13px;letter-spacing:.16em;text-shadow:0 0 26px rgba(255,222,150,.65),0 2px 16px rgba(0,0,0,.92)}
+.hero-visual .seq-line.s2{color:#F7EEDA;font-size:13px;letter-spacing:.16em;text-shadow:0 1px 16px rgba(0,0,0,.95),0 0 3px rgba(0,0,0,.75)}
 .hero-visual .seal{
   position:absolute;top:14px;right:14px;z-index:9;writing-mode:vertical-rl;text-orientation:upright;
   font-size:15px;letter-spacing:.42em;color:rgba(240,221,178,.72);
@@ -182,31 +168,6 @@ section{scroll-margin-top:96px}
 .hero-lore p{
   margin:9px 0 0;font-size:11px;line-height:1.85;color:#CFC5B1;letter-spacing:.004em;
   word-break:keep-all;text-wrap:pretty;text-shadow:0 1px 12px rgba(0,0,0,.85)
-}
-.eye-flash{
-  position:absolute;left:50%;top:28.9%;width:37%;height:8.6%;pointer-events:none;z-index:5;
-  transform:translate(-50%,-50%) scale(.55);opacity:0;filter:blur(5px);mix-blend-mode:screen;
-  background:
-    radial-gradient(ellipse 17% 44% at 39.6% 50%, rgba(255,242,204,.94) 0%, rgba(255,214,120,.74) 34%, rgba(226,182,96,.32) 58%, transparent 78%),
-    radial-gradient(ellipse 17% 44% at 60.4% 50%, rgba(255,242,204,.94) 0%, rgba(255,214,120,.74) 34%, rgba(226,182,96,.32) 58%, transparent 78%),
-    radial-gradient(ellipse 52% 62% at 50% 50%, rgba(255,214,132,.30) 0%, rgba(217,182,108,.12) 52%, transparent 76%);
-}
-.hero-visual::after{
-  content:'';position:absolute;inset:0;pointer-events:none;opacity:0;mix-blend-mode:screen;z-index:6;
-  background:radial-gradient(58% 42% at 50% 30%,rgba(255,216,144,.55),transparent 72%);
-}
-.hero-visual.is-awake .eye-flash{animation:eyeFlash 2.4s cubic-bezier(.2,.72,.22,1) forwards}
-.hero-visual.is-awake::after{animation:warm 2.8s ease-out .1s}
-@keyframes eyeFlash{
-  0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}
-  12%{opacity:1;transform:translate(-50%,-50%) scale(1.14)}
-  30%{opacity:.86;transform:translate(-50%,-50%) scale(.94)}
-  54%{opacity:.46;transform:translate(-50%,-50%) scale(1.06)}
-  78%{opacity:.18;transform:translate(-50%,-50%) scale(1.2)}
-  100%{opacity:0;transform:translate(-50%,-50%) scale(1.5)}
-}
-@keyframes warm{
-  0%{opacity:0}14%{opacity:1}52%{opacity:.46}100%{opacity:.14}
 }
 .hero-copy{padding:24px 2px 4px;text-align:center}
 .eyebrow{
@@ -610,8 +571,6 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
         <img class="hv open" src="./blindfold-3-front.png" alt="안대가 떨어지고 정면을 똑바로 응시하는 금빛 눈의 당주 신유" width="1122" height="1402" aria-hidden="true">
         <div class="silk-drop"></div>
         <div class="shroud"></div>
-        <div class="eye-flash"></div>
-        <div class="streak"></div>
         <div class="vignette"></div>
         <div class="seal">金眼堂</div>
         <div class="stamp">運命書</div>
@@ -1427,11 +1386,11 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     showSeq('가려졌던 봉인이 풀립니다…','');
     await wait(reduce?90:440);
 
-    // ── 2단계 · 개안 — 비단 안대가 1.1s 동안 아래로 미끄러져 떨어지고,
-    //      옆모습이 정면 응시로 전환되며 두 눈 위로 금빛 섬광이 터진다
+    // ── 2단계 · 개안 — 검은 비단 안대가 1.5s 동안 아래로 미끄러져 떨어지고,
+    //      어둠이 걷히며 옆모습이 정면 응시로 조용히 바뀐다 (빛·섬광 없음)
     showSeq('당주 신유가 그대를 바라봅니다','s2');
     $hero.classList.add('is-awake');
-    await wait(reduce?90:1180);
+    await wait(reduce?90:1560);
 
     // ── 3단계 · 명반 공개 — 어둠이 걷히고 네 기둥이 한 박자 뒤에 펼쳐진다
     renderResult(p);
