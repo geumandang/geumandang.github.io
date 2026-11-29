@@ -1300,7 +1300,18 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
       renderResult(state.profile);
       $result.classList.add('on');
       fillEqBars(60);
+      syncThemeURL();
     }
+  }
+  /* 주소로 들어온 사람이 주제를 바꾸면 새로고침해도 그 주제가 남게 주소를 맞춘다 */
+  function syncThemeURL(){
+    try{
+      if(!history || !history.replaceState || !location.search) return;
+      var q=new URLSearchParams(location.search);
+      if(!q.get('b')) return;
+      q.set('th', state.theme);
+      history.replaceState(null,'',location.pathname+'?'+q.toString());
+    }catch(e){}
   }
   /* 다시 그린 결과의 오행 막대를 다시 채운다 */
   function fillEqBars(delay){
