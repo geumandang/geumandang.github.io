@@ -1293,6 +1293,28 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
       c.classList.toggle('is-on', c.getAttribute('data-theme')===state.theme);
     });
     updatePartnerWrap();
+    /* 이미 한 번 사주를 본 상태라면 다시 제출하지 않아도
+       무료 카드·상세 테마 카드·유료 서책을 새 주제로 다시 그린다 */
+    if(state.profile && state.data){
+      state.profile.theme = state.theme;
+      renderResult(state.profile);
+      $result.classList.add('on');
+      fillEqBars(60);
+    }
+  }
+  /* 다시 그린 결과의 오행 막대를 다시 채운다 */
+  function fillEqBars(delay){
+    Array.prototype.forEach.call(document.querySelectorAll('.eq-fill'),function(f,i){
+      f.style.width='0';
+      setTimeout(function(){ f.style.width=f.getAttribute('data-w')+'%'; }, (delay||0)+i*80);
+    });
+  }
+  function submitLabel(){
+    var live=!!(state.profile && state.data);
+    if(state.theme==='연애·궁합') return live?'궁합 다시 보기':'궁합 풀이 시작';
+    if(state.theme==='오늘 운세') return live?'오늘 운세 다시 보기':'오늘 운세 보기';
+    if(state.theme==='재물·사업운') return live?'재물운 다시 보기':'재물·사업운 풀이 시작';
+    return live?'다시 사주 보기':'내 사주 풀이 시작';
   }
   function updatePartnerWrap(){
     var w=el('partnerWrap');
@@ -1300,19 +1322,34 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     var on=(state.theme==='연애·궁합');
     w.classList.toggle('on',on);
     var btn=el('submitBtn');
-    if(btn) btn.textContent = (state.theme==='연애·궁합') ? '궁합 풀이 시작' : (state.theme==='오늘 운세' ? '오늘 운세 보기' : (state.theme==='재물·사업운' ? '재물·사업운 풀이 시작' : '내 사주 풀이 시작'));
+    if(btn) btn.textContent = submitLabel();
   }
   Array.prototype.forEach.call(document.querySelectorAll('#themeSeg button'),function(b){
-    b.addEventListener('click',function(){ setTheme(b.getAttribute('data-t')); });
+    b.addEventListener('click',function(){
+      var live=!!(state.profile && state.data);
+      setTheme(b.getAttribute('data-t'));
+      /* 이미 결과가 있으면 바뀐 결과 자리로, 연애·궁합은 상대방 입력을 위해 폼에 그대로 둔다 */
+      if(live && state.theme!=='연애·궁합')
+        $result.scrollIntoView({behavior:'smooth',block:'start'});
+    });
   });
   Array.prototype.forEach.call(document.querySelectorAll('.best-card'),function(c){
     c.addEventListener('click',function(){
+      var live=!!(state.profile && state.data);
       setTheme(c.getAttribute('data-theme'));
       var fp=el('formPanel');
+      /* 이미 본 사주가 있으면 다시 제출하지 않고 바뀐 결과를 바로 보여 준다 */
+      if(live && state.theme!=='연애·궁합'){
+        $result.scrollIntoView({behavior:'smooth',block:'start'});
+        return;
+      }
       fp.scrollIntoView({behavior:'smooth',block:'start'});
       fp.classList.remove('flash');
       void fp.offsetWidth;
       fp.classList.add('flash');
+      if(state.theme==='연애·궁합'){
+        setTimeout(function(){ var b=el('pBirth'); if(b) b.focus({preventScroll:true}); },420);
+      }
       clearTimeout(setTheme._t);
       setTheme._t=setTimeout(function(){ fp.classList.remove('flash'); },1500);
     });
@@ -1613,8 +1650,8 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     // 오늘 일진 갱신
     renderToday(d);
 
-    // 열람 코드가 등록된 브라우저라면 서책을 함께 펼친다
-    if(unlockState.tier>0 && (!bookState.book || bookState.theme!==p.theme)) renderBook(Math.min(unlockState.tier,3));
+    // 열람 코드가 등록된 브라우저라면 서책을 함께 펼친다 — 주제나 사주가 바뀌면 새 내용으로 다시 그린다
+    if(unlockState.tier>0) renderBook(Math.min(bookState.tier||unlockState.tier,unlockState.tier,3));
   }
 
   function renderToday(d){
@@ -3765,12 +3802,10 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     $result.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
 
     // 오행 바 채우기
-    Array.prototype.forEach.call(document.querySelectorAll('.eq-fill'),function(f,i){
-      setTimeout(function(){ f.style.width=f.getAttribute('data-w')+'%'; }, 160+i*80);
-    });
+    fillEqBars(160);
 
     $submit.disabled=false;
-    $submit.textContent = (state.theme==='연애·궁합') ? '궁합 다시 보기' : (state.theme==='오늘 운세' ? '오늘 운세 다시 보기' : (state.theme==='재물·사업운' ? '재물운 다시 보기' : '다시 사주 보기'));
+    $submit.textContent = submitLabel();
   }
 
   $form.addEventListener('submit',function(e){ e.preventDefault(); start(); });
