@@ -91,11 +91,49 @@ section{scroll-margin-top:96px}
   border:1px solid rgba(217,182,108,.16);border-radius:3px;background:#05060a;
   box-shadow:0 40px 80px -46px #000, inset 0 0 60px rgba(0,0,0,.5);
 }
-.hero-visual .hv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
-.hero-visual .hv.open{opacity:0;transition:opacity .7s ease}
+.hero-visual .hv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;
+  transition:opacity 1.2s cubic-bezier(.22,1,.36,1),transform 2.6s cubic-bezier(.22,1,.36,1)}
+.hero-visual .hv.open{opacity:0;transition:opacity 1.2s cubic-bezier(.22,1,.36,1)}
 .hero-visual.is-awake .hv.open{opacity:1}
+.hero-visual.is-sealed .hv,.hero-visual.is-awake .hv{transform:scale(1.03)}
 .hero-visual .vignette{position:absolute;inset:0;pointer-events:none;
   background:radial-gradient(75% 62% at 50% 42%,transparent 40%,rgba(4,5,8,.62) 100%)}
+/* 봉인 해제 단계 — 어둠이 좁혀 들어오는 비네트 */
+.hero-visual .shroud{
+  position:absolute;inset:-2px;pointer-events:none;opacity:0;
+  background:
+    radial-gradient(58% 50% at 50% 40%,rgba(4,5,8,.06) 0%,rgba(4,5,8,.42) 52%,rgba(3,4,7,.88) 100%),
+    linear-gradient(180deg,rgba(3,4,7,.55),rgba(3,4,7,.30) 42%,rgba(3,4,7,.72));
+  transition:opacity .9s ease;
+}
+.hero-visual.is-sealed .shroud{opacity:1;transition:opacity .75s cubic-bezier(.22,1,.36,1)}
+.hero-visual.is-awake .shroud{opacity:0;transition:opacity 1.2s ease .45s}
+/* 눈 선을 가로지르는 금빛 빛줄기 */
+.hero-visual .streak{
+  position:absolute;left:50%;top:24.4%;width:126%;height:2px;pointer-events:none;
+  transform:translate(-50%,-50%) scaleX(0);opacity:0;mix-blend-mode:screen;
+  background:linear-gradient(90deg,transparent 0%,rgba(255,244,214,.10) 20%,rgba(255,246,220,.72) 44%,#FFF9E8 50%,rgba(255,246,220,.72) 56%,rgba(255,244,214,.10) 80%,transparent 100%);
+  box-shadow:0 0 22px 7px rgba(255,224,152,.5),0 0 58px 16px rgba(217,182,108,.34);
+  filter:blur(.5px);
+}
+.hero-visual.is-awake .streak{animation:streakBurst 1.6s cubic-bezier(.2,.72,.22,1) .08s forwards}
+@keyframes streakBurst{
+  0%{opacity:0;transform:translate(-50%,-50%) scaleX(.04)}
+  20%{opacity:1;transform:translate(-50%,-50%) scaleX(1.04)}
+  42%{opacity:.72;transform:translate(-50%,-50%) scaleX(.92)}
+  100%{opacity:0;transform:translate(-50%,-50%) scaleX(1.24)}
+}
+/* 단계별 문구 */
+.hero-visual .seq-line{
+  position:absolute;left:0;right:0;bottom:26%;z-index:6;padding:0 20px;text-align:center;pointer-events:none;
+  font-size:12.5px;line-height:1.7;letter-spacing:.2em;color:#EFE2C4;
+  text-shadow:0 0 20px rgba(217,182,108,.5),0 2px 16px rgba(0,0,0,.92);
+  opacity:0;transform:translateY(9px);
+  transition:opacity .6s ease,transform .8s cubic-bezier(.22,1,.36,1);
+  word-break:keep-all;
+}
+.hero-visual .seq-line.on{opacity:1;transform:none}
+.hero-visual .seq-line.s2{color:#FFF4D6;font-size:13px;letter-spacing:.16em;text-shadow:0 0 26px rgba(255,222,150,.65),0 2px 16px rgba(0,0,0,.92)}
 .hero-visual .seal{
   position:absolute;top:14px;right:14px;writing-mode:vertical-rl;text-orientation:upright;
   font-size:15px;letter-spacing:.42em;color:rgba(240,221,178,.72);
@@ -131,27 +169,19 @@ section{scroll-margin-top:96px}
   content:'';position:absolute;inset:0;pointer-events:none;opacity:0;mix-blend-mode:screen;
   background:radial-gradient(58% 42% at 45% 26%,rgba(255,216,144,.55),transparent 72%);
 }
-.hero-visual.is-awake .eye-flash{animation:eyeFlash 1.7s cubic-bezier(.2,.72,.22,1) forwards}
-.hero-visual.is-awake::after{animation:warm 2s ease-out .1s}
+.hero-visual.is-awake .eye-flash{animation:eyeFlash 2.4s cubic-bezier(.2,.72,.22,1) forwards}
+.hero-visual.is-awake::after{animation:warm 2.8s ease-out .1s}
 @keyframes eyeFlash{
-  0%{opacity:0;transform:translate(-50%,-50%) scale(.35)}
-  14%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}
-  34%{opacity:.82;transform:translate(-50%,-50%) scale(.96)}
-  62%{opacity:.3;transform:translate(-50%,-50%) scale(1.08)}
-  100%{opacity:0;transform:translate(-50%,-50%) scale(1.45)}
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}
+  12%{opacity:1;transform:translate(-50%,-50%) scale(1.14)}
+  30%{opacity:.86;transform:translate(-50%,-50%) scale(.94)}
+  54%{opacity:.46;transform:translate(-50%,-50%) scale(1.06)}
+  78%{opacity:.18;transform:translate(-50%,-50%) scale(1.2)}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(1.5)}
 }
 @keyframes warm{
-  0%{opacity:0}18%{opacity:1}55%{opacity:.42}100%{opacity:.16}
+  0%{opacity:0}14%{opacity:1}52%{opacity:.46}100%{opacity:.14}
 }
-.visual-caption{
-  position:absolute;left:0;right:0;bottom:0;padding:58px 18px 17px;text-align:center;
-  font-size:13px;letter-spacing:.32em;color:#F4E4BC;
-  text-shadow:0 0 18px rgba(217,182,108,.45);
-  background:linear-gradient(transparent,rgba(5,6,9,.86) 58%,rgba(5,6,9,.96));
-  opacity:0;transform:translateY(6px);transition:opacity .6s ease .3s,transform .6s ease .3s;
-}
-.hero-visual.is-awake .visual-caption{opacity:1;transform:none}
-
 .hero-copy{padding:24px 2px 4px;text-align:center}
 .eyebrow{
   display:inline-flex;align-items:center;gap:10px;font-size:11px;letter-spacing:.32em;color:var(--gold-deep);
@@ -227,6 +257,10 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.72) sepia(.
 .seg button.on{color:#171207;background:linear-gradient(180deg,#E7CB8F,#C9A45C);border-color:transparent;font-weight:700}
 .form-note{margin:12px 0 0;font-size:10.5px;line-height:1.7;color:var(--faint);letter-spacing:.04em}
 .form-note em{font-style:normal;color:#7E7768}
+.field-hint{margin:7px 0 0;font-size:10.5px;line-height:1.65;color:var(--faint);letter-spacing:.03em}
+.field-err{display:none;margin:7px 0 0;font-size:11.5px;line-height:1.65;color:#E2946F;letter-spacing:.02em}
+.field-err.on{display:block}
+.input.bad{border-color:rgba(226,148,111,.62);background:rgba(199,91,69,.07)}
 
 /* ============ result ============ */
 #result{display:none}
@@ -549,7 +583,9 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
         <img class="hv base" src="./blindfold-1.png" alt="안대로 눈을 가린 금안당의 당주 신유" width="1122" height="1402">
         <img class="hv open" src="./blindfold-2.png" alt="안대가 풀리고 금빛 눈을 뜬 당주 신유" width="1123" height="1401" aria-hidden="true">
         <div class="eye-flash"></div>
+        <div class="streak"></div>
         <div class="vignette"></div>
+        <div class="shroud"></div>
         <div class="seal">金眼堂</div>
         <div class="stamp">運命書</div>
         <div class="hero-lore">
@@ -557,7 +593,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
           <p>태어날 때부터 사람의 운명을 꿰뚫어 보던 금빛 눈의 여인, 신유.<br>
             세상의 비밀이 너무 시끄러워 검은 비단으로 눈을 가리고 숨어 지내지만, 제 운명을 묻는 자 앞에서만 단 한 번 안대를 푼다.</p>
         </div>
-        <div class="visual-caption">눈이 열렸습니다…</div>
+        <div class="seq-line" id="seqLine" aria-live="polite"></div>
       </div>
 
       <div class="hero-copy">
@@ -648,7 +684,9 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
 
         <div class="field">
           <label for="birth">생년월일</label>
-          <input class="input" id="birth" name="birth" type="date" min="1900-01-01" required>
+          <input class="input" id="birth" name="birth" type="text" inputmode="numeric" autocomplete="bday" maxlength="10" placeholder="예: 19970224" aria-describedby="birthHint" required>
+          <p class="field-hint" id="birthHint">숫자만 쳐도 1997-02-24 처럼 정리됩니다 · 1920~2026년</p>
+          <p class="field-err" id="birthErr" role="alert"></p>
         </div>
 
         <div class="field">
@@ -1093,22 +1131,78 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
   });
   setTheme('신년운세');
 
-  // 오늘 날짜 상한
-  (function(){
-    var t=new Date();
-    var s=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
-    el('birth').setAttribute('max',s);
-  })();
+  /* =========================================================
+     2-B. 생년월일 · 숫자 8자리 직접 입력 (아이폰 숫자 키패드)
+     ========================================================= */
+  var BIRTH_MIN_Y=1920, BIRTH_MAX_Y=2026;
+  var $birth=el('birth'), $birthErr=el('birthErr');
+  var BIRTH_HINT='생년월일을 숫자 8자리로 적어 주십시오. 예: 19970224';
+
+  function pad2(n){ return String(n).padStart(2,'0'); }
+  function birthDigits(v){ return (v||'').replace(/[^0-9]/g,'').slice(0,8); }
+  function fmtBirth(ds){
+    if(ds.length<=4) return ds;
+    if(ds.length<=6) return ds.slice(0,4)+'-'+ds.slice(4);
+    return ds.slice(0,4)+'-'+ds.slice(4,6)+'-'+ds.slice(6);
+  }
+
+  // 19970224 / 1997-02-24 둘 다 받아 검증. 성공하면 {y,m,d}, 실패하면 {err:안내문구}
+  function parseBirth(raw){
+    var ds=birthDigits(raw);
+    if(ds.length!==8) return {err:BIRTH_HINT};
+    var y=parseInt(ds.slice(0,4),10), m=parseInt(ds.slice(4,6),10), d=parseInt(ds.slice(6,8),10);
+    if(y<BIRTH_MIN_Y || y>BIRTH_MAX_Y)
+      return {err:BIRTH_MIN_Y+'년부터 '+BIRTH_MAX_Y+'년 사이의 생년월일을 적어 주십시오.'};
+    if(m<1 || m>12)
+      return {err:'달은 01~12 사이로 적어 주십시오. ('+ds.slice(0,4)+'년 '+ds.slice(4,6)+'월은 없습니다)'};
+    var when=new Date(y,m-1,d);
+    if(when.getFullYear()!==y || when.getMonth()!==m-1 || when.getDate()!==d)
+      return {err:y+'년 '+m+'월에는 '+d+'일이 없습니다. 생년월일을 다시 확인해 주십시오.'};
+    var today=new Date(); today.setHours(0,0,0,0);
+    if(when>today) return {err:'아직 오지 않은 날짜입니다. 생년월일을 다시 확인해 주십시오.'};
+    return {y:y, m:m, d:d};
+  }
+
+  function setBirthError(msg){
+    if(!$birthErr) return;
+    $birthErr.textContent=msg||'';
+    $birthErr.classList.toggle('on',!!msg);
+    $birth.classList.toggle('bad',!!msg);
+    $birth.setAttribute('aria-invalid',msg?'true':'false');
+  }
+
+  if($birth){
+    // 입력하는 대로 1997-02-24 형태로 하이픈을 넣어 준다
+    $birth.addEventListener('input',function(){
+      var ds=birthDigits($birth.value);
+      var next=fmtBirth(ds);
+      if($birth.value!==next){
+        $birth.value=next;
+        try{ $birth.setSelectionRange(next.length,next.length); }catch(e){}
+      }
+      if(ds.length===8){
+        var r=parseBirth(ds);
+        setBirthError(r.err||'');
+      }else{
+        setBirthError('');
+      }
+    });
+    $birth.addEventListener('blur',function(){
+      var ds=birthDigits($birth.value);
+      if(ds.length>0 && ds.length<8) setBirthError(BIRTH_HINT);
+    });
+  }
 
   function readForm(){
-    var dateVal=el('birth').value;
-    if(!dateVal){ el('birth').focus(); toast('생년월일을 적어 주십시오'); return null; }
-    var parts=dateVal.split('-').map(Number);
-    if(parts.length!==3 || !parts[0] || !parts[1] || !parts[2]){ toast('생년월일을 다시 확인해 주십시오'); return null; }
-    var ty=parts[0], tm=parts[1], td=parts[2];
-    var when=new Date(ty,tm-1,td);
-    if(when.getFullYear()!==ty || when.getMonth()!==tm-1 || when.getDate()!==td){ toast('없는 날짜입니다'); return null; }
-    if(ty<1900){ toast('1900년 이후로 적어 주십시오'); return null; }
+    var b=parseBirth($birth.value);
+    if(b.err){
+      setBirthError(b.err);
+      $birth.focus();
+      if(!birthDigits($birth.value).length) toast('생년월일을 적어 주십시오');
+      return null;
+    }
+    setBirthError('');
+    var ty=b.y, tm=b.m, td=b.d;
 
     var tval=el('time').value;
     var hIdx = (tval==='') ? null : parseInt(tval,10);
@@ -1118,7 +1212,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
       y:ty, m:tm, d:td, hourIdx:hIdx,
       gender:state.gender,
       theme:state.theme||'신년운세',
-      dateLabel:ty+'.'+String(tm).padStart(2,'0')+'.'+String(td).padStart(2,'0'),
+      dateLabel:ty+'.'+pad2(tm)+'.'+pad2(td),
       hourLabel: (hIdx===null) ? '시진 미상' : (BR_KR[hIdx]+'시 '+BR[hIdx]+'時 '+
         String(hIdx===0?23:hIdx*2-1).padStart(2,'0')+':00–'+String(hIdx===0?1:hIdx*2+1).padStart(2,'0')+':00')
     };
@@ -1262,8 +1356,31 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
   renderToday(null);
 
   /* =========================================================
-     4. 눈이 열리는 연출
+     4. 눈이 열리는 연출 — 봉인 해제 · 개안 · 명반 공개
      ========================================================= */
+  var $seq=el('seqLine');
+  var seqTimer=null;
+
+  function showSeq(msg,cls){
+    if(!$seq) return;
+    clearTimeout(seqTimer);
+    $seq.classList.remove('on');
+    seqTimer=setTimeout(function(){
+      $seq.className='seq-line'+(cls?' '+cls:'');
+      $seq.textContent=msg||'';
+      if(!msg) return;
+      void $seq.offsetWidth;
+      $seq.classList.add('on');
+    }, msg?150:0);
+  }
+
+  function resetReveal(){
+    clearTimeout(seqTimer);
+    $hero.classList.remove('is-awake');
+    $hero.classList.remove('is-sealed');
+    if($seq){ $seq.className='seq-line'; $seq.textContent=''; }
+  }
+
   async function start(){
     var p=readForm();
     if(!p) return;
@@ -1271,26 +1388,33 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     $submit.disabled=true;
     $submit.textContent='눈을 감고 계십시오…';
 
-    // 히어로로 올라가 연출 시작
     var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    resetReveal();
+
+    // 히어로로 올라가 연출 시작
     el('free').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
-
     await wait(reduce?60:260);
-    $hero.classList.add('is-awake');   // 크로스페이드 + 눈 부위 금빛 플래시
 
-    await wait(reduce?120:820);
+    // ── 1단계 · 봉인 해제 — 어둠이 좁혀 오고 이미지가 천천히 당겨진다
+    $hero.classList.add('is-sealed');
+    showSeq('가려졌던 봉인이 풀립니다…','');
+    await wait(reduce?90:440);
 
+    // ── 2단계 · 개안 — 1.2s 크로스페이드로 안대가 걷히고 눈금이 터진다
+    showSeq('당주 신유가 눈을 떴습니다','s2');
+    $hero.classList.add('is-awake');
+    await wait(reduce?90:900);
+
+    // ── 3단계 · 명반 공개 — 어둠이 걷히고 네 기둥이 한 박자 뒤에 펼쳐진다
     renderResult(p);
     $result.classList.add('on');
+    await wait(reduce?40:480);
+    $result.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
 
     // 오행 바 채우기
-    await wait(80);
     Array.prototype.forEach.call(document.querySelectorAll('.eq-fill'),function(f,i){
-      setTimeout(function(){ f.style.width=f.getAttribute('data-w')+'%'; }, 120+i*80);
+      setTimeout(function(){ f.style.width=f.getAttribute('data-w')+'%'; }, 160+i*80);
     });
-
-    await wait(reduce?100:420);
-    $result.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
 
     $submit.disabled=false;
     $submit.textContent='다시 사주 보기';
