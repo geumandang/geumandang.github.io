@@ -3288,7 +3288,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     }
     var avoidHour=worstH?hourLabelOf(worstH.h):hourLabelOf(avoidBr);
     var hourWhy=worstH?hourShort(worstH):'오늘 지지 '+BR_KR[b]+'('+BR[b]+')'+hjSuf(BR_KR[b],'과','와')+' 부딪히는 '+BR_KR[avoidBr]+'('+BR[avoidBr]+')의 시간이오';
-    var goodHour=bestH?(hourLabelOf(bestH.h)+' — '+hourShort(bestH)):'오늘 지지 '+BR_KR[b]+'('+BR[b]+')'+hjSuf(BR_KR[b],'과','와')+' 합하는 '+BR_KR[yukBr]+'('+BR[yukBr]+')의 시간';
+    var goodHour=bestH?(hourLabelOf(bestH.h)+' — '+hourShort(bestH)):hourLabelOf(yukBr)+' — 오늘 지지 '+BR_KR[b]+'('+BR[b]+')'+hjSuf(BR_KR[b],'과','와')+' 합하는 '+BR_KR[yukBr]+'('+BR[yukBr]+')의 시간';
     var stance=A?(DAY_STANCE[A.strong?'강':'약'][elRel]||DAY_STANCE[A.strong?'강':'약'].other):'';
     var adv=null;
     if(A){
