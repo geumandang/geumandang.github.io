@@ -948,7 +948,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
           <span class="pkg-sub">월별 신호등 🟢🟡🔴 + 십 년 대운·업/부업 TOP 3</span>
         </span>
         <span class="pkg-price">
-          <span class="pct"><b>50%</b> <s>59,000원</s></span>
+          <span class="pct"><b>49%</b> <s>59,000원</s></span>
           <span class="amt">29,900원</span>
         </span>
       </label>
@@ -1567,7 +1567,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
       toc:MONTHS
     },
     p2:{
-      name:'密書 + 평생 운명의서', title:'금안당 당주 신유의 密書 + 평생 운명의서', price:'29,900원', orig:'59,000원', pct:50,
+      name:'密書 + 평생 운명의서', title:'금안당 당주 신유의 密書 + 평생 운명의서', price:'29,900원', orig:'59,000원', pct:49,
       cta:'29,900원 · 추천 패키지 열기', note:'두 권 합본 · 2027년 12월까지 열람',
       toc:MONTHS.concat(LIFE_TOC)
     },
@@ -2412,7 +2412,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     var sj=STEM_JUDGE[STEM[d.day.stem]];
     var elCount=EL.map(function(k){ return EL_HZ[k]+' '+d.counts[k]; }).join(' · ');
     var out=[];
-    out.push(P(nameOr(p)+'의 여덟 글자를 받았소. '+birthLine(p)+'.'));
+    out.push(P(nameOr(p)+'의 '+(d.hour?'여덟 글자':'여섯 글자')+'를 받았소. '+birthLine(p)+'.'));
     out.push(P('년주 '+ganji(d.year.stem,d.year.branch)+' · 월주 '+ganji(d.month.stem,d.month.branch)+' · 일주 '+ganji(d.day.stem,d.day.branch)+(d.hour?' · 시주 '+ganji(d.hour.stem,d.hour.branch):' · 시주 미상')+'. 오행은 '+elCount+'요.'));
     out.push(VD('판정은 하나요. '+(a.strong
       ? '그대는 기운이 넘치는 사주요. 넘치는 기운을 안에 두면 곪소. 밖으로 흘려 값으로 바꾸는 '+EL_HZ[a.yong]+'('+a.yong+') 하나면 이 사주는 무기가 되오.'
@@ -2709,8 +2709,8 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     Y.forEach(function(v){
       out.push(H(v.y+'년 '+ganji(v.stem,v.branch)+' — '+v.god));
       var tail;
-      if(STEM_EL[v.stem]===ctx.a.yong) tail='그 해의 하늘은 그대의 약 '+josa(EL_HZ[ctx.a.yong],'이오','요')+'. 몸이 가볍고 말이 통하오. 미뤄 둔 것을 이 해에 꺼내시오.';
-      else if(STEM_EL[v.stem]===ctx.a.gi) tail='그 해의 하늘은 그대의 독 '+josa(EL_HZ[ctx.a.gi],'이오','요')+'. 벌이보다 회복에 시간을 두시오.';
+      if(STEM_EL[v.stem]===ctx.a.yong) tail='그 해의 하늘은 그대의 약 '+EL_HZ[ctx.a.yong]+(hasJong(ctx.a.yong)?'이오':'요')+'. 몸이 가볍고 말이 통하오. 미뤄 둔 것을 이 해에 꺼내시오.';
+      else if(STEM_EL[v.stem]===ctx.a.gi) tail='그 해의 하늘은 그대의 독 '+EL_HZ[ctx.a.gi]+(hasJong(ctx.a.gi)?'이오':'요')+'. 벌이보다 회복에 시간을 두시오.';
       else tail='그 해의 하늘은 약도 독도 아니오. 정한 것을 지키는 만큼 남소.';
       out.push(P(tail+(v.rel.chung.length?' 원국 '+uniqList(v.rel.chung).join('·')+' 자리와 부딪히니, 그 해의 큰 결정은 넓은 달로 미루시오.':'')+(v.rel.hap.length?' 원국 '+uniqList(v.rel.hap).join('·')+' 자리와 합하니, 사람을 거쳐 들어오는 것이 그 해의 몫이오.':'')));
     });
@@ -3496,7 +3496,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     var br=BR[d.day.branch];
     var chs=[];
     chs.push(CH('開卷 — 인연, 한 줄 판정','開卷',[
-      P(whoOf(p)+'의 여덟 글자를 받았소. '+birthOf(p)+'.'),
+      P(whoOf(p)+'의 '+(d.hour?'여덟 글자':'여섯 글자')+'를 받았소. '+birthOf(p)+'.'),
       P(fourOf(d)+'. 오행은 '+elCountLine(d)+'요.'),
       VD(loveVerdict(ctx,p)),
       P('배우자의 자리는 일지(日支)요. '+BR_JUDGE[br]),
@@ -3807,7 +3807,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
       VD(mLab(worst[0])+' — 이 달에 헤어짐을 말하지도, 함께 살자를 정하지도 마시오.')
     ],2));
     chs.push(CH('引力 — 서로의 빈자리','引力',[
-      P('끌림은 취향이 아니라 기운의 빈자리에서 오오. '+(a1.yong===a2.yong?('두 사람의 약이 같은 '+josa(EL_HZ[a1.yong]+'('+a1.yong+')','이오','요')+'. 같은 약을 나눠 가지면 서로에게 물리오.'):('그대의 약은 '+EL_HZ[a1.yong]+', '+who2+'의 약은 '+josa(EL_HZ[a2.yong],'이오','요')+'.'))),
+      P('끌림은 취향이 아니라 기운의 빈자리에서 오오. '+(a1.yong===a2.yong?('두 사람의 약이 같은 '+josa(EL_HZ[a1.yong]+'('+a1.yong+')','이오','요')+'. 같은 약을 나눠 가지면 서로에게 물리오.'):('그대의 약은 '+EL_HZ[a1.yong]+', '+who2+'의 약은 '+EL_HZ[a2.yong]+(hasJong(a2.yong)?'이오':'요')+'.'))),
       P(g.fill1N
         ? who2+'의 여덟 글자에 그대의 약이 '+g.fill1.map(function(x){ return EL_HZ[x.el]+' '+x.n+'자'; }).join(', ')+' 있소. 그래서 그 곁에서 이유 없이 숨이 편해지오. 그것이 그대가 설명하지 못하던 끌림의 정체요.'
         : who2+'의 여덟 글자에 그대의 약이 없소. 끌림은 크나 곁에 오래 있으면 그대가 마르오. 두 사람이 밖에서 그 기운을 함께 채워야 하오.'),
@@ -3874,7 +3874,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
       VD('가장 센 달은 '+mRef(best[0])+'이오. 그 달에 한 가지만 정하시오. 한 달에 두 결정을 몰면 둘 다 흔들리오.')
     ],3));
     chs.push(CH('處方 — 두 사람의 부적','雙處方',[
-      P('두 사람의 부적은 각자의 약을 함께 두는 것이오. '+(A.a.yong===B.a.yong?('두 사람의 약이 같은 '+EL_HZ[A.a.yong]+'('+A.a.yong+')이라, 그 색 하나로 방을 통일하시오.'):('그대의 약은 '+EL_HZ[A.a.yong]+', '+who2+'의 약은 '+josa(EL_HZ[B.a.yong],'이오','요')+'.'))),
+      P('두 사람의 부적은 각자의 약을 함께 두는 것이오. '+(A.a.yong===B.a.yong?('두 사람의 약이 같은 '+EL_HZ[A.a.yong]+'('+A.a.yong+')이라, 그 색 하나로 방을 통일하시오.'):('그대의 약은 '+EL_HZ[A.a.yong]+', '+who2+'의 약은 '+EL_HZ[B.a.yong]+(hasJong(B.a.yong)?'이오':'요')+'.'))),
       KV([
         ['함께 두는 색', (EL_REMEDY[A.a.yong].color===EL_REMEDY[B.a.yong].color?EL_REMEDY[A.a.yong].color+' — 한 색으로 통일':EL_REMEDY[A.a.yong].color+'와 '+EL_REMEDY[B.a.yong].color+' — 둘을 같은 방에')],
         ['함께 가는 자리', EL_REMEDY[A.a.yong].place],
@@ -4216,7 +4216,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     chs.push(CH('今日 — 오늘의 판정','今日',[
       P(t.y+'년 '+t.m+'월 '+t.dd+'일. 오늘의 일진은 '+T.gz+'('+T.gzKr+')일이오. 그대의 일간 '+STEM[d.day.stem]+' 위로 '+STEM[T.stem]+hjSuf(STEM[T.stem],'이','가')+' 지나가니, 오늘은 '+T.god+'의 날이오.'),
       LEAD(T.stance),
-      P('그대는 '+st.img+' 같은 사주, 일간은 '+STEM[d.day.stem]+'('+st.kr+')'+josa(st.kr,'이오','요')+'. 기운이 '+(A.strong?'무거운':'가벼운')+' 편이라 같은 '+T.god+'의 날이라도 '+(A.strong?'흘려보내는 쪽':'채우는 쪽')+'이 맞소.'),
+      P('그대는 '+st.img+' 같은 사주, 일간은 '+STEM[d.day.stem]+'('+st.kr+')'+(hasJong(st.kr)?'이오':'요')+'. 기운이 '+(A.strong?'무거운':'가벼운')+' 편이라 같은 '+T.god+'의 날이라도 '+(A.strong?'흘려보내는 쪽':'채우는 쪽')+'이 맞소.'),
       P(T.elNote),
       (T.genderNote?P(T.genderNote):null),
       P('오늘의 지지 '+BR[T.branch]+hjSuf(BR[T.branch],'이','가')+' 원국에 이렇게 걸리오. '+relsLine(T.rels)),
