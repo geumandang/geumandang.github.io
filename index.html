@@ -3289,7 +3289,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
   function hourReason(row){
     var p=hourParts(row);
     var why='그 시각의 '+STEM[row.hs]+'('+STEM_KR[row.hs]+')'+hjSuf(STEM[row.hs],'이','가')+' 그대에게 '+josa(row.god,'으로','로')+' 서기 때문이오';
-    if(p.kinds.length) why='그 시각의 '+STEM[row.hs]+'('+STEM_KR[row.hs]+')'+hjSuf(STEM[row.hs],'이','가')+' 그대에게 '+josa(row.god,'으로','로')+' 서고, 그대의 원국 '+p.brs.join('·')+' 자리와 '+p.kinds.join('·')+'가 겹치기 때문이오';
+    if(p.kinds.length) why='그 시각의 '+STEM[row.hs]+'('+STEM_KR[row.hs]+')'+hjSuf(STEM[row.hs],'이','가')+' 그대에게 '+josa(row.god,'으로','로')+' 서고, 그대의 원국 '+p.brs.join('·')+' 자리와 '+p.kinds.join('·')+josa(p.kinds[p.kinds.length-1],'이','가')+' 겹치기 때문이오';
     return why+'.';
   }
   function hourShort(row){
@@ -4174,7 +4174,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     chs.push(CH('今日 — 오늘의 판정','今日',[
       P(t.y+'년 '+t.m+'월 '+t.dd+'일. 오늘의 일진은 '+T.gz+'('+T.gzKr+')일이오. 그대의 일간 '+STEM[d.day.stem]+' 위로 '+STEM[T.stem]+hjSuf(STEM[T.stem],'이','가')+' 지나가니, 오늘은 '+T.god+'의 날이오.'),
       LEAD(T.stance),
-      P('그대는 '+st.img+'의 사주, 일간은 '+STEM[d.day.stem]+'('+st.kr+')요. 기운이 '+(A.strong?'무거운':'가벼운')+' 편이라 같은 '+T.god+'의 날이라도 '+(A.strong?'흘려보내는 쪽':'채우는 쪽')+'이 맞소.'),
+      P('그대는 '+st.img+' 같은 사주, 일간은 '+STEM[d.day.stem]+'('+st.kr+')요. 기운이 '+(A.strong?'무거운':'가벼운')+' 편이라 같은 '+T.god+'의 날이라도 '+(A.strong?'흘려보내는 쪽':'채우는 쪽')+'이 맞소.'),
       P(T.elNote),
       (T.genderNote?P(T.genderNote):null),
       P('오늘의 지지 '+BR[T.branch]+hjSuf(BR[T.branch],'이','가')+' 원국에 이렇게 걸리오. '+relsLine(T.rels)),
@@ -4185,7 +4185,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
       hourRows.push([hourLabelOf(row.h),ganji(row.hs,row.h),row.god,TODAY_HOUR_SHORT[row.god]]);
     });
     chs.push(CH('時辰 — 오늘의 열두 시간','時辰',[
-      P('오늘 일진 '+T.gz+'의 천간 '+STEM[T.stem]+'에서 열두 시간을 놓고, 그대의 일간 '+STEM[d.day.stem]+'('+st.kr+')와 하나씩 맞추었소. 같은 날이라도 그대의 여덟 글자에 따라 눌리는 시각과 토이는 시각이 달라지오.'),
+      P('오늘 일진 '+T.gz+'의 천간 '+STEM[T.stem]+'에서 열두 시간을 놓고, 그대의 일간 '+STEM[d.day.stem]+'('+st.kr+')에 하나하나 대 보았소. 같은 날이라도 그대의 여덟 글자에 따라 눌리는 시각과 토이는 시각이 달라지오.'),
       TB(['시각','간지','십성','한 줄'], hourRows),
       P('가장 트이는 시각은 '+HOUR_LABEL[T.bestH.h]+'('+T.bestH.god+')요. '+hourReason(T.bestH)+' 값을 부르거나 서명할 일은 그 시각에 두시오.'),
       P('가장 눌리는 시각은 '+HOUR_LABEL[T.worstH.h]+'('+T.worstH.god+')요. '+hourReason(T.worstH)+' 그 시각에는 큰 결정을 두지 말고 몸을 움직이시오.'),
