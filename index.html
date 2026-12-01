@@ -3289,7 +3289,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
   function hourReason(row){
     var p=hourParts(row);
     var why='그 시각의 '+STEM[row.hs]+'('+STEM_KR[row.hs]+')'+hjSuf(STEM[row.hs],'이','가')+' 그대에게 '+josa(row.god,'으로','로')+' 서기 때문이오';
-    if(p.kinds.length) why='그 시각의 '+STEM[row.hs]+'('+STEM_KR[row.hs]+')'+hjSuf(STEM[row.hs],'이','가')+' 그대에게 '+josa(row.god,'으로','로')+' 서고, 그대의 원국 '+p.brs.join('·')+' 자리와 '+p.kinds.join('·')+josa(p.kinds[p.kinds.length-1],'이','가')+' 겹치기 때문이오';
+    if(p.kinds.length) why='그 시각의 '+STEM[row.hs]+'('+STEM_KR[row.hs]+')'+hjSuf(STEM[row.hs],'이','가')+' 그대에게 '+josa(row.god,'으로','로')+' 서고, 그대의 원국 '+p.brs.join('·')+' 자리와 '+p.kinds.join('·')+suf(p.kinds[p.kinds.length-1],'이','가')+' 겹치기 때문이오';
     return why+'.';
   }
   function hourShort(row){
