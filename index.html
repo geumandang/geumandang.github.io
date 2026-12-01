@@ -516,6 +516,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.72) sepia(.
 #todayRich .tr-row:last-child{border-bottom:none}
 #todayRich .tr-row dt{font-size:10px;letter-spacing:.14em;color:var(--gold-deep);padding-top:2px}
 #todayRich .tr-row dd{margin:0;color:#C0B8A7;word-break:keep-all}
+#todayRich .tr-lead{margin:2px 0 0;font-size:12px;line-height:1.8;color:#C0B8A7;word-break:keep-all}
 #todayRich p{margin:9px 0 0;font-size:11.5px;line-height:1.85;color:var(--muted)}
 #todayRich p b{color:var(--gold-2);font-weight:600}
 
@@ -1651,7 +1652,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
       tailLine='그대의 돈 그릇은 '+m0.type+'입니다 — '+m0.typeLine+' 2027년 재물이 트이는 달과 새는 달은 아래 카드에 적었습니다.';
     }else if(th==='오늘 운세'){
       var T0=todayOf(d,state.profile);
-      tailLine='오늘은 '+T0.gz+'일, 그대에게는 '+T0.god+'의 날입니다. '+T0.say.total+' '+T0.stance;
+      tailLine='오늘은 '+T0.gz+'일, 그대에게는 '+T0.god+'의 날입니다. 오늘 쓸 색은 '+T0.color+', 트이는 시각은 '+T0.goodHour.split(' — ')[0]+'입니다.';
     }
     el('verdictExt').innerHTML = ext + ' ' + tailLine;
 
@@ -1698,9 +1699,15 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
       var prof=state.profile;
       var T=todayOf(d,prof);
       var h='';
+      if(prof&&state.theme==='오늘 운세'){
+        /* 같은 문장이 총평·이 밴드·주제 카드에 세 번 나오지 않도록, 이 자리는 카드로 넘긴다 */
+        h='<p class="tr-lead">오늘 그대의 일진과 열두 시간을 아래 「'+T.t.m+'월 '+T.t.dd+'일 · '+T.gz+'일」 카드에 펼쳤소. 피할 시각과 트이는 시각도 그대의 원국에 맞춰 거기 적었소.</p>';
+        box.innerHTML=h;
+        return;
+      }
       h+='<dl class="tr-kv">'
         +'<div class="tr-row"><dt>총운</dt><dd>'+esc(T.say?T.say.total:'오늘의 기운을 읽는 중입니다.')+'</dd></div>'
-        +'<div class="tr-row"><dt>오늘의 자세</dt><dd>'+esc(T.stance||'사주를 적으면 그대의 신강·신억과 용신에 맞춘 자세를 읽어 드립니다.')+'</dd></div>'
+        +'<div class="tr-row"><dt>오늘의 자세</dt><dd>'+esc(T.stance||'사주를 적으면 그대의 신강·신약과 용신에 맞춘 자세를 읽어 드립니다.')+'</dd></div>'
         +'<div class="tr-row"><dt>행운색·수</dt><dd>'+esc(T.color)+' · '+esc(T.luckyNum)+'</dd></div>'
         +'<div class="tr-row"><dt>좋은 때</dt><dd>'+esc(T.goodHour)+'</dd></div>'
         +'<div class="tr-row"><dt>피할 때</dt><dd>'+esc(T.avoidHour)+' — '+esc(T.hourWhy)+'</dd></div>'
