@@ -1650,8 +1650,8 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
       var m0=moneyOf(ctxOf(d,p),p);
       tailLine='그대의 돈 그릇은 '+m0.type+'입니다 — '+m0.typeLine+' 2027년 재물이 트이는 달과 새는 달은 아래 카드에 적었습니다.';
     }else if(th==='오늘 운세'){
-      var T0=todayOf(d);
-      tailLine='오늘은 '+T0.gz+'일, 그대에게는 '+T0.god+'의 날입니다. '+T0.say.total;
+      var T0=todayOf(d,state.profile);
+      tailLine='오늘은 '+T0.gz+'일, 그대에게는 '+T0.god+'의 날입니다. '+T0.say.total+' '+T0.stance;
     }
     el('verdictExt').innerHTML = ext + ' ' + tailLine;
 
@@ -1696,18 +1696,17 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     var box=el('todayRich');
     if(box){
       var prof=state.profile;
-      var T=todayOf(d);
+      var T=todayOf(d,prof);
       var h='';
       h+='<dl class="tr-kv">'
         +'<div class="tr-row"><dt>총운</dt><dd>'+esc(T.say?T.say.total:'오늘의 기운을 읽는 중입니다.')+'</dd></div>'
-        +'<div class="tr-row"><dt>재물</dt><dd>'+esc(T.say?T.say.money:'사주를 적으면 오늘의 재물 자리를 읽어 드립니다.')+'</dd></div>'
-        +'<div class="tr-row"><dt>일</dt><dd>'+esc(T.say?T.say.work:'사주를 적으면 오늘의 일 자리를 읽어 드립니다.')+'</dd></div>'
-        +'<div class="tr-row"><dt>연애</dt><dd>'+esc(T.say?T.say.love:'사주를 적으면 오늘의 인연 자리를 읽어 드립니다.')+'</dd></div>'
-        +'<div class="tr-row"><dt>행운색</dt><dd>'+esc(T.color)+' · 행운의 수 '+esc(T.luckyNum)+'</dd></div>'
+        +'<div class="tr-row"><dt>오늘의 자세</dt><dd>'+esc(T.stance||'사주를 적으면 그대의 신강·신억과 용신에 맞춘 자세를 읽어 드립니다.')+'</dd></div>'
+        +'<div class="tr-row"><dt>행운색·수</dt><dd>'+esc(T.color)+' · '+esc(T.luckyNum)+'</dd></div>'
+        +'<div class="tr-row"><dt>좋은 때</dt><dd>'+esc(T.goodHour)+'</dd></div>'
         +'<div class="tr-row"><dt>피할 때</dt><dd>'+esc(T.avoidHour)+' — '+esc(T.hourWhy)+'</dd></div>'
         +'<div class="tr-row"><dt>피할 일</dt><dd>'+esc(T.say?T.say.avoid:'큰 결정과 충동 결제.')+'</dd></div>'
         +'</dl>';
-      if(prof) h+='<p>'+esc(relsLine(T.rels))+' '+esc(T.colorNote)+'</p>';
+      if(prof) h+='<p>'+esc(relsLine(T.rels))+' '+(T.role?esc(T.role)+' ':'')+esc(T.elNote)+'</p>';
       else h+='<p>생년월일을 적으시면 위의 일진이 <b>그대의 일간</b>과 만나는 자리로 바뀝니다.</p>';
       box.innerHTML=h;
     }
@@ -3116,8 +3115,89 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     '원진':'엮이고 미워지는 자리',
     '파':'약속이 깨지는 자리'
   };
+  var HOUR_PEN={'충':-2.2,'형':-1.6,'해':-1.1,'원진':-1.1,'파':-1.1,'육합':1.0,'반합':0.5};
 
-  function todayOf(d){
+  /* 하루의 자세 — 신강·신약 × 오늘 천간이 그대에게 용신·희신인지 기신인지.
+     같은 날 같은 십성이라도 사주가 무거운 사람과 가벼운 사람은 할 일이 다르다. */
+  var DAY_STANCE={
+    강:{
+      yong:'넘치는 기운을 값으로 바꾸기 좋은 날이오. 미뤄 둔 청구와 제안을 오늘 꺼내시오.',
+      hee:'뒤에서 받쳐 주는 날이오. 새로 벌이기보다 정해 둔 것을 마무리하시오.',
+      gi:'겉으로 힘은 보이나 안이 비는 날이오. 벌이지 말고 접으시오.',
+      other:'기운이 겉도는 날이오. 남의 일에 제 힘을 빌려주지 마시오.'},
+    약:{
+      yong:'모자란 기운을 채워 주는 날이오. 혼자 밀지 말고 물어보고 기대시오.',
+      hee:'돕는 기운이 곁에 오는 날이오. 붙들고 있던 일을 사람에게 나누시오.',
+      gi:'눌리는 날이오. 몸을 아끼고 약속을 줄이시오.',
+      other:'기운이 모자란 날이오. 하나만 정하고 나머지는 내일로 넘기시오.'}
+  };
+  var DAY_ADVICE={
+    money:{
+      '강-호':'값을 부를 수 있는 날이오. 미뤄 둔 청구와 정산을 오늘 처리하시오.',
+      '강-불':'크게 걸지 마시오. 나가는 돈을 줄이는 것이 오늘의 벌이요.',
+      '약-호':'작게라도 받을 것을 받아 두시오. 들어온 돈은 오늘 묶으면 남소.',
+      '약-불':'지출을 미루고 장부만 펴 두시오. 새로 거는 돈은 회수하기 어렵소.'},
+    work:{
+      '강-호':'그대가 앞에 서야 풀리는 날이오. 보고와 제안을 오늘 올리시오.',
+      '강-불':'일을 늘리지 말고 하나를 닫으시오. 윗사람과 정면으로 부딪히지 마시오.',
+      '약-호':'도와줄 사람을 부르면 일이 풀리오. 혼자 다 짊어지지 마시오.',
+      '약-불':'오늘은 벌인 일을 지키는 날이오. 새 일은 내일 아침에 정하시오.'},
+    love:{
+      '강-호':'먼저 말을 거는 쪽이 이기오. 미뤄 둔 연락을 오늘 하시오.',
+      '강-불':'세게 나가면 상대가 물러나오. 오늘은 듣는 쪽에 서시오.',
+      '약-호':'받는 자리에 서 보시오. 도움을 청하는 말이 정을 만드오.',
+      '약-불':'서운한 것을 오늘 꺼내면 커지오. 하루 두고 내일 말하시오.'}
+  };
+  /* 배우자·직장 자리는 남녀가 다르게 읽힌다 — 같은 여덟 글자라도 성별이 다르면 하루가 다르다 */
+  var GENDER_ROLE={
+    여:{
+      관성:'그대는 여성이니 관성은 남편과 직장의 자리요. 오늘 그 자리에 하늘이 서니 사람을 고르는 눈과 자리를 지키는 일이 함께 물으러 오오.',
+      재성:'그대는 여성이니 재성은 재물이자 살림의 자리요. 오늘 그 자리에 기운이 드니 벌이와 씀씀이를 함께 보시오.',
+      식상:'그대는 여성이니 식상은 재주와 자식의 자리요. 오늘 그 자리가 열리니 손으로 만드는 일과 말로 하는 일이 값을 하오.',
+      인성:'그대는 여성이니 인성은 그대를 덮어 주는 어른의 자리요. 오늘 그 자리가 서니 물어볼 사람을 찾으시오.',
+      비겁:'그대는 여성이니 비겁은 어깨를 나란히 하는 사람의 자리요. 오늘 그 자리에 기운이 오니 돈보다 사람을 먼저 보시오.'},
+    남:{
+      관성:'그대는 남성이니 관성은 명예와 직장의 자리요. 오늘 그 자리에 하늘이 서니 맡은 자리를 지키는 일이 먼저요.',
+      재성:'그대는 남성이니 재성은 아내와 재물의 자리요. 오늘 그 자리에 기운이 드니, 사람을 대하는 씀씀이를 살피시오.',
+      식상:'그대는 남성이니 식상은 재주와 자식의 자리요. 오늘 그 자리가 열리니 만드는 일과 가르치는 일이 값을 하오.',
+      인성:'그대는 남성이니 인성은 어른과 배움의 자리요. 오늘 그 자리가 서니 물어볼 사람에게 먼저 찾아가시오.',
+      비겁:'그대는 남성이니 비겁은 동업과 형제의 자리요. 오늘 그 자리에 기운이 오니 몫을 먼저 정하고 손을 잡으시오.'}
+  };
+  function godGroupOf(g){
+    if(g==='편관'||g==='정관') return '관성';
+    if(g==='편재'||g==='정재') return '재성';
+    if(g==='식신'||g==='상관') return '식상';
+    if(g==='편인'||g==='정인') return '인성';
+    if(g) return '비겁';
+    return '';
+  }
+  function genderRoleOf(p,g){
+    if(!p||!p.gender||!g) return '';
+    var key=(p.gender==='남')?'남':'여';
+    return GENDER_ROLE[key][godGroupOf(g)]||'';
+  }
+  /* 그 십성의 자리가 어느 칸에 붙는가 — 성별의 문장이 엉뚱한 칸에 들어가지 않도록 */
+  function roleSection(g){
+    var grp=godGroupOf(g);
+    if(grp==='재성'||grp==='비겁') return 'money';
+    if(grp==='관성'||grp==='인성') return 'work';
+    if(grp==='식상') return 'love';
+    return '';
+  }
+  /* 성별은 대운의 방향을 바꾼다 — 같은 여덟 글자라도 남녀의 계절이 반대로 흐른다 */
+  function genderTone(p,d){
+    if(!p||!p.gender||!d) return '';
+    var dw=daewoonOf(d,p.y,p.m,p.d,p.gender);
+    var who=(p.gender==='남')?'남성':'여성';
+    if(dw.forward) return '그대는 '+who+'의 사주라 대운을 월주에서 순행으로 놓았소. 계절이 앞으로 밀고 가는 사람이니, 오늘 할 일을 내일로 미루지 마시오.';
+    return '그대는 '+who+'의 사주라 대운을 월주에서 역행으로 놓았소. 계절이 뒤에서 거두어 가는 사람이니, 오늘은 벌이기보다 묵은 것을 정리하는 쪽으로 쓰시오.';
+  }
+  function genderForward(p,d){
+    if(!p||!p.gender||!d) return null;
+    return daewoonOf(d,p.y,p.m,p.d,p.gender).forward;
+  }
+
+  function todayOf(d,p){
     var t=new Date();
     var idx=mod(jdn(t.getFullYear(),t.getMonth()+1,t.getDate())+49,60);
     var s=idx%10, b=idx%12;
@@ -3125,41 +3205,134 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     var H={y:t.getFullYear(),m:t.getMonth()+1,dd:t.getDate()};
     var A=d?analyze(d):null;
     var natal=d?natalBranches(d):[];
-    var dayRel=branchPairRels(BR[b],BR[b]);
     var rels=[];
     if(d){
       natal.forEach(function(nb){
-        branchPairRels(BR[b],nb).forEach(function(r){ rels.push({br:nb,kind:r.kind}); });
+        branchPairRels(BR_KR[b],nb).forEach(function(r){ rels.push({br:nb,kind:r.kind}); });
       });
     }
-    var yongEl=A?A.yong:(STEM_EL[s]);
-    var rec=EL_REMEDY[yongEl];
+    /* 하루의 색·수는 그날 천간의 오행에서 뽑는다 — 어제와 오늘의 자리가 달라야 하루가 달라진다.
+       그날 천간이 그대의 忌神이면 그 색을 쓰지 않고 喜神 색으로 바꿔 둔다. */
     var todayEl=STEM_EL[s];
-    var colorNote = (A&&todayEl===A.gi)
-      ? '오늘은 '+EL_HZ[todayEl]+'('+todayEl+')의 기운이 무거우니, 그 색을 크게 두지 말고 '+EL_HZ[A.hee]+'('+A.hee+') 색을 곁에 두시오.'
-      : (A&&todayEl===A.yong ? '오늘의 하늘이 그대의 用神과 같은 결이라, 그 색이 하루 종일 힘을 받소.'
-      : '그대의 用神인 '+EL_HZ[yongEl]+'('+yongEl+') 색을 작게라도 몸에 두시오.');
+    var yongEl=A?A.yong:(STEM_EL[s]);
+    var colorEl=todayEl, elRel='other', colorNote;
+    if(A&&todayEl===A.gi) elRel='gi';
+    else if(A&&todayEl===A.yong) elRel='yong';
+    else if(A&&todayEl===A.hee) elRel='hee';
+    if(elRel==='gi') colorEl=A.hee;
+    var rec=EL_REMEDY[colorEl];
+    var numPair=String(rec.num).split(/[와과] /);
+    var luckyNum=(numPair.length>1)?numPair[t.getDate()%2]:numPair[0];
+    var elNote;
+    if(elRel==='yong') elNote='오늘의 하늘은 그대의 用神과 같은 '+EL_HZ[todayEl]+'('+todayEl+')요. 그 기운이 등을 받쳐 주니 밀어도 되는 날이오.';
+    else if(elRel==='hee') elNote='오늘의 하늘은 그대를 돕는 喜神 '+EL_HZ[todayEl]+'('+todayEl+')요. 뒤에서 받쳐 주는 기운이 있어 무리하지 않으면 풀리오.';
+    else if(elRel==='gi') elNote='오늘의 하늘은 그대의 忌神인 '+EL_HZ[todayEl]+'('+todayEl+')요. 힘이 겉도니 세게 밀지 말고 안으로 접으시오.';
+    else elNote='오늘의 하늘은 '+EL_HZ[todayEl]+'('+todayEl+')요. 그대의 用神과는 다른 결이니 내 몫만 정확히 챙기시오.';
+    if(elRel==='gi') colorNote='오늘은 '+EL_HZ[todayEl]+'('+todayEl+')의 기운이 무거우니, 그 색을 크게 두지 말고 '+EL_HZ[colorEl]+'('+colorEl+') 색을 곁에 두시오.';
+    else if(elRel==='yong') colorNote='오늘의 하늘이 그대의 用神과 같은 결이라, '+rec.color+'가 하루 종일 힘을 받소.';
+    else colorNote='오늘은 '+EL_HZ[colorEl]+'('+colorEl+')의 날이오. '+rec.color+' 하나를 몸에 두고, 숫자는 '+luckyNum+'을 쓰시오.';
     var avoidBr=BR_KR.indexOf(CHUNG[BR_KR[b]]);
-    var avoidHour=hourLabelOf(avoidBr);
+    var yukBr=BR_KR.indexOf(YUKHAP[BR_KR[b]]);
     var natalChung = d?natal.map(function(x,i){ return x===BR_KR[avoidBr]?x:null; }).filter(Boolean):[];
-    var hourWhy='오늘의 '+BR[b]+'과 부딪히는 '+BR[avoidBr]+'의 시간이오';
-    if(natalChung.length) hourWhy='오늘의 '+BR[b]+'과 부딪히고, 그대의 원국 '+natalChung.join('·')+' 자리까지 건드리는 시간이오';
-    return {t:H,stem:s,branch:b,gz:STEM[s]+BR[b],gzKr:STEM_KR[s]+BR_KR[b],god:g,rels:rels,A:A,color:rec.color,colorNote:colorNote,
-            luckyNum:rec.num,avoidHour:avoidHour,hourWhy:hourWhy,
-            say:g?TODAY_SAY[g]:null, todayEl:todayEl, tEl:todayEl};
+    /* 열두 시간을 그대의 원국과 오늘 일진으로 다시 짠다 — 사람마다 눌리는 시각과 토이는 시각이 달라야 한다 */
+    var hours=[], bestH=null, worstH=null;
+    if(d&&A){
+      for(var h=0;h<12;h++){
+        var hs=mod(s*2+h,10);
+        var hg=tenGod(d.day.stem,hs);
+        var hsc=godScore(hg);
+        if(STEM_EL[hs]===A.yong) hsc+=1;
+        if(STEM_EL[hs]===A.gi) hsc-=1;
+        var hrels=[];
+        natal.forEach(function(nb){
+          branchPairRels(BR_KR[h],nb).forEach(function(r){ hsc+=(HOUR_PEN[r.kind]||0); hrels.push({br:nb,kind:r.kind}); });
+        });
+        var row={h:h,hs:hs,god:hg,sc:hsc,rels:hrels};
+        hours.push(row);
+        if(!bestH||hsc>bestH.sc) bestH=row;
+        if(!worstH||hsc<worstH.sc) worstH=row;
+      }
+    }
+    var avoidHour=worstH?hourLabelOf(worstH.h):hourLabelOf(avoidBr);
+    var hourWhy=worstH?hourShort(worstH):'오늘 지지 '+BR_KR[b]+'('+BR[b]+')'+hjSuf(BR_KR[b],'과','와')+' 부딪히는 '+BR_KR[avoidBr]+'('+BR[avoidBr]+')의 시간이오';
+    var goodHour=bestH?(hourLabelOf(bestH.h)+' — '+hourShort(bestH)):'오늘 지지 '+BR_KR[b]+'('+BR[b]+')'+hjSuf(BR_KR[b],'과','와')+' 합하는 '+BR_KR[yukBr]+'('+BR[yukBr]+')의 시간';
+    var stance=A?(DAY_STANCE[A.strong?'강':'약'][elRel]||DAY_STANCE[A.strong?'강':'약'].other):'';
+    var adv=null;
+    if(A){
+      var ak=(A.strong?'강':'약')+'-'+((elRel==='yong'||elRel==='hee')?'호':'불');
+      adv={money:DAY_ADVICE.money[ak],work:DAY_ADVICE.work[ak],love:DAY_ADVICE.love[ak]};
+    }
+    var role=genderRoleOf(p,g);
+    var st=d?STEM_DEEP[STEM[d.day.stem]]:null;
+    return {t:H,stem:s,branch:b,gz:STEM[s]+BR[b],gzKr:STEM_KR[s]+BR_KR[b],god:g,rels:rels,A:A,color:rec.color,colorEl:colorEl,colorNote:colorNote,
+            luckyNum:luckyNum,avoidHour:avoidHour,hourWhy:hourWhy,goodHour:goodHour,elNote:elNote,elRel:elRel,
+            hours:hours,bestH:bestH,worstH:worstH,stance:stance,adv:adv,role:role,st:st,strong:A?A.strong:null,
+            genderNote:d?genderTone(p,d):'', genderFwd:d?genderForward(p,d):null, roleSec:g?roleSection(g):'',
+            say:g?TODAY_SAY[g]:null, todayEl:todayEl, tEl:todayEl,yongEl:yongEl};
   }
+  /* 그 사람의 원국과 그 시각의 천간을 함께 읽어 이유를 만든다 */
+  function hourParts(row){
+    var kinds=[], brs=[];
+    (row.rels||[]).forEach(function(r){
+      if(kinds.indexOf(r.kind)<0) kinds.push(r.kind);
+      if(brs.indexOf(r.br)<0) brs.push(r.br);
+    });
+    return {kinds:kinds,brs:brs};
+  }
+  function hourReason(row){
+    var p=hourParts(row);
+    var why='그 시각의 '+STEM[row.hs]+'('+STEM_KR[row.hs]+')'+hjSuf(STEM[row.hs],'이','가')+' 그대에게 '+josa(row.god,'으로','로')+' 서기 때문이오';
+    if(p.kinds.length) why='그 시각의 '+STEM[row.hs]+'('+STEM_KR[row.hs]+')'+hjSuf(STEM[row.hs],'이','가')+' 그대에게 '+josa(row.god,'으로','로')+' 서고, 그대의 원국 '+p.brs.join('·')+' 자리와 '+p.kinds.join('·')+'가 겹치기 때문이오';
+    return why+'.';
+  }
+  function hourShort(row){
+    var p=hourParts(row);
+    var tail=STEM[row.hs]+'('+STEM_KR[row.hs]+')'+hjSuf(STEM[row.hs],'이','가')+' '+josa(row.god,'으로','로')+' 서는 때';
+    if(p.kinds.length) return '원국 '+p.brs.join('·')+' 자리와 '+p.kinds.join('·')+', '+tail;
+    return tail;
+  }
+  function hasRel(T,kinds){
+    return (T.rels||[]).some(function(r){ return kinds.indexOf(r.kind)>=0; });
+  }
+  /* 그날 지지가 원국과 어떻게 걸리는지에 따라 하루 문장을 고른다 — 날마다 달라지는 자리 */
+  var TODAY_TAIL={
+    money:{
+      chung:'오늘 지지는 그대의 돈 자리와 부딪히오. 큰 결제와 보증은 내일로 미루고, 오늘 나간 것만 세어 두시오.',
+      eum:'돈이 오가다 서운한 말이 남기 쉬운 날이오. 값을 말할 때는 숫자로만 말하고 감정은 빼 두시오.',
+      hap:'사람과 손이 맞는 날이오. 같이 쓰는 자리에서 이익이 나니 먼저 제안해 보시오.',
+      none:'돈 자리가 조용한 날이오. 오늘 벌지 못한 것은 내일의 몫으로 남소.'},
+    work:{
+      chung:'오늘 지지는 그대의 일 자리와 부딪히오. 벌여 둔 일을 늘리지 말고 하나를 닫으시오.',
+      eum:'말이 꼬이기 쉬운 날이오. 구두로 정한 일은 오늘 안에 글로 남겨 두시오.',
+      hap:'사람과 손이 맞는 날이오. 같이 하는 일에서 답이 나오니 혼자 붙들지 마시오.',
+      none:'일 자리가 조용한 날이오. 오래 미룬 정리를 오늘 하나 끝내시오.'},
+    love:{
+      chung:'오늘 지지는 그대의 인연 자리와 부딪히오. 오늘 다툰 말은 내일로 미루시오.',
+      eum:'서운함이 쌓이기 쉬운 날이오. 짐작하지 말고 한 번 물어보시오.',
+      hap:'마음이 맞는 날이오. 연락을 미뤄 둔 사람에게 오늘 먼저 말을 거시오.',
+      none:'인연 자리가 잔잔한 날이오. 오늘은 받는 것보다 들어 주는 쪽이 낫소.'}
+  };
+  function tailKind(T,key){
+    var chung=(key==='work')?['충','형']:['충'];
+    if(hasRel(T,chung)) return 'chung';
+    if(hasRel(T,['형','해','원진','파'])) return 'eum';
+    if(hasRel(T,['육합','반합'])) return 'hap';
+    return 'none';
+  }
+  function todayTail(T,key){ return TODAY_TAIL[key][tailKind(T,key)]; }
+
   function relsLine(rels){
     if(!rels.length) return '부딪힘도 합도 없이 지나가는 자리요. 사건보다 그대가 정한 순서가 하루를 가르오.';
     var uniq={};
     rels.forEach(function(r){ uniq[r.kind]=uniq[r.kind]||[]; if(uniq[r.kind].indexOf(r.br)<0) uniq[r.kind].push(r.br); });
     return Object.keys(uniq).map(function(k){
       return uniq[k].join('·')+' 자리와 '+k+'('+TODAY_REL_SAY[k]+')';
-    }).join(', ')+'이오.';
+    }).join(', ')+'이 걸려 있소.';
   }
 
   function todayHTML(p){
     var d=p?computeSaju(p.y,p.m,p.d,p.hourIdx):null;
-    var T=todayOf(d);
+    var T=todayOf(d,p);
     var h='';
     h+='<div class="card-h"><h3>오늘 '+T.t.m+'월 '+T.t.dd+'일 · '+T.gz+'일</h3><span class="han">今日 · 無料</span></div>';
     if(!p){
@@ -3167,18 +3340,20 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
       return h;
     }
     h+='<div class="tc-score"><b>'+T.gz+'</b><span>'+(T.god?T.god+'의 날':'오늘의 일진')+' · '+T.t.m+'월 '+T.t.dd+'일</span></div>';
-    h+='<p class="tc-note">그대의 일간 <b>'+STEM[d.day.stem]+'('+STEM_KR[d.day.stem]+')</b> 위로 오늘 <b>'+STEM[T.stem]+'('+STEM_KR[T.stem]+')</b>'+hjSuf(STEM[T.stem],'이','가')+' 지나갑니다 — '+T.god+'의 날. '+T.say.total+'</p>';
+    h+='<p class="tc-note">그대의 일간 <b>'+STEM[d.day.stem]+'('+STEM_KR[d.day.stem]+')</b>'+(T.st?' — '+T.st.img+' —':'')+' 위로 오늘 <b>'+STEM[T.stem]+'('+STEM_KR[T.stem]+')</b>'+hjSuf(STEM[T.stem],'이','가')+' 지나갑니다. '+T.say.total+'</p>';
+    h+='<p class="tc-note">'+T.stance+'</p>';
+    if(T.genderNote) h+='<p class="tc-note">'+T.genderNote+'</p>';
     h+='<p class="tc-note">'+relsLine(T.rels)+'</p>';
     h+='<dl class="bk-kv">'
-      +'<div><dt>재물</dt><dd>'+T.say.money+'</dd></div>'
-      +'<div><dt>일</dt><dd>'+T.say.work+'</dd></div>'
-      +'<div><dt>연애</dt><dd>'+T.say.love+'</dd></div>'
-      +'<div><dt>행운색</dt><dd>'+T.color+'</dd></div>'
-      +'<div><dt>행운의 수</dt><dd>'+T.luckyNum+'</dd></div>'
-      +'<div><dt>피할 시간</dt><dd>'+T.avoidHour+' — '+T.hourWhy+'</dd></div>'
+      +'<div><dt>재물</dt><dd>'+T.say.money+' '+T.adv.money+(T.roleSec==='money'&&T.role?' '+T.role:'')+'</dd></div>'
+      +'<div><dt>일</dt><dd>'+T.say.work+' '+T.adv.work+(T.roleSec==='work'&&T.role?' '+T.role:'')+'</dd></div>'
+      +'<div><dt>연애</dt><dd>'+T.say.love+' '+T.adv.love+(T.roleSec==='love'&&T.role?' '+T.role:'')+'</dd></div>'
+      +'<div><dt>행운색</dt><dd>'+T.color+' · 수 '+T.luckyNum+'</dd></div>'
+      +'<div><dt>좋은 때</dt><dd>'+T.goodHour+'</dd></div>'
+      +'<div><dt>피할 때</dt><dd>'+T.avoidHour+' — '+T.hourWhy+'</dd></div>'
       +'<div><dt>피할 행동</dt><dd>'+T.say.avoid+'</dd></div>'
       +'</dl>';
-    h+='<p class="tc-caution">'+T.colorNote+' 매일 아침 이 자리가 새로 계산됩니다.</p>';
+    h+='<p class="tc-caution">'+T.colorNote+' '+T.elNote+' 매달·매일 그대의 사주와 오늘 일진으로 새로 계산됩니다.</p>';
     return h;
   }
 
@@ -3982,70 +4157,88 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
   function buildTodayBook(p){
     var d=computeSaju(p.y,p.m,p.d,p.hourIdx);
     var ctx=ctxOf(d,p);
-    var T=todayOf(d);
+    var T=todayOf(d,p);
     var t=T.t;
+    var A=T.A, st=T.st;
     var chs=[];
+    var ageNow=Math.max(1, t.y-p.y-(((t.m<p.m)||(t.m===p.m&&t.dd<p.d))?1:0));
+    var cur=currentDaewoon(ctx,ageNow);
+    var curGod=tenGod(d.day.stem,cur.stem);
     chs.push(CH('今日 — 오늘의 판정','今日',[
       P(t.y+'년 '+t.m+'월 '+t.dd+'일. 오늘의 일진은 '+T.gz+'('+T.gzKr+')일이오. 그대의 일간 '+STEM[d.day.stem]+' 위로 '+STEM[T.stem]+hjSuf(STEM[T.stem],'이','가')+' 지나가니, 오늘은 '+T.god+'의 날이오.'),
-      LEAD(T.say.total),
+      LEAD(T.stance),
+      P('그대는 '+st.img+'의 사주, 일간은 '+STEM[d.day.stem]+'('+st.kr+')요. 기운이 '+(A.strong?'무거운':'가벼운')+' 편이라 같은 '+T.god+'의 날이라도 '+(A.strong?'흘려보내는 쪽':'채우는 쪽')+'이 맞소.'),
+      P(T.elNote),
+      (T.genderNote?P(T.genderNote):null),
       P('오늘의 지지 '+BR[T.branch]+hjSuf(BR[T.branch],'이','가')+' 원국에 이렇게 걸리오. '+relsLine(T.rels)),
-      P('하루의 결은 아침에 정해지오. 오늘 아침에 무엇을 먼저 했는지가 저녁의 절반을 정하오.')
-    ],1));
-    var hourRows=[], bestH=null, worstH=null;
-    for(var h=0;h<12;h++){
-      var hs=mod(d.day.stem*2+h,10);
-      var g=tenGod(d.day.stem,hs);
-      hourRows.push([hourLabelOf(h),ganji(hs,h),g,TODAY_HOUR_SHORT[g]]);
-      var sc=godScore(g);
-      if(!bestH||sc>bestH.sc) bestH={h:h,g:g,sc:sc};
-      if(!worstH||sc<worstH.sc) worstH={h:h,g:g,sc:sc};
-    }
+      P('지금 그대는 '+ganji(cur.stem,cur.branch)+'('+curGod+') 대운의 '+ageNow+'세 계절에 서 있소. 오늘의 '+T.god+'은 그 계절 위에 얹히는 하루라, 계절의 결을 거스르면 하루가 길어지오.')
+    ].filter(Boolean),1));
+    var hourRows=[];
+    (T.hours||[]).forEach(function(row){
+      hourRows.push([hourLabelOf(row.h),ganji(row.hs,row.h),row.god,TODAY_HOUR_SHORT[row.god]]);
+    });
     chs.push(CH('時辰 — 오늘의 열두 시간','時辰',[
-      P('같은 날이라도 시각마다 하늘의 글자가 달라지오. 오늘 그대의 열두 시간을 폈다.'),
+      P('오늘 일진 '+T.gz+'의 천간 '+STEM[T.stem]+'에서 열두 시간을 놓고, 그대의 일간 '+STEM[d.day.stem]+'('+st.kr+')와 하나씩 맞추었소. 같은 날이라도 그대의 여덟 글자에 따라 눌리는 시각과 토이는 시각이 달라지오.'),
       TB(['시각','간지','십성','한 줄'], hourRows),
-      P('가장 좋은 시각은 '+HOUR_LABEL[bestH.h]+'('+bestH.g+')요. 값을 부르거나 서명할 일은 그 시각에 두시오.'),
-      P('가장 눌리는 시각은 '+HOUR_LABEL[worstH.h]+'('+worstH.g+')요. 그 시각에는 큰 결정을 두지 말고 몸을 움직이시오.')
-    ],1));
+      P('가장 트이는 시각은 '+HOUR_LABEL[T.bestH.h]+'('+T.bestH.god+')요. '+hourReason(T.bestH)+' 값을 부르거나 서명할 일은 그 시각에 두시오.'),
+      P('가장 눌리는 시각은 '+HOUR_LABEL[T.worstH.h]+'('+T.worstH.god+')요. '+hourReason(T.worstH)+' 그 시각에는 큰 결정을 두지 말고 몸을 움직이시오.'),
+      (T.genderFwd===null?null:P(T.genderFwd?'계절이 앞으로 가는 사주니, 트이는 시각에는 먼저 말을 거시오.':'계절이 뒤로 가는 사주니, 트이는 시각에는 받을 것을 받아 두시오.'))
+    ].filter(Boolean),1));
     chs.push(CH('財·業·緣 — 세 가지 자리','財業緣',[
       H('재물'),
-      P(T.say.money),
-      P('오늘의 지지가 그대의 재성 자리와 '+(T.rels.some(function(r){return r.kind==='충';})?'부딪히오. 큰 결제는 내일로 미루시오.':'얽히지 않소. 정해진 돈은 정해진 대로 움직이시오.')),
+      P(st.money),
+      P(T.adv.money),
+      (T.roleSec==='money'&&T.role?P(T.role):P(todayTail(T,'money'))),
+      (T.roleSec==='money'&&T.role?P(todayTail(T,'money')):null),
       H('일'),
-      P(T.say.work),
-      P('오늘 처리할 일은 하나만 정하시오. 둘을 정하면 둘 다 반쯤 남소.'),
+      P((A.strong?'그대의 일은 밀어붙이는 쪽이 맞소. 넘치는 기운을 일로 흘려보내야 몸이 가벼워지오.':'그대의 일은 기대는 쪽이 맞소. 혼자 다 지면 중간에 무너지니 사람을 곁에 두시오.')),
+      P(T.adv.work),
+      (T.roleSec==='work'&&T.role?P(T.role):P(todayTail(T,'work'))),
+      (T.roleSec==='work'&&T.role?P(todayTail(T,'work')):null),
       H('연애'),
-      P(T.say.love),
-      P('연락할 사람이 있으면 밤보다 낮에 하시오. 밤의 말은 낮보다 무겁게 들리오.')
-    ],1));
+      P(st.love),
+      P(T.adv.love),
+      (T.roleSec==='love'&&T.role?P(T.role):P(todayTail(T,'love'))),
+      (T.roleSec==='love'&&T.role?P(todayTail(T,'love')):null)
+    ].filter(Boolean),1));
     chs.push(CH('幸運色과 避할 것','幸運',[
       KV([
-        ['행운색', T.color],
+        ['행운색', T.color+' — '+EL_HZ[T.colorEl]+'('+T.colorEl+')의 색'],
         ['행운의 수', T.luckyNum],
-        ['행운의 방위', EL_REMEDY[T.A.yong].dir],
-        ['피할 시간', T.avoidHour],
+        ['행운의 방위', EL_REMEDY[T.colorEl].dir],
+        ['좋은 시각', T.goodHour],
+        ['피할 시각', T.avoidHour+' — '+T.hourWhy],
         ['피할 행동', T.say.avoid]
       ]),
       P(T.colorNote),
-      P('피할 시간에는 큰 결정과 서명을 두지 마시오. 그 시간에는 몸을 움직이거나 물을 마시시오. 그 둘이 기운을 돌리오.'),
-      P('그리고 하루 한 번, '+EL_REMEDY[T.A.yong].taste.split(' — ')[0]+'을 입에 드시오. 값이 들지 않는 처방이오.')
-    ],1));
+      P('피할 시각에는 큰 결정과 서명을 두지 마시오. 그 시간에는 몸을 움직이거나 물을 마시시오. 그 둘이 기운을 돌리오.'),
+      (T.genderFwd===null?null:P(T.genderFwd?'개운은 앞에 두시오 — 새 그릇을 먼저 들이고, 헌 것을 뒤에 버리시오.':'개운은 뒤에 두시오 — 헌 것을 먼저 비우고, 새 그릇은 그다음에 들이시오.')),
+      P('그리고 하루 한 번, '+EL_REMEDY[T.colorEl].taste.split(' — ')[0]+'을 입에 드시오. 값이 들지 않는 처방이오.')
+    ].filter(Boolean),1));
     var wk=[], now=new Date();
     for(var i=0;i<7;i++){
       var dd2=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i);
       var idx=mod(jdn(dd2.getFullYear(),dd2.getMonth()+1,dd2.getDate())+49,60);
       var s2=idx%10, b2=idx%12, g2=tenGod(d.day.stem,s2);
+      var rel2=[];
+      natalBranches(d).forEach(function(nb){
+        branchPairRels(BR_KR[b2],nb).forEach(function(r){ rel2.push(r.kind); });
+      });
       wk.push([String(dd2.getMonth()+1).padStart(2,'0')+'.'+String(dd2.getDate()).padStart(2,'0'), ganji(s2,b2), g2,
-        (BR_KR[b2]===CHUNG[BR_KR[d.day.branch]]?'그대의 일지와 부딪힘':TODAY_WEEK_SHORT[g2])]);
+        rel2.length?(rel2[0]+' — '+TODAY_REL_SAY[rel2[0]]):TODAY_WEEK_SHORT[g2]]);
     }
     chs.push(CH('七日 — 이번 주의 흐름','七日',[
-      P('오늘부터 이레를 미리 놓았소. 큰 약속은 십성이 좋은 날에 두시오.'),
+      P('오늘부터 이레를 그대의 일지 '+BR_KR[d.day.branch]+'('+BR[d.day.branch]+')를 기준으로 원국에 그대로 대 보았소. 날마다 지지가 그대의 자리와 어떻게 걸리는지가 적혀 있으니, 큰 약속은 그 결을 보고 두시오.'),
       TB(['날짜','간지','십성','그날의 결'],wk),
+      (T.genderFwd===null?null:P(T.genderFwd?'순행의 사주라, 이레 가운데 밀 날은 앞에서 고르시오.':'역행의 사주라, 이레 가운데 거둘 날은 뒤에서 고르시오.')),
       P('이 표는 매일 새로 계산되오. 내일 아침에 다시 펴면 내일의 자리로 바뀌어 있소.')
-    ],1));
+    ].filter(Boolean),1));
     chs.push(CH('結 — 오늘의 한 줄','結',[
       P('오늘은 '+T.god+'의 날이오. 그 결을 거스르지 말고 그 결에 맞춰 움직이시오.'),
+      P('오늘 쓸 색은 '+T.color+', 수는 '+T.luckyNum+', 트이는 시각은 '+HOUR_LABEL[T.bestH.h]+'이오. 저녁에 오늘 하루를 한 줄로 적어 두면 내일의 자리가 더 밝히 보이오.'),
+      (T.genderFwd===null?null:P(T.genderFwd?'오늘로 미루지 않는 것이 그대의 개운이오. 내일은 오늘 짚은 자리 위에서만 열리오.':'오늘 접는 것이 그대의 개운이오. 접은 자리에만 내일이 열리오.')),
       QT(T.say.avoid+' — 오늘 이 한 가지만 피하면 하루가 무사하오.')
-    ],1));
+    ].filter(Boolean),1));
     numChs(chs);
     return {chapters:chs, ctx:ctx, d:d};
   }
