@@ -665,6 +665,19 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
   #result{max-width:780px;margin-left:auto;margin-right:auto}
   .band{max-width:780px;margin-left:auto;margin-right:auto}
 }
+/* 인쇄·PDF — 종이에는 서책만 남기고, 어두운 배경 대신 검은 글씨로 읽히게 */
+@media print{
+  .topbar,.hero,.best,#formsec,.pkgsec,.band,.modal,.toast,.bk-tools,.bk-tabs,.bk-fine,.seq-line{display:none!important}
+  html,body{background:#fff!important;color:#1a1a1a!important}
+  .wrap{max-width:none!important;padding:0!important}
+  #result,#books{max-width:none!important;margin:0!important;padding:0!important;background:transparent!important}
+  #result *{color:#1a1a1a!important}
+  .book *{color:#1a1a1a!important;background:transparent!important;box-shadow:none!important;border-color:#c9c2b2!important}
+  .book .vd,.book blockquote,.book th{background:#f4f1ea!important}
+  .bk-tb-wrap{overflow:visible!important}
+  .book tr,.book td,.book th,.book .vd,.book blockquote{break-inside:avoid;page-break-inside:avoid}
+  .reveal-line{color:#8a7a52!important}
+}
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.001s!important;transition-duration:.001s!important}
 }
