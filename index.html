@@ -2374,6 +2374,30 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
   /* =========================================================
      1단 — 상·하반기 핵심 비책
      ========================================================= */
+
+  /* 성별은 대운의 방향과 배우자 자리를 바꾼다 — 같은 여덟 글자라도 남녀의 책이 같을 수 없다 */
+  function sexLineYear(ctx,p){
+    var who=(p.gender==='남')?'남성':'여성';
+    var fwd=ctx.dw.forward;
+    return '그대는 '+who+'의 사주라 대운을 '+(fwd?'순행':'역행')+'으로 놓았소. '
+      +(fwd?'계절이 앞에서 당기니 기회가 오면 먼저 잡는 자리가 그대요. 이 책의 월운도 그 계절 위에 얹어 읽으시오.'
+           :'계절이 뒤에서 거두니 기회는 늦게 오나 한 번 잡으면 오래 남소. 이 책의 월운도 그 계절 위에 얹어 읽으시오.');
+  }
+  function sexLineClose(ctx,p){
+    var fwd=ctx.dw.forward;
+    return (p.gender==='남')
+      ? (fwd?'남성 순행의 사주요. 올해 접은 일은 내년에 다시 펴지 마시오. 펴는 순간 값이 두 배가 되오.'
+            :'남성 역행의 사주요. 올해 미룬 결단을 내년까지 끌지 마시오. 끄는 동안 사람이 먼저 떠나오.')
+      : (fwd?'여성 순행의 사주요. 올해 연 자리를 내년에 굳히시오. 굳히지 않으면 남이 가져가오.'
+            :'여성 역행의 사주요. 올해 거둘 것을 미루지 마시오. 거두지 않으면 내년에는 거둘 자리가 없소.');
+  }
+  function sexLineMoney(ctx,p){
+    return '그대는 '+(p.gender==='남'?'남성':'여성')+'의 사주요. '
+      +(p.gender==='남'?'재성은 재물이자 아내의 자리, 관성은 명예와 직장의 자리로 읽으시오.'
+                       :'재성은 재물이자 살림의 자리, 관성은 남편과 직장의 자리로 읽으시오.')
+      +' 돈의 판정은 그 두 자리를 함께 보아야 어긋나지 않소.';
+  }
+
   function openingChapter(ctx,p){
     var a=ctx.a, d=ctx.d;
     var sj=STEM_JUDGE[STEM[d.day.stem]];
@@ -2385,6 +2409,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
       ? '그대는 기운이 넘치는 사주요. 넘치는 기운을 안에 두면 곪소. 밖으로 흘려 값으로 바꾸는 '+EL_HZ[a.yong]+'('+a.yong+') 하나면 이 사주는 무기가 되오.'
       : '그대는 기운이 얇은 사주요. 혼자 다 지면 몸이 먼저 꺾이오. '+EL_HZ[a.yong]+'('+a.yong+')을 채워 주는 사람과 자리를 곁에 두시오. 그것은 위로가 아니라 조건이오.')));
     out.push(P('일간은 '+STEM[d.day.stem]+'('+STEM_DEEP[STEM[d.day.stem]].kr+'). '+sj.one));
+    if(p&&p.gender) out.push(P(sexLineYear(ctx,p)));
     out.push(P('무기는 '+josa(sj.gift,'이오','요')+'. 약점은 정해져 있소. '+sj.cut+'.'));
     out.push(P('약은 '+EL_HZ[a.yong]+'('+a.yong+'), 독은 '+EL_HZ[a.gi]+'('+a.gi+')이오. 이 책의 모든 판정은 그 둘 위에 서 있소.'));
     out.push(QT('쓸데없는 말은 덜겠소. 여기서부터는 판정만 적소.'));
@@ -2780,6 +2805,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     out.push(P('삼 년의 순서를 지키시오. 열고, 값을 치르고, 굳히는 것 — 그 셋이오.'));
     out.push(P('그대의 사주에서 가장 귀한 것은 '+EL_HZ[ctx.a.yong]+'('+ctx.a.yong+') 하나요. 밖에서 오는 운은 그 위에 얹히는 것일 뿐이오.'));
     out.push(P('2027년 겨울에 이 책을 다시 펴시오. 같은 글이 다른 뜻으로 읽힐 것이오.'));
+    if(p&&p.gender) out.push(P(sexLineClose(ctx,p)));
     out.push(QT('가려진 눈이 열리는 것은 운이 아니라, 제 글자를 마주 보는 순간이오. — 금안당 당주 신유'));
     return out;
   }
@@ -3980,10 +4006,11 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     chs.push(CH('開卷 — 돈 그릇, 한 줄 판정','開卷',[
       P(whoOf(p)+'의 여덟 글자에서 돈만 골라 읽었소. '+birthOf(p)+'. '+fourOf(d)+'.'),
       VD('그대의 돈 그릇은 '+M.type+'이오. '+M.typeLine),
+      (p&&p.gender?P(sexLineMoney(ctx,p)):null),
       P('재성 '+M.jae+'자, 식상 '+M.sik+'자, 비겁 '+M.bi+'자요. '+(M.sik>=1&&M.jae>=1?'만드는 손과 받는 그릇이 함께 있소. 앉아서 월급만 받기에는 아까운 구조요.':(M.jae===0&&M.sik>=1?'만드는 손은 있으나 재성이 겉에 없소. 값을 그대가 정하지 않으면 남이 정하오.':(M.sik===0?'만드는 손이 얇소. 남이 만든 것을 유통하고 중개하는 자리에서 그대의 몫이 생기오.':'받는 그릇은 있으나 만드는 손이 얇소. 중개와 유통에서 그대의 몫이 생기오.')))),
       P(M.warehouses.length?'재고(財庫)는 '+M.warehouses.join('·')+'에 '+M.warehouses.length+'자요. 벌어도 남기오. 다만 창고는 열어 본 사람만 쓰오.':'창고가 원국에 없소. 그릇이 얕은 것이 아니라 물이 흐르는 사주요. 저축과 보험이 창고의 몫을 하오.'),
       QT('돈은 쫓는 자에게 숨고, 그릇을 갖춘 자에게 걸어 들어오오.')
-    ],1));
+    ].filter(Boolean),1));
     chs.push(CH('財路 — 구조와 새는 곳','財路',[
       P('그대가 돈을 버는 방식은 '+M.empl+'이오. '+M.emplLine),
       P('새는 곳은 정해져 있소 — '+EL_HZ[a.gi]+'('+a.gi+')의 사람에게 서는 보증이오. 그 자리에서 그대의 돈이 먼저 나가오.'),
