@@ -792,8 +792,8 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
 
         <div class="field">
           <label for="birth">생년월일</label>
-          <input class="input" id="birth" name="birth" type="text" inputmode="numeric" autocomplete="bday" maxlength="10" placeholder="예: 19970224" aria-describedby="birthHint" required>
-          <p class="field-hint" id="birthHint">숫자만 쳐도 1997-02-24 처럼 정리됩니다 · 1920~2026년</p>
+          <input class="input" id="birth" name="birth" type="text" inputmode="numeric" autocomplete="bday" maxlength="10" placeholder="예: 0000-00-00" aria-describedby="birthHint" required>
+          <p class="field-hint" id="birthHint">숫자만 쳐도 0000-00-00 처럼 정리됩니다 · 1920~2026년</p>
           <p class="field-err" id="birthErr" role="alert"></p>
         </div>
 
@@ -832,7 +832,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
           </div>
           <div class="field">
             <label for="pBirth">상대방 생년월일</label>
-            <input class="input" id="pBirth" name="pBirth" type="text" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="예: 19950312">
+            <input class="input" id="pBirth" name="pBirth" type="text" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="예: 0000-00-00">
             <p class="field-err" id="pBirthErr" role="alert"></p>
           </div>
           <div class="field">
@@ -1374,7 +1374,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
      ========================================================= */
   var BIRTH_MIN_Y=1920, BIRTH_MAX_Y=2026;
   var $birth=el('birth'), $birthErr=el('birthErr');
-  var BIRTH_HINT='생년월일을 숫자 8자리로 적어 주십시오. 예: 19970224';
+  var BIRTH_HINT='생년월일을 숫자 8자리로 적어 주십시오. 예: 00000000';
 
   function pad2(n){ return String(n).padStart(2,'0'); }
   function birthDigits(v){ return (v||'').replace(/[^0-9]/g,'').slice(0,8); }
@@ -1384,7 +1384,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     return ds.slice(0,4)+'-'+ds.slice(4,6)+'-'+ds.slice(6);
   }
 
-  // 19970224 / 1997-02-24 둘 다 받아 검증. 성공하면 {y,m,d}, 실패하면 {err:안내문구}
+  // 00000000 / 0000-00-00 둘 다 받아 검증. 성공하면 {y,m,d}, 실패하면 {err:안내문구}
   function parseBirth(raw){
     var ds=birthDigits(raw);
     if(ds.length!==8) return {err:BIRTH_HINT};
@@ -1410,7 +1410,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
   }
 
   if($birth){
-    // 입력하는 대로 1997-02-24 형태로 하이픈을 넣어 준다
+    // 입력하는 대로 0000-00-00 형태로 하이픈을 넣어 준다
     $birth.addEventListener('input',function(){
       var ds=birthDigits($birth.value);
       var next=fmtBirth(ds);
@@ -4040,8 +4040,40 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
   var UNLOCK_KEY='geum_unlock_v1';
   var unlockState={ tier:0, code:'' };
   var bookState={ tier:0, theme:'', book:null, plain:'' };
+  var resetDone=false;
+
+  /* ?reset=1 · ?lock=1 — 이 브라우저에 저장된 열람 코드를 지우고 미해금(일반 손님) 화면으로 되돌린다 */
+  function applyResetQuery(){
+    var q;
+    try{ q=new URLSearchParams(location.search); }catch(e){ return false; }
+    function on(v){ v=String(v||'').toLowerCase(); return v==='1'||v==='true'||v==='yes'||v==='on'; }
+    if(!on(q.get('reset')) && !on(q.get('lock'))) return false;
+
+    unlockState.tier=0; unlockState.code='';
+    bookState.tier=0; bookState.book=null; bookState.plain='';
+    try{
+      localStorage.removeItem(UNLOCK_KEY);
+      /* 이름이 같은 옛 키가 남아 있으면 함께 지운다 */
+      for(var i=localStorage.length-1;i>=0;i--){
+        var k=localStorage.key(i);
+        if(k && k.indexOf('geum_unlock')===0) localStorage.removeItem(k);
+      }
+    }catch(e){}
+
+    /* 주소에서 초기화·해금 파라미터를 걷어 낸다 — 새로고침해도 다시 잠긴 채로 남도록 */
+    try{
+      q.delete('reset'); q.delete('lock');
+      q.delete('unlock'); q.delete('tier');
+      var qs=q.toString();
+      if(history.replaceState) history.replaceState(null,'',location.pathname+(qs?'?'+qs:'')+location.hash);
+    }catch(e){}
+
+    resetDone=true;
+    return true;
+  }
 
   function loadUnlock(){
+    applyResetQuery();
     try{
       var raw=localStorage.getItem(UNLOCK_KEY);
       if(raw){
@@ -4528,6 +4560,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
   }
 
   loadUnlock();
+  if(resetDone) toast('봉인을 지웠소 · 아직 열리지 않은 처음 화면입니다');
 
   if(el('bkCopyTop')) el('bkCopyTop').addEventListener('click',function(){
     if(!bookState.plain && state.profile) renderBook(bookState.tier||unlockState.tier||1);
