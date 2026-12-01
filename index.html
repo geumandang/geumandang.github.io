@@ -1705,12 +1705,16 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
      6. 유료 서책(密書) — 결제·해금 설정
      래피드(Latpeed) 상품 URL만 채우면 결제 버튼이 바로 연결됩니다.
      ========================================================= */
-  var LATPEED_URLS = { tier1:'', tier2:'', tier3:'' };
+  var LATPEED_URLS = {
+    tier1:'https://www.latpeed.com/products/ASWA5',
+    tier2:'https://www.latpeed.com/products/xv2O0',
+    tier3:'https://www.latpeed.com/products/5djv1'
+  };
   var UNLOCK_CODES = { 'GEUM2027':1, 'GEUM3Y':2, 'GEUMVIP':3 };
   var TIER_META = {
-    1:{ code:'GEUM2027', name:'2027 정미년 신년비책', price:'14,900원', short:'1단 · 상·하반기 비책', urlKey:'tier1' },
-    2:{ code:'GEUM3Y',   name:'신년비책 + 월별 신호등·평생 명반', price:'29,900원', short:'2단 · 월별 신호등', urlKey:'tier2' },
-    3:{ code:'GEUMVIP',  name:'2027 인생 사주 풀패키지', price:'39,900원', short:'3단 · VIP 삼 년', urlKey:'tier3' }
+    1:{ code:'GEUM2027', name:'사주 비책 1단 — 상·하반기 핵심 판정', price:'14,900원', short:'1단 · 상·하반기 비책', urlKey:'tier1' },
+    2:{ code:'GEUM3Y',   name:'사주 비책 2단 — 12개월 신호등·10년 대운', price:'29,900원', short:'2단 · 월별 신호등', urlKey:'tier2' },
+    3:{ code:'GEUMVIP',  name:'사주 비책 3단 — 3개년 총운·개운 처방', price:'39,900원', short:'3단 · VIP 삼 년', urlKey:'tier3' }
   };
 
   var SAENG={목:'화',화:'토',토:'금',금:'수',수:'목'};
