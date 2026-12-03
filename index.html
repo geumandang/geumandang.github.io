@@ -4482,7 +4482,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
   /* =========================================================
      10. 서책 렌더링 · 복사 · 공유 · 해금
      ========================================================= */
-  var UNLOCK_KEY='geum_unlock_v1';
+  var UNLOCK_KEY='geum_unlock_v2';
   var unlockState={ tier:0, code:'' };
   var bookState={ tier:0, theme:'', book:null, plain:'' };
   var resetDone=false;
@@ -4519,6 +4519,8 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
 
   function loadUnlock(){
     applyResetQuery();
+    /* 예전 키(geum_unlock_v1)로 이미 풀려 있던 브라우저도 다시 잠기게 한다 */
+    try{ localStorage.removeItem('geum_unlock_v1'); }catch(e){}
     try{
       var raw=localStorage.getItem(UNLOCK_KEY);
       if(raw){
@@ -4656,14 +4658,13 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     var b=String(p.y)+pad2(p.m)+pad2(p.d);
     var q='?b='+b+'&t='+(p.hourIdx===null?'':p.hourIdx)
         +'&g='+encodeURIComponent(p.gender||'')
-        +'&th='+encodeURIComponent(p.theme||'')
-        +'&tier='+(bookState.tier||unlockState.tier||1);
+        +'&th='+encodeURIComponent(p.theme||'');
     if(p.partner){
       q+='&p2b='+String(p.partner.y)+pad2(p.partner.m)+pad2(p.partner.d)
         +'&p2t='+(p.partner.hourIdx===null?'':p.partner.hourIdx)
         +'&p2g='+encodeURIComponent(p.partner.gender||'');
     }
-    if(unlockState.code) q+='&unlock='+encodeURIComponent(unlockState.code);
+    /* 공유 링크에는 열람 코드·유료 단계를 싣지 않는다 — 받은 사람은 무료 결과만 본다 */
     return location.origin+location.pathname+q;
   }
 
@@ -4709,14 +4710,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
   function applyShareParams(){
     var q;
     try{ q=new URLSearchParams(location.search); }catch(e){ return false; }
-    /* ?unlock=GEUMVIP 처럼 코드만 든 주소도 먼저 등록한다 */
-    var code0=q.get('unlock');
-    var ct0=tierForCode(code0);
-    if(ct0){
-      unlockState.tier=Math.max(unlockState.tier,ct0);
-      unlockState.code=normCode(code0);
-      saveUnlock();
-    }
+    /* 주소의 ?unlock= 코드로는 해금하지 않는다 — 코드는 오직 페이지 입력창에서만 받는다 */
     var b=q.get('b');
     if(!b) return false;
     var r=parseBirth(b);
@@ -4745,18 +4739,8 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     renderResult(p);
     $result.classList.add('on');
 
-    var code=q.get('unlock');
-    var ct=tierForCode(code);
-    if(ct){
-      unlockState.tier=Math.max(unlockState.tier,ct);
-      unlockState.code=normCode(code);
-      saveUnlock();
-    }
-    if(unlockState.tier>0){
-      var want=parseInt(q.get('tier')||'0',10);
-      if(!(want>=1 && want<=unlockState.tier)) want=unlockState.tier;
-      renderBook(want);
-    }
+    /* 이 브라우저에 이미 등록된 열람 코드가 있을 때만 서책을 펼친다 (공유 링크만으로는 잠긴 채) */
+    if(unlockState.tier>0) renderBook(unlockState.tier);
     setTimeout(function(){
       $result.scrollIntoView({behavior:'auto',block:'start'});
     },60);
