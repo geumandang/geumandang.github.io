@@ -968,7 +968,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     </div>
 
     <button class="btn-primary pkg-cta" id="pkgCta" type="button">29,900원 · 추천 패키지 열기</button>
-    <p class="pkg-fine" id="pkgFine">무료 총평은 그대로 남습니다 · 결제 완료 후 받은 열람 코드로 바로 펼쳐집니다</p>
+    <p class="pkg-fine" id="pkgFine">무료 총평은 그대로 남습니다 · 결제가 끝나면 완료 화면에 열람 코드가 바로 표시됩니다</p>
   </section>
 
   <!-- ================= 유료 서책 (해금 후 펼쳐짐) ================= -->
@@ -1042,8 +1042,8 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
 
     <div class="notice">
       <b>래피드(Latpeed)로 결제합니다.</b><br>
-      결제가 끝나면 열람 코드가 카카오 알림톡과 메일로 발송됩니다. 받은 코드를 아래에 넣으면
-      이 자리에서 바로 서책 전체가 펼쳐집니다. 결제 전에도 무료 총평은 그대로 남습니다.
+      결제가 끝나면 완료 화면에 열람 코드가 바로 표시됩니다 (카톡·메일 별도 발송 없음 · 화면 캡처 권장).
+      그 코드를 아래에 넣으면 이 자리에서 바로 서책 전체가 펼쳐집니다. 결제 전에도 무료 총평은 그대로 남습니다.
     </div>
 
     <ul class="toc" id="modalToc"></ul>
@@ -1310,17 +1310,11 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     var dohwaKr=DOHWA[BR[br]], dohwa=BR_KR.indexOf(dohwaKr);
     if(dohwa<0) dohwa=BR.indexOf(dohwaKr);
     var p1='도화는 '+(dohwa>=0?BR[dohwa]+'('+BR_KR[dohwa]+')':'제 자리')+'에 앉았소. 그 자리의 사람이 그대의 눈을 먼저 붙드오 — 사주보다 눈이 먼저 아는 인연이오.';
-    var loveGods=(p.gender==='여')?['정관','편관']:(p.gender==='남')?['정재','편재']:['정관','편관','정재','편재'];
-    var rows=monthsOf2027().map(function(mo){
-      var rel=branchRel(mo.branch, ctx.natal), g2=tenGod(d.day.stem, mo.stem), sc=0;
-      if(rel.hap.length) sc+=2;
-      if(rel.chung.length) sc-=2;
-      if(loveGods.indexOf(g2)>=0) sc+=2;
-      if(g2==='겁재') sc-=1;
-      return {m:mo.m,stem:mo.stem,branch:mo.branch,sc:sc};
-    });
-    var top=byMonth(rows.slice().sort(function(x,y){ return y.sc-x.sc; }).slice(0,3));
-    var p2='2027 정미년에 인연이 트이는 달 — '+top.map(function(r){ return mMonth(r); }).join(' · ')+'. 그 달에는 기다리지 말고 그대가 먼저 글자를 보내시오.';
+    /* 인연이 트이는 달 — 서책 緣장과 같은 함수(loveOpenMonths)로 뽑는다. 무료와 유료가 다른 달을 적으면 안 된다 */
+    var O=loveOpenMonths(ctx,p,3), top=O.months;
+    var p2=(O.open
+      ? '2027 정미년에 인연이 트이는 달 — '+top.map(function(r){ return mMonth(r); }).join(' · ')+'. 그 달에는 기다리지 말고 그대가 먼저 글자를 보내시오.'
+      : '2027 정미년에는 유난히 활짝 트이는 달이 없소. 굳이 꼽으면 '+top.map(function(r){ return mMonth(r); }).join(' · ')+' — 그 달에도 기다리지 말고 그대가 먼저 글자를 보내시오.');
     var p3=a.strong
       ? '사주가 무거운 그대는 사랑에서도 주도권을 놓지 않으려 하오. 그 힘이 사람을 누르지 않게만 하시오.'
       : '사주가 가벼운 그대는 상대의 기운에 쉽게 기우오. 곁에 둘 사람을 고를 때 그대가 숨이 편해지는 쪽을 고르시오.';
@@ -2519,6 +2513,8 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
   /* 달 목록은 언제나 1월부터 차례로 읽는다 */
   function byMonth(list){ return list.slice().sort(function(x,y){ return x.m-y.m; }); }
   function monthNames(list){ return byMonth(list).map(function(r){ return r.m+'월'; }).join('·'); }
+  /* 열린 달 — 신호등이 🟢이고 원국과 충이 걸리지 않은 달만. 🟡·충 달을 '열린 달'로 부르면 표·STOP과 어긋난다 */
+  function openMonths(rows){ return byMonth(rows.filter(function(r){ return sigOf(r.score)==='🟢' && !r.rel.chung.length; })); }
   function monthsAsc(list){ return monthNames(list); }
   /* GO 판정 — 걸 달을 앞에, 매듭지을 달을 뒤에 둔다 */
   function goSpanVerdict(go,openVerb){
@@ -2601,8 +2597,12 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     var out=[];
     out.push(P('2027년은 정미년(丁未年)이오. 하늘에 丁火, 땅에 未土 — 작은 불이 마른 땅 위에서 오래 타는 해요.'));
     out.push(P('그대의 일간에게 이 해의 하늘은 '+josa(yg,'으로','로')+' 내려왔소. '+YEAR_TENGOD[yg]));
-    var ms=monthScores(ctx), b=bestOf(ms,2), w=worstOf(ms,2);
-    out.push(VD('2027년, 그대의 문은 '+monthNames(b)+'에 열리고 '+sigMonths(ms,'🔴')+'에 닫히오. 그 사이에 그해의 것이 다 오가오.'));
+    var ms=monthScores(ctx), o=openMonths(ms), red=sigMonths(ms,'🔴');
+    out.push(VD(o.length===0
+      ? '2027년, 그대에게 활짝 열린 문은 없소. 열두 달 모두 지키거나 멈추는 데 쓰고, 특히 '+red+'에는 닫으시오.'
+      : (o.length===1
+        ? '2027년, 그대의 문은 '+monthNames(o)+' 한 달에만 열리고 '+red+'에 닫히오. 그 한 달에 그해의 것을 다 챙기시오.'
+        : '2027년, 그대의 문은 '+monthNames(o)+'에 열리고 '+red+'에 닫히오. 그 사이에 그해의 것이 다 오가오.')));
     out.push(P('그대의 사주는 '+(a.strong?'일간을 돕는 기운이 '+a.support+'자 — 넘치는 신강(身强)이오. 넘치는 것을 안에 두면 곪소.':'일간을 돕는 기운이 '+a.support+'자 — 모자라는 신약(身弱)이오. 혼자 다 지면 몸이 먼저 꺾이오.')));
     out.push(P((rel.chung.length
       ? '미토(未土)가 원국의 '+uniqList(rel.chung).join('·')+' 자리와 정면으로 부딪히오. 몸과 살림의 자리가 흔들리고, 그 흔들림이 묵은 것을 내려놓게 하오.'
@@ -2736,7 +2736,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
      ========================================================= */
   function tier2OpenChapter(ctx,p){
     var a=ctx.a;
-    var ms=monthScores(ctx), b=bestOf(ms,2), w=worstOf(ms,3), sc=sigCount(ms);
+    var ms=monthScores(ctx), o=openMonths(ms), sc=sigCount(ms);
     var age=age2027(p), cur=currentDaewoon(ctx,age);
     var M=moneyStructureOf(ctx);
     var T=careerTop3(ctx);
@@ -2744,7 +2744,11 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     var out=[];
     out.push(LEAD('1단에서 그대는 문이 어디인지까지만 보았소. 2단은 그 문이 언제 닫히는지, 무엇으로 벌고 누구를 피할지를 적소.'));
     out.push(P('새로 여는 것은 넷이오 — 열두 달의 신호등, 십 년 대운의 타임라인, 돈이 들어오는 구조와 업·부업 셋, 그리고 피해야 할 인연의 유형이오.'));
-    out.push(VD('2027년 그대에게 열린 달은 '+monthNames(b)+' — 두 달이오. 나머지 열 달은 지키거나 멈추는 데 쓰시오.'));
+    out.push(VD(o.length
+      ? (o.length===1
+        ? '2027년 그대에게 열린 달은 '+monthNames(o)+' 한 달뿐이오. 그 한 달에 승부를 걸고, 나머지 달은 지키거나 멈추는 데 쓰시오.'
+        : '2027년 그대에게 열린 달은 '+monthNames(o)+'이오. 나머지 달은 지키거나 멈추는 데 쓰시오.')
+      : '2027년 그대에게 열린 달은 없소 — 열두 달 모두 지키거나 멈추는 데 쓰는 해요. '+sigMonths(ms,'🔴')+'은 특히 닫으시오.'));
     out.push(P('닫힌 달은 '+sigMonths(ms,'🔴')+'이오. 그 달에 서명하면 그해의 이익이 그 달에 다 나가오.'));
     out.push(P('열두 달의 신호는 🟢 '+sc['🟢']+' · 🟡 '+sc['🟡']+' · 🔴 '+sc['🔴']+'이오. 초록이 셋을 넘지 않는 해는 벌이보다 지키기가 답이오.'));
     out.push(P('지금 그대는 '+age+'세, '+ganji(cur.stem,cur.branch)+' 대운의 '+(age-cur.age)+'년째요. 이 계절에 벌인 것은 이 계절 안에서 거두어야 하오.'));
@@ -2762,13 +2766,16 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
   }
 
   function signalChapter(ctx){
-    var ms=monthScores(ctx), b=bestOf(ms,2), w=worstOf(ms,2), sc=sigCount(ms);
+    var ms=monthScores(ctx), b=bestOf(ms,2), o=openMonths(ms), w=worstOf(ms,2), sc=sigCount(ms);
     var out=[];
     out.push(LEAD('열두 달을 신호로 적었소. 초록에서 걸고, 붉은 데서 멈추시오.'));
     out.push(TB(['달','간지','신호','한 줄 주의','할 일'], signalRows(ms)));
     out.push(P('🟢 공격 — 움직여도 된다. 🟡 관망 — 지킨다. 🔴 멈춤 — 서명·이직·큰돈을 두지 않는다.'));
     out.push(P('이 해의 초록은 '+sc['🟢']+'달, 노랑은 '+sc['🟡']+'달, 붉음은 '+sc['🔴']+'달이오. 초록이 노랑보다 적은 해는 그 자체로 경고요 — 벌이보다 지키기가 답이오.'));
-    out.push(P('가장 센 초록은 '+mRef(b[0])+'이오. 값을 올릴 일은 그 달에 올리고, 사람을 만날 일은 '+mRef(b[1])+'에 두시오.'));
+    var og=sortDesc(o);
+    out.push(P(og.length
+      ? '가장 센 초록은 '+mRef(og[0])+'이오. '+(og[1]?'값을 올릴 일은 그 달에 올리고, 사람을 만날 일은 '+mRef(og[1])+'에 두시오.':'값을 올릴 일도 사람을 만날 일도 그 달에 모으시오.')
+      : '이 해에는 초록 달이 없소. 가장 나은 달은 '+mRef(b[0])+'이오 — 그 달에도 새로 벌이지 말고 지키는 데 쓰시오.'));
     out.push(P('붉은 달은 '+sigMonths(ms,'🔴')+'이오. 그 가운데 '+mRef(w[0])+'이 가장 무겁소. '+(w[0].rel.chung.length?'원국 '+uniqList(w[0].rel.chung).join('·')+' 자리를 때리는 달이라 몸과 살림이 함께 흔들리오.':'그 달의 하늘이 그대를 누르오.')));
     out.push(VD(mLab(w[0])+' — 이 달은 움직이지 마시오. 손해가 문 밖에 서 있소.'));
     return out;
@@ -3694,13 +3701,20 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     rows.forEach(function(r){ c[sigOf(r.score)]++; });
     return c;
   }
-  function loveGoodMonths(ctx,p,n){
-    var rows=loveMonths(ctx,p);
-    var good=rows.filter(function(r){ return !r.rel.chung.length && (r.rel.hap.length || (r.score>=3)); });
-    if(!good.length) good=rows.filter(function(r){ return !r.rel.chung.length; });
-    if(!good.length) good=rows.slice();
-    return good.sort(function(x,y){ return y.score-x.score; }).slice(0,n||3);
+  /* 2027 인연의 달 — 무료 총평과 서책 緣장이 함께 쓰는 하나의 계산.
+     신호등이 🟢이고 원국과 충이 걸리지 않은 달만 '문이 열리는 달'로 부르고, 달력 순서로 돌려준다.
+     그런 달이 하나도 없으면 가장 나은 달로 대신하고 open:false로 알린다. */
+  function loveOpenMonths(ctx,p,n){
+    var rows=loveMonths(ctx,p), cap=n||3;
+    var open=rows.filter(function(r){ return sigOf(r.score)==='🟢' && !r.rel.chung.length; });
+    if(open.length)
+      return {months:byMonth(open.length>cap?sortDesc(open).slice(0,cap):open), open:true};
+    var near=rows.filter(function(r){ return !r.rel.chung.length; });
+    if(!near.length) near=rows.slice();
+    return {months:byMonth(sortDesc(near).slice(0,2)), open:false};
   }
+  /* 옛 이름 — 무료·서책이 부르던 함수. 같은 계산으로 넘긴다 */
+  function loveGoodMonths(ctx,p,n){ return loveOpenMonths(ctx,p,n).months; }
   function loveRedMonths(rows){
     var a=rows.filter(function(r){ return sigOf(r.score)==='🔴'; });
     /* 붉은 달이 하나도 없으면 열두 달을 늘어놓지 않고 가장 낮은 두 달로 말한다 */
@@ -3725,7 +3739,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     var a=ctx.a, d=ctx.d, c=d.counts;
     var pe=lovePartnerEl(ctx,p);
     var dohwa=DOHWA[BR[d.day.branch]];
-    var good=loveGoodMonths(ctx,p,3), bad=loveBadMonths(ctx,p,2);
+    var O=loveOpenMonths(ctx,p,3), good=O.months, bad=loveBadMonths(ctx,p,2);
     var br=BR[d.day.branch];
     var chs=[];
     chs.push(CH('開卷 — 인연, 한 줄 판정','開卷',[
@@ -3740,8 +3754,12 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
       P('도화는 '+dohwa+'에 있고 '+(ctx.natal.indexOf(dohwa)>=0
         ? '원국에 앉았소. 눈에 먼저 띄는 인연이 오나, 그 눈길이 다정함인지 호기심인지 가려야 하오.'
         : '원국에는 없소. 첫눈보다 오래 곁에 있던 사람에게서 정이 열리오.')),
-      P('2027년에 사람의 문이 열리는 달은 '+good.map(function(r){ return mRef(r); }).join(', ')+'이오. 그 달에 만나는 자리를 일부러 만드시오. 기다리면 늦소.'),
-      VD('그대의 인연은 '+mLab(good[0])+'의 문에서 시작되오. '+mLab(bad[0])+'에는 아무것도 정하지 마시오.')
+      P(O.open
+        ? '2027년에 사람의 문이 열리는 달은 '+good.map(function(r){ return mRef(r); }).join(' · ')+'이오. 그 달에 만나는 자리를 일부러 만드시오. 기다리면 늦소.'
+        : '2027년에 사람의 문이 활짝 열리는 달은 없소. 굳이 꼽으면 '+good.map(function(r){ return mRef(r); }).join(' · ')+' — 그 달에도 만나는 자리를 일부러 만드시오. 기다리면 늦소.'),
+      VD(O.open
+        ? '그대의 인연은 '+mLab(good[0])+'의 문에서 시작되오. '+mLab(bad[0])+'에는 아무것도 정하지 마시오.'
+        : '그대의 인연은 '+mLab(good[0])+'이 가장 나은 때요. '+mLab(bad[0])+'에는 아무것도 정하지 마시오.')
     ],1));
     chs.push(CH('配偶者 — 배우자의 결','配偶者',[
       P('배우자로 들어올 사람은 '+EL_HZ[a.yong]+'('+a.yong+')의 결을 가진 사람이오. 그 결이 그대의 빈자리를 채우오.'),
@@ -3773,13 +3791,15 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
   /* ---- 2단 — 인연의 신호등과 깊이 ---- */
   function loveSingleTier2(ctx,p){
     var a=ctx.a, d=ctx.d;
-    var rows=loveMonths(ctx,p), b=bestOf(rows,2), w=worstOf(rows,2), sc=loveSig(rows);
+    var rows=loveMonths(ctx,p), O=loveOpenMonths(ctx,p,3), w=worstOf(rows,2), sc=loveSig(rows);
     var age=age2027(p), cur=currentDaewoon(ctx,age);
     var chs=[];
     chs.push(CH('二段 · 開封 — 인연의 신호등','二段',[
       LEAD('1단에서 그대는 인연의 자리까지만 보았소. 2단은 그 문이 열리는 달과 닫히는 달을 가르오.'),
       P('새로 여는 것은 넷이오 — 열두 달의 인연 신호등, 십 년 대운의 인연 시기, 끌리는 사람과 소모되는 사람, 피해야 할 유형이오.'),
-      VD('2027년, 그대의 사람 문이 가장 넓은 달은 '+monthNames(b)+'이오. 그 달에 사람을 만들고, '+loveRedMonths(rows)+'에는 아무도 들이지 마시오.'),
+      VD(O.open
+        ? '2027년, 그대의 사람 문이 가장 넓은 달은 '+monthNames(O.months)+'이오. 그 달에 사람을 만들고, '+loveRedMonths(rows)+'에는 아무도 들이지 마시오.'
+        : '2027년, 그대에게 활짝 열린 문은 없소. 굳이 꼽으면 '+monthNames(O.months)+' — 그 달에도 새 사람을 들이지 말고, '+loveRedMonths(rows)+'에는 아무도 들이지 마시오.'),
       P('열두 달의 신호는 🟢 '+sc['🟢']+' · 🟡 '+sc['🟡']+' · 🔴 '+sc['🔴']+'이오. '+(sc['🟢']<=2?'초록이 둘을 넘지 않으니, 그 둘로 승부하시오.':'초록이 여럿이오. 그중 앞의 둘만 쓰고 나머지는 거르시오.')),
       P('지금 그대는 '+age+'세, '+ganji(cur.stem,cur.branch)+'('+tenGod(d.day.stem,cur.stem)+') 대운이오. 이 계절에 만난 사람이 이 계절의 값이 되오.'),
       QT('문이 열린 달에 만나지 않으면, 그 사람은 다른 문으로 들어가오.')
@@ -3788,7 +3808,9 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
       LEAD('사람의 문은 달마다 다르게 열리오. 열린 달에 열고, 닫힌 달에 닫으시오.'),
       TB(['달','간지','신호','한 줄 주의','할 일'], loveSignalRows(rows)),
       P('🟢 공격 — 먼저 말을 거시오. 🟡 관망 — 만나되 정하지 마시오. 🔴 멈춤 — 새 사람도, 새 약속도 두지 마시오.'),
-      P('가장 넓은 문은 '+mRef(b[0])+'이오. '+(b[0].rel.hap.length?'원국과 합이 걸린 달이라 만남이 오래가오.':'그 달의 하늘이 그대의 인연성을 함께 세우오.')+' 반대로 '+mRef(w[0])+'에는 연락도 줄이시오.'),
+      P(O.open
+        ? '가장 넓은 문은 '+mRef(O.months[0])+'이오. '+(O.months[0].rel.hap.length?'원국과 합이 걸린 달이라 만남이 오래가오.':'그 달의 하늘이 그대의 인연성을 함께 세우오.')+' 반대로 '+mRef(w[0])+'에는 연락도 줄이시오.'
+        : '이 해에 활짝 열리는 문은 없소. 굳이 꼽으면 '+mRef(O.months[0])+' — 그 달에도 새 사람을 들이지 말고 곁에 있던 사람을 보시오. 반대로 '+mRef(w[0])+'에는 연락도 줄이시오.'),
       VD(mLab(w[0])+' — 이 달에 시작한 인연은 그해에 흔들리오.')
     ],2));
     chs.push(CH('引力 — 끌리는 사람과 소모되는 사람','引力',[
@@ -3967,7 +3989,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
       LEAD(who1+suf(who1,'과','와')+' '+who2+', 두 사람의 여덟 글자를 한 상에 올렸소.'),
       P('그대의 사주는 '+fourOf(d1)+'이고, '+who2+'는 '+fourOf(d2)+'이오.'),
       VD('판정은 '+g.score+'점 — '+josa(g.label,'이오','요')+'. '+pairOneLine(g)),
-      P('두 사람의 일주는 '+ganji(d1.day.stem,d1.day.branch)+'와 '+ganji(d2.day.stem,d2.day.branch)+'. 하늘과 땅에서 이 두 글자가 어떻게 만나는지가 아래 네 장의 뼈대요.'),
+      P('두 사람의 일주는 '+ganji(d1.day.stem,d1.day.branch)+suf(BR_KR[d1.day.branch],'과','와')+' '+ganji(d2.day.stem,d2.day.branch)+'. 하늘과 땅에서 이 두 글자가 어떻게 만나는지가 아래 네 장의 뼈대요.'),
       QT('한 사람의 사주는 반쪽이오. 다른 반쪽을 만나야 여덟 글자가 열여섯이 되오.')
     ],1));
     var ul=[];
@@ -3978,7 +4000,11 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     chs.push(CH('合 沖 — 점수의 근거','合沖',[
       P('점수는 느낌이 아니라 글자에서 나왔소. 네 줄로 줄이면 이러하오.'),
       UL(ul),
-      P('합은 붙잡는 힘이고 충은 깨우는 힘이오. 문제는 충만 있고 합이 없는 사이요 — 그때는 붙잡을 자리가 없어 두 사람이 함께 흔들리오.')
+      P(g.chungN===0
+        ? '합은 붙잡는 힘이고 충은 깨우는 힘이오. 이 두 사람은 원국 사이에 충이 없으니 흔들림은 밖에서 오오 — 붙잡을 자리가 여럿이라, 그 자리를 당연히 여기면 합이 먼저 식오.'
+        : (g.hapN===0
+          ? '합은 붙잡는 힘이고 충은 깨우는 힘이오. 이 두 사람은 합 없이 충만 있는 사이요 — 붙잡을 자리가 없으니 다툰 뒤 돌아올 길을 두 사람이 함께 만들어야 하오.'
+          : '합은 붙잡는 힘이고 충은 깨우는 힘이오. 이 두 사람은 합 '+g.hapN+'군데에 충 '+g.chungN+'군데요 — 붙잡는 자리와 깨우는 자리가 함께 있으니, 부딪힌 날에도 돌아올 자리가 있소.'))
     ],1));
     var clash=[];
     g.cross.forEach(function(c){
@@ -4333,7 +4359,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
       VD('그대의 재물은 '+ctx.dw.list.filter(function(w2){ var g=tenGod(d.day.stem,w2.stem); return g==='정재'||g==='편재'; }).map(function(w2){ return w2.age+'세'; }).join(', ')+' 무렵에 그릇이 커지오.')
     ],2));
     chs.push(CH('財路 詳解 — 구조와 업·부업 TOP 3','適業',[
-      P('벌이가 되는 자리는 그대의 두터운 십성 '+ctx.ssTop+'과 약 '+EL_HZ[a.yong]+'('+a.yong+')이 겹치는 곳이오.'),
+      P('벌이가 되는 자리는 그대의 두터운 십성 '+josa(ctx.ssTop,'과','와')+' 약 '+EZT(a.yong,'이','가')+' 겹치는 곳이오.'),
       TB(['순위','업·부업','왜 이 자리인가'], T),
       P('피할 자리는 '+EL_HZ[a.gi]+'('+a.gi+')의 일이 겹치는 곳, 그리고 사람만 상대하고 결과가 남지 않는 곳이오.'),
       P('부업은 값을 먼저 받고 시작할 수 있는 일이어야 하오. 하루 두 시간을 넘으면 부업이 아니라 두 번째 직장이 되오.')
@@ -4813,7 +4839,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     }
     if(opts && opts.toast!==false)
       var shown=Math.min(t,unlockState.tier);
-      toast(unlockState.tier>=3?'봉인이 풀렸소 · 풀패키지가 펼쳐집니다':(unlockState.tier===2?'봉인이 풀렸소 · 평생 운명의서까지 펼쳐집니다':'봉인이 풀렸소 · 2027 신년비책이 펼쳐집니다'));
+      toast(unlockState.tier>=3?'봉인이 풀렸소 · 풀패키지가 펼쳐집니다':(unlockState.tier===2?'봉인이 풀렸소 · 평생 운명의서까지 펼쳐집니다':'봉인이 풀렸소 · '+josa(bookTitle(1,(state.profile&&state.profile.theme)||'신년운세'),'이','가')+' 펼쳐집니다'));
     return t;
   }
 
@@ -5055,7 +5081,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
       if(fine) fine.textContent='이 브라우저에는 '+unlockState.tier+'단계 열람 코드가 등록되어 있소.';
     }else if(url){
       pay.textContent=m.price+' · 래피드 결제 페이지로 이동';
-      if(fine) fine.textContent='결제가 끝나면 열람 코드가 카카오 알림톡과 메일로 발송됩니다.';
+      if(fine) fine.textContent='결제가 끝나면 완료 화면에 열람 코드가 바로 표시됩니다 (카톡·메일 별도 발송 없음).';
     }else{
       pay.textContent=m.price+' · 결제 페이지 준비 중';
       if(fine) fine.textContent='래피드 상품 페이지를 연결하는 중입니다 · 이미 결제하셨다면 아래에 열람 코드를 넣어 주십시오.';
@@ -5167,7 +5193,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
   if(urlUnlockTier && !resetDone){
     if(state.profile){
       if(!bookState.book) renderBook(unlockState.tier);
-      toast(unlockState.tier>=3?'봉인이 풀렸소 · 풀패키지가 펼쳐집니다':(unlockState.tier===2?'봉인이 풀렸소 · 평생 운명의서까지 펼쳐집니다':'봉인이 풀렸소 · 2027 신년비책이 펼쳐집니다'));
+      toast(unlockState.tier>=3?'봉인이 풀렸소 · 풀패키지가 펼쳐집니다':(unlockState.tier===2?'봉인이 풀렸소 · 평생 운명의서까지 펼쳐집니다':'봉인이 풀렸소 · '+josa(bookTitle(1,(state.profile&&state.profile.theme)||'신년운세'),'이','가')+' 펼쳐집니다'));
     }else{
       /* 생년월일을 적기 전에 결제부터 한 사람 — 코드는 등록해 두고 사주 칸으로 안내한다 */
       toast('열람 코드가 이 브라우저에 등록되었소 · 사주를 적으면 서책이 펼쳐집니다');
