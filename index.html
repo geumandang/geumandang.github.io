@@ -2689,7 +2689,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     var nb=byMonth(sortDesc(rows).slice(0,2));
     var g2=halfGuard(rows,nb,f.reds);
     if(allRed) return '이 반년의 판정 — 열린 문은 없소. 여섯 달 모두 닫혀 있으니 새로 걸지 말고'+(g2.length?', '+monthPairText(g2)+'에는 아무것도 열지 마시오.':'.');
-    return '이 반년의 판정 — 활짝 열린 문은 없소. 이 반년에 가장 나은 달은 '+nb[0].m+'월과 '+nb[1].m+'월이니 그 두 달에도 새로 걸지 말고 작은 일만 두시오'+(g2.length?', '+monthPairText(g2)+'에는 아무것도 열지 마시오.':'.');
+    return '이 반년의 판정 — 활짝 열린 문은 없소. 이 반년에 가장 나은 달은 '+nb[0].m+'월과 '+nb[1].m+'월이니 '+(g2.length?('그 두 달에도 새로 걸지 말고 작은 일만 두시고, '+monthPairText(g2)+'에는 아무것도 열지 마시오.'):'그 두 달에도 새로 걸지 말고 작은 일만 두시오.');
   }
   function halfVerdictDown(rows){
     var f=halfFlags(rows);
