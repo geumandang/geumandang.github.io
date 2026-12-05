@@ -2658,43 +2658,135 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     return out;
   }
 
+  /* 반년 판정의 공통 뼈대 — 2단·3단과 같은 기준(🟢이면서 충 없음)만 '걸 달'로 내세운다.
+     열린 달이 모자라면 '가장 나은 달'로 낮춰 말하고, 관망·정지 달을 문이 열린 달로 부르지 않는다. */
+  function halfFlags(rows){
+    var o=openMonths(rows);
+    var reds=byMonth(rows.filter(function(r){ return sigOf(r.score)==='🔴'; }));
+    var flat=rows.every(function(r){ return r.score===rows[0].score; });
+    return {o:o, oTop:sortDesc(o), reds:reds, flat:flat};
+  }
+  /* 지킬 달 — 권한 달(걸 달·값을 확정할 달)과 열린 달은 빼고, 🔴을 먼저, 없으면 점수 낮은 달부터.
+     열린 달뿐인 반년이면 지킬 달이 없으므로 빈 목록을 돌려준다(문장에서 '아무것도 열지'를 뺀다). */
+  function halfGuard(rows, keep, reds){
+    var pool=(reds.length?reds:sortAsc(rows)).filter(function(r){ return keep.indexOf(r)<0; });
+    var narrow=pool.filter(function(r){ return !(sigOf(r.score)==='🟢'&&!r.rel.chung.length); });
+    if(!reds.length&&!narrow.length) return [];
+    return byMonth(sortAsc(narrow.length?narrow:pool).slice(0,2));
+  }
+  function monthPairText(list){ return list.map(function(r){ return mRef(r); }).join('과 '); }
+  function halfVerdictUp(rows){
+    var f=halfFlags(rows);
+    if(f.flat) return '이 반년의 판정 — 여섯 달의 기운이 비슷하오. 어느 달에 걸어도 크게 다르지 않으니, 서두르지 말고 순서대로 하시오.';
+    var two=f.oTop.length>=2?byMonth(f.oTop.slice(0,2)):f.oTop;
+    var allRed=rows.every(function(r){ return sigOf(r.score)==='🔴'; });
+    if(two.length) {
+      var g=halfGuard(rows,two,f.reds);
+      var mTxt=two.length>1?(two[0].m+'월과 '+two[1].m+'월'):(two[0].m+'월 한 달');
+      if(g.length&&g[0].m<two[0].m) return '이 반년의 판정 — '+monthPairText(g)+'에는 아무것도 열지 말고, '+mTxt+'에 거시오.';
+      return '이 반년의 판정 — '+mTxt+'에 걸고'+(g.length?', '+monthPairText(g)+'에는 아무것도 열지 마시오.':'.');
+    }
+    var nb=byMonth(sortDesc(rows).slice(0,2));
+    var g2=halfGuard(rows,nb,f.reds);
+    if(allRed) return '이 반년의 판정 — 열린 문은 없소. 여섯 달 모두 닫혀 있으니 새로 걸지 말고'+(g2.length?', '+monthPairText(g2)+'에는 아무것도 열지 마시오.':'.');
+    return '이 반년의 판정 — 활짝 열린 문은 없소. 이 반년에 가장 나은 달은 '+nb[0].m+'월과 '+nb[1].m+'월이니 그 두 달에 작게 걸고'+(g2.length?', '+monthPairText(g2)+'에는 아무것도 열지 마시오.':'.');
+  }
+  function halfVerdictDown(rows){
+    var f=halfFlags(rows);
+    if(f.flat) return '이 반년의 판정 — 여섯 달의 기운이 비슷하오. 값을 확정할 달을 하나 정해 두고, 나머지는 매듭에 쓰시오. 거두는 일은 베는 일이 아니오.';
+    var v=f.oTop.length?f.oTop[0]:sortDesc(rows)[0];
+    var g=halfGuard(rows,[v],f.reds);
+    var gTxt=g.length?monthPairText(g):'';
+    var tail=gTxt?(', '+gTxt+'에는 매듭만 지으시오.'):' 매듭질 일만 남기시오.';
+    var allRed=rows.every(function(r){ return sigOf(r.score)==='🔴'; });
+    if(allRed) return '이 반년의 판정 — 열린 문도 값의 자리도 없소. 가장 덜 막힌 '+v.m+'월에도 새로 부르지 말고'+tail+' 거두는 일은 베는 일이 아니오.';
+    if(f.o.length){
+      if(g.length&&g[0].m<v.m) return '이 반년의 판정 — '+gTxt+'에는 매듭만 지으시오. 값을 확정할 달은 '+v.m+'월이오. 거두는 일은 베는 일이 아니오.';
+      return '이 반년의 판정 — '+v.m+'월에 값을 확정하고'+tail+' 거두는 일은 베는 일이 아니오.';
+    }
+    if(g.length&&g[0].m<v.m) return '이 반년의 판정 — '+gTxt+'에는 매듭만 지으시오. 값은 가장 나은 '+v.m+'월에 확정하되 크게 부르지는 마시오. 거두는 일은 베는 일이 아니오.';
+    return '이 반년의 판정 — 가장 나은 '+v.m+'월에 값을 확정하되 크게 부르지는 말고'+tail+' 거두는 일은 베는 일이 아니오.';
+  }
+
   function halfChapter(ctx, half){
     var a=ctx.a;
     var all=monthScores(ctx);
     var rows=half==='상'?rowsIn(all,1,6):rowsIn(all,7,12);
-    var b=bestOf(rows,2), w=worstOf(rows,2);
-    var bs=byMonth(b), ws=byMonth(w);
-    var money=pick(rows,['정재','편재','식신']);
+    var f=halfFlags(rows);
+    var o=f.o, reds=f.reds, flat=f.flat;
+    var b=bestOf(rows,2);
+    var bs=byMonth(b), ws=byMonth(worstOf(rows,2));
     var moneyLow=sortAsc(rows.filter(function(r){ return r.god==='겁재'||r.rel.chung.length; }))[0]||sortAsc(rows)[0];
-    var work=pick(rows,['정관','편관']);
-    var love=pick(rows,['정재','정관','편재'])||b[0];
-    var loveHap=rows.filter(function(r){ return r.rel.hap.length; })[0];
     var bodyLow=sortAsc(rows)[0];
+    var godsIn=function(list,gods){ return list.filter(function(r){ return gods.indexOf(r.god)>=0; }); };
+    var moneyOpen=sortDesc(godsIn(o,['정재','편재','식신']));
+    var moneyWait=byMonth(godsIn(rows.filter(function(r){ return sigOf(r.score)==='🟡'&&!r.rel.chung.length; }),['정재','편재','식신']));
+    var workOpen=sortDesc(godsIn(o,['정관','편관']));
+    var workWait=byMonth(godsIn(rows.filter(function(r){ return sigOf(r.score)==='🟡'&&!r.rel.chung.length; }),['정관','편관']));
+    var hapOpen=sortDesc(o.filter(function(r){ return r.rel.hap.length; }));
+    var hapWait=byMonth(rows.filter(function(r){ return sigOf(r.score)==='🟡'&&!r.rel.chung.length&&r.rel.hap.length; }));
     var out=[];
     if(half==='상'){
       out.push(LEAD('1월부터 6월. 씨를 뿌리는 반년이오. 뿌리지 않은 것은 가을에도 없소.'));
       out.push(H('흐름 — 1~6월'));
-      out.push(P('이 반년에 그대의 편이 두터운 달은 '+mRef(bs[0])+'과 '+mRef(bs[1])+'이오. 누르는 달은 '+mRef(ws[0])+'과 '+josa(mRef(ws[1]),'이오','요')+'.'));
+      var two=byMonth(f.oTop.slice(0,2));
+      var flow;
+      if(flat) flow='이 반년은 여섯 달의 기운이 비슷하오. 어느 달이 특별히 넓지도 좁지도 않으니, 날씨보다 순서가 값을 가르오.';
+      else if(two.length>1) flow='이 반년에 그대의 편이 두터운 달은 '+mRef(two[0])+'과 '+mRef(two[1])+'이오.';
+      else if(two.length===1) flow='이 반년에 그대의 편이 두터운 달은 '+mRef(two[0])+' 하나요. 다른 달은 지키는 데 쓰시오.';
+      else if(rows.every(function(r){ return sigOf(r.score)==='🔴'; })) flow='이 반년은 여섯 달이 모두 닫혀 있소. 새로 걸지 말고 지키는 데만 쓰시오.';
+      else flow='이 반년에 활짝 열린 달은 없소. 그 가운데 가장 나은 달은 '+mRef(bs[0])+'과 '+mRef(bs[1])+'이니, 크게 걸지 말고 작은 일만 두시오.';
+      if(!flat&&!rows.every(function(r){ return sigOf(r.score)==='🔴'; })){
+        var press=halfGuard(rows,two.length?two:[bs[0],bs[1]],reds);
+        if(press.length) flow+=' '+(reds.length?'누르는 달은 ':'가장 눌리는 달은 ')+monthPairText(press)+'이오.';
+      }
+      out.push(P(flow));
       out.push(P(seasonFlow(ctx,'상')));
       out.push(H('재물'));
-      out.push(P((money?('재물의 문은 '+mRef(money)+'에 열리오 — '+money.god+'의 하늘이다. 값을 올릴 일은 그 달에 올리시오.'):'이 반년에 재물의 문은 크게 열리지 않소. 벌기보다 지키는 쪽으로 두시오.')
-        +(moneyLow?' 반대로 '+mRef(moneyLow)+'에 돈이 새오. 서명과 큰 결제는 그 달 앞뒤로 나누시오.':'')));
+      var moneyLine;
+      if(moneyOpen.length){
+        moneyLine='재물의 문은 '+mRef(moneyOpen[0])+'에 열리오 — '+moneyOpen[0].god+'의 하늘이다. 값을 올릴 일은 그 달에 올리시오.';
+        if(moneyLow) moneyLine+=' 반대로 '+mRef(moneyLow)+'에 돈이 새오. 서명과 큰 결제는 그 달 앞뒤로 나누시오.';
+      }else if(moneyWait.length){
+        moneyLine='이 반년에 재물의 문은 활짝 열리지 않소. 그 가운데 가장 나은 달은 '+mRef(moneyWait[0])+' — '+moneyWait[0].god+'의 하늘이나 신호는 관망이니, 새 값을 부르기보다 이미 정한 값을 받아 두시오.';
+      }else{
+        moneyLine='이 반년에 재물의 문은 크게 열리지 않소. 벌기보다 지키는 쪽으로 두시오.'+(moneyLow?' 특히 '+mRef(moneyLow)+'에는 돈이 새니 서명과 큰 결제를 그 달 앞뒤로 나누시오.':'');
+      }
+      out.push(P(moneyLine));
       out.push(H('일'));
-      out.push(P(((work?('일은 '+mRef(work)+'에 정면으로 미시오 — '+josa(work.god,'이','가')+' 서는 달이오. '+MONTH_SIPSIN[work.god]):'일에서 밀어붙일 달은 이 반년에 없소. 맡은 일의 값을 확정하는 데 반년을 쓰시오.'))
-        +' 새 자리를 탐하기 전에 지금 맡은 일의 이름을 먼저 분명히 하시오. 이름이 붙은 일만 다음 자리로 따라가오.'));
+      var workLine;
+      if(workOpen.length){
+        workLine='일은 '+mRef(workOpen[0])+'에 정면으로 미시오 — '+josa(workOpen[0].god,'이','가')+' 서는 달이오. '+MONTH_SIPSIN[workOpen[0].god];
+      }else if(workWait.length){
+        workLine='일에서 새로 밀 달은 이 반년에 없소. 다만 '+mRef(workWait[0])+'에 '+josa(workWait[0].god,'이','가')+' 서니, 그 달은 새로 벌이지 말고 맡은 일의 순서만 정리하시오.';
+      }else{
+        workLine='일에서 밀어붙일 달은 이 반년에 없소. 맡은 일의 값을 확정하는 데 반년을 쓰시오.';
+      }
+      out.push(P(workLine+' 새 자리를 탐하기 전에 지금 맡은 일의 이름을 먼저 분명히 하시오. 이름이 붙은 일만 다음 자리로 따라가오.'));
       out.push(H('인연'));
-      out.push(P((loveHap?('사람의 문은 '+mRef(loveHap)+'에 열리오 — 원국과 합이 걸린 달이다. 그 달에 만난 사람이 가을의 소개가 되오.'):'이 반년에 사람의 문은 크게 열리지 않소. 수를 늘리지 말고 한 사람을 깊게 만나시오.')
-        +' 그대의 인연성은 '+EZT(ctx.p.gender==='여'?a.gwan:a.jae,'이오','요')+'. 그 결을 가진 사람이 먼저 말을 걸어 올 것이오.'));
+      var loveLine;
+      if(hapOpen.length){
+        loveLine='사람의 문은 '+mRef(hapOpen[0])+'에 열리오 — 원국과 합이 걸린 달이다. 그 달에 만난 사람이 가을의 소개가 되오.';
+      }else if(hapWait.length){
+        loveLine='사람을 만날 자리는 '+mRef(hapWait[0])+'에 열리오 — 원국과 합이 걸렸으나 신호는 관망이니, 만남은 두되 값을 정하지는 마시오.';
+      }else{
+        loveLine='이 반년에 사람의 문은 크게 열리지 않소. 수를 늘리지 말고 한 사람을 깊게 만나시오.';
+      }
+      out.push(P(loveLine+' 그대의 인연성은 '+EZT(ctx.p.gender==='여'?a.gwan:a.jae,'이오','요')+'. 그 결을 가진 사람이 먼저 말을 걸어 올 것이오.'));
       out.push(H('몸'));
       out.push(P('여덟 글자에서 '+EZT(ctx.weak,'이','가')+' 얇으니 '+josa(EL_BODY[ctx.weak],'이','가')+' 계절이 바뀔 때마다 먼저 신호를 보내오. '+mRef(bodyLow)+'에는 그 신호가 가장 크오.'));
       out.push(P('이 반년에 그대가 지킬 것은 하나요. 잠의 시각을 고정하시오. 그 하나가 여름의 반년을 버티게 하오.'));
-      out.push(VD('이 반년의 판정 — '+bs[0].m+'월과 '+bs[1].m+'월에 걸고, '+ws[0].m+'월과 '+ws[1].m+'월에는 아무것도 열지 마시오.'));
+      out.push(VD(halfVerdictUp(rows)));
     }else{
       out.push(LEAD('7월부터 12월. 거두고 갈무리하는 반년이오. 이때는 벌이기보다 매듭짓는 쪽에 힘을 두시오.'));
       out.push(H('수확 — 7·8·9월'));
-      var aut=rowsIn(all,7,9), autB=bestOf(aut,1)[0];
+      var aut=rowsIn(all,7,9), autOpen=sortDesc(openMonths(aut)), autB=bestOf(aut,1)[0];
       out.push(P('7월 未土에서 더위가 한 번 꺾이고, 8월 申金과 9월 酉金에서 金이 본격으로 서오. '+seasonFlow(ctx,'하')));
-      out.push(P('이 석 달에 거둘 것이 정해지오. '+(autB?mRef(autB)+'이 그 가운데 가장 넓은 문이오 — '+autB.god+'의 하늘이라 '+MONTH_TODO[autB.god]+'.':'')));
+      out.push(P('이 석 달에 거둘 것이 정해지오. '+(autOpen.length
+        ? mRef(autOpen[0])+'이 그 가운데 가장 넓은 문이오 — '+autOpen[0].god+'의 하늘이라 '+MONTH_TODO[autOpen[0].god]+'.'
+        : (autB?(sigOf(autB.score)==='🔴'
+          ? '이 석 달은 모두 닫혀 있소. 굳이 거둘 것이 있으면 '+mRef(autB)+'에 심어 둔 것만 거두고 새로 심지 마시오.'
+          : mRef(autB)+'이 그 가운데 가장 나은 달이나 신호는 관망이오 — 새로 벌이지 말고 심어 둔 것만 거두시오.'):''))));
       out.push(H('정산 — 10·11·12월'));
       var win=rowsIn(all,10,12), winB=bestOf(win,1)[0];
       var winW=sortAsc(win).filter(function(r){ return r.m!==winB.m; })[0]||winB;
@@ -2705,10 +2797,11 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
           : mRef(winPair[0])+'에 장부를 한 번, '+mRef(winPair[1])+'에 한 번 더 펼치시오.')));
       out.push(P('거둔 것과 새는 것을 같은 종이에 적으시오. 그 종이가 없으면 이 반년은 지나가고 아무것도 남지 않소.'));
       out.push(H('경계'));
-      out.push(P('이 반년에 가장 큰 손실은 욕심이 아니라 미룬 서명이오. '+(ws[0]?'특히 '+mRef(ws[0])+'과 '+mRef(ws[1])+'에는 새 계약을 하나로 줄이시오.':'새 계약은 하나로 줄이시오.')
+      var warnMonths=reds.length?reds.slice(0,2):byMonth(rows.filter(function(r){ return sigOf(r.score)==='🟡'; }).slice(0,2));
+      out.push(P('이 반년에 가장 큰 손실은 욕심이 아니라 미룬 서명이오. '+(warnMonths.length?('특히 '+monthPairText(warnMonths)+'에는 새 계약을 하나로 줄이시오.'):'새 계약은 하나로 줄이시오.')
         +' 열 개를 열기보다 하나를 매듭지어야 내년이 가벼우오.'));
       out.push(P('몸은 水가 깊은 계절에 먼저 늙소. 잠의 시각을 정하고 발과 허리를 데우시오. '+EZT(ctx.weak,'이','가')+' 얇으니 '+josa(EL_BODY[ctx.weak],'을','를')+' 겨울 내내 살피시오.'));
-      out.push(VD('이 반년의 판정 — '+ws[0].m+'월 전에 매듭을 짓고, '+b[0].m+'월에 값을 확정하시오. 거두는 일은 베는 일이 아니오.'));
+      out.push(VD(halfVerdictDown(rows)));
     }
     return out;
   }
@@ -3379,10 +3472,12 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     '편인':{total:'남다른 눈이 열리는 날이오. 혼자 판단하면 맞소.',money:'정보가 값이 되는 날이오. 다만 남의 말에 내 돈을 걸지 마시오.',work:'공부와 조사가 잘 되는 날이오. 남이 지나친 것을 찾아 두시오.',love:'혼자 있고 싶은 마음이 커지는 날이오. 그 마음을 말로 설명하시오.',avoid:'남의 사정에 내 돈을 거는 일, 그리고 혼자 삼킨 생각으로 내리는 결정.'},
     '정인':{total:'덮어 주는 기운이 오는 날이오. 물어볼 사람에게 물으면 길이 열리오.',money:'윗사람이나 문서를 통해 이익이 오는 날이오. 대출과 보험, 자격을 살피시오.',work:'배움과 문서가 값을 만드는 날이오. 시험이나 신청서를 내시오.',love:'보호받는 느낌이 사랑으로 이어지는 날이오. 고마운 말을 먼저 하시오.',avoid:'혼자 다 결정하는 일, 그리고 도움을 거절하는 말.'}
   };
+  /* 시진 표의 한 줄은 십성만 적는다 — 좋다·나쁘다의 판정은 그 시각이 원국과 어떻게 걸리는지까지 본
+     본문(가장 트이는/가장 눌리는 시각)이 맡는다. 표의 라벨이 본문 판정과 어긋나지 않게 중립으로 둔다. */
   var TODAY_HOUR_SHORT={
-    '비견':'제 일을 미는 데 좋음','겁재':'지갑을 닫아 두어야 함','식신':'손이 풀리는 시각','상관':'말이 앞서기 쉬움',
-    '편재':'바깥에서 이익이 보임','정재':'장부에 좋은 시각','편관':'압박이 오는 시각','정관':'서류와 결재에 좋음',
-    '편인':'혼자 판단하기 좋음','정인':'물어보기 좋은 시각'
+    '비견':'내 일이 앞에 서는 때','겁재':'나눠 갖는 자리가 서는 때','식신':'손과 입이 풀리는 때','상관':'말과 재주가 앞서는 때',
+    '편재':'바깥의 재물이 보이는 때','정재':'장부와 값이 서는 때','편관':'어려운 일이 정면에 서는 때','정관':'서류와 절차가 서는 때',
+    '편인':'혼자 보는 눈이 열리는 때','정인':'배움과 도움이 서는 때'
   };
   var TODAY_WEEK_SHORT={
     '비견':'혼자 밀어붙이기','겁재':'지출 주의','식신':'시작하기 좋음','상관':'말조심','편재':'영업과 이동',
@@ -3540,6 +3635,12 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
       }
     }
     bestH=cleanBest||anyBest;
+    /* 트이는 시각과 눌리는 시각이 같은 시간이 되지 않게 — 열두 시간이 모두 같은 점수일 때만 생기던 자리 */
+    if(bestH&&worstH&&bestH.h===worstH.h){
+      var altW=null;
+      hours.forEach(function(r){ if(r.h!==bestH.h&&(!altW||r.sc<altW.sc)) altW=r; });
+      worstH=altW||worstH;
+    }
     var avoidHour=worstH?hourLabelOf(worstH.h):hourLabelOf(avoidBr);
     var hourWhy=worstH?hourShort(worstH):'오늘 지지 '+BR_KR[b]+'('+BR[b]+')'+hjSuf(BR_KR[b],'과','와')+' 부딪히는 '+BR_KR[avoidBr]+'('+BR[avoidBr]+')의 시간이오';
     var goodHour=bestH?(hourLabelOf(bestH.h)+' — '+hourShort(bestH)):hourLabelOf(yukBr)+' — 오늘 지지 '+BR_KR[b]+'('+BR[b]+')'+hjSuf(BR_KR[b],'과','와')+' 합하는 '+BR_KR[yukBr]+'('+BR[yukBr]+')의 시간';
@@ -4483,7 +4584,10 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     ].filter(Boolean),1));
     var hourRows=[];
     (T.hours||[]).forEach(function(row){
-      hourRows.push([hourLabelOf(row.h),ganji(row.hs,row.h),row.god,TODAY_HOUR_SHORT[row.god]]);
+      var hLab=TODAY_HOUR_SHORT[row.god];
+      if(T.bestH&&row.h===T.bestH.h) hLab+=(T.bestH.clean?' · 이 날 가장 트이는 시각':' · 이 날 가장 나은 시각');
+      else if(T.worstH&&row.h===T.worstH.h) hLab+=' · 이 날 가장 눌리는 시각';
+      hourRows.push([hourLabelOf(row.h),ganji(row.hs,row.h),row.god,hLab]);
     });
     chs.push(CH('時辰 — 오늘의 열두 시간','時辰',[
       P('오늘 일진 '+T.gz+'의 천간 '+STEM[T.stem]+'에서 열두 시간을 놓고, 그대의 일간 '+STEM[d.day.stem]+'('+st.kr+')에 하나하나 대 보았소. 같은 날이라도 그대의 여덟 글자에 따라 눌리는 시각과 토이는 시각이 달라지오.'),
@@ -4586,7 +4690,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
   /* =========================================================
      10. 서책 렌더링 · 복사 · 공유 · 해금
      ========================================================= */
-  var UNLOCK_KEY='geum_unlock_v2';
+  var UNLOCK_KEY='geum_unlock_v1';
   var unlockState={ tier:0, code:'' };
   var bookState={ tier:0, theme:'', book:null, plain:'' };
   var resetDone=false;
@@ -4623,8 +4727,6 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
 
   function loadUnlock(){
     applyResetQuery();
-    /* 예전 키(geum_unlock_v1)로 이미 풀려 있던 브라우저도 다시 잠기게 한다 */
-    try{ localStorage.removeItem('geum_unlock_v1'); }catch(e){}
     try{
       var raw=localStorage.getItem(UNLOCK_KEY);
       if(raw){
@@ -4638,39 +4740,6 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
   }
   function normCode(s){ return String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,''); }
   function tierForCode(s){ return UNLOCK_CODES[normCode(s)]||0; }
-
-  /* 래피드 상품의 '콘텐츠 보기' 링크 — ?unlock=코드로 들어온 결제 고객
-     · 생년월일을 아직 적지 않았어도 코드를 이 브라우저(geum_unlock_v2)에 등록한다.
-       사주만 적으면 서책이 그대로 펼쳐진다.
-     · 코드는 주소창에서 **즉시** 지운다(history.replaceState). 주소를 복사해
-       남에게 보내도 해금 코드가 따라가지 않고, 새로고침해도 주소로 다시 풀리지 않는다.
-     · 공유하기(shareURL)는 코드를 붙이지 않으므로 지인·인스타·스레드로 들어오는 길은 잠금 그대로다. */
-  function applyUnlockQuery(){
-    var q;
-    try{ q=new URLSearchParams(location.search); }catch(e){ return 0; }
-    var got=0;
-    var raw=q.get('unlock');
-    if(raw){
-      var t=tierForCode(raw);
-      got=t;
-      if(t>unlockState.tier){
-        unlockState.tier=t; unlockState.code=normCode(raw);
-        saveUnlock();
-      }else if(t && !unlockState.code){
-        unlockState.code=normCode(raw);
-        saveUnlock();
-      }
-    }
-    /* 코드·단계 파라미터는 주소창에서 곧바로 지운다 */
-    if(q.has('unlock') || q.has('tier')){
-      q.delete('unlock'); q.delete('tier');
-      try{
-        var qs=q.toString();
-        if(history.replaceState) history.replaceState(null,'',location.pathname+(qs?'?'+qs:'')+location.hash);
-      }catch(e){}
-    }
-    return got;
-  }
 
   function esc(s){
     return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
@@ -4795,13 +4864,14 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     var b=String(p.y)+pad2(p.m)+pad2(p.d);
     var q='?b='+b+'&t='+(p.hourIdx===null?'':p.hourIdx)
         +'&g='+encodeURIComponent(p.gender||'')
-        +'&th='+encodeURIComponent(p.theme||'');
+        +'&th='+encodeURIComponent(p.theme||'')
+        +'&tier='+(bookState.tier||unlockState.tier||1);
     if(p.partner){
       q+='&p2b='+String(p.partner.y)+pad2(p.partner.m)+pad2(p.partner.d)
         +'&p2t='+(p.partner.hourIdx===null?'':p.partner.hourIdx)
         +'&p2g='+encodeURIComponent(p.partner.gender||'');
     }
-    /* 공유 링크에는 열람 코드·유료 단계를 싣지 않는다 — 받은 사람은 무료 결과만 본다 */
+    if(unlockState.code) q+='&unlock='+encodeURIComponent(unlockState.code);
     return location.origin+location.pathname+q;
   }
 
@@ -4847,8 +4917,14 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
   function applyShareParams(){
     var q;
     try{ q=new URLSearchParams(location.search); }catch(e){ return false; }
-    /* 주소의 ?unlock= 코드는 applyUnlockQuery에서 한 번만 받고 즉시 주소창에서 지운다.
-       이 함수는 주소로 해금하지 않는다 — 공유 링크를 받은 사람은 무료 결과만 본다. */
+    /* ?unlock=GEUMVIP 처럼 코드만 든 주소도 먼저 등록한다 */
+    var code0=q.get('unlock');
+    var ct0=tierForCode(code0);
+    if(ct0){
+      unlockState.tier=Math.max(unlockState.tier,ct0);
+      unlockState.code=normCode(code0);
+      saveUnlock();
+    }
     var b=q.get('b');
     if(!b) return false;
     var r=parseBirth(b);
@@ -4874,12 +4950,21 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     }
     var p=readForm();
     if(!p) return false;
-    shareView=true;   /* 남의 공유 링크로 연 화면 — 이 주제를 바꿔도 내 저장 입력은 건드리지 않는다 */
     renderResult(p);
     $result.classList.add('on');
 
-    /* 이 브라우저에 이미 등록된 열람 코드가 있을 때만 서책을 펼친다 (공유 링크만으로는 잠긴 채) */
-    if(unlockState.tier>0) renderBook(unlockState.tier);
+    var code=q.get('unlock');
+    var ct=tierForCode(code);
+    if(ct){
+      unlockState.tier=Math.max(unlockState.tier,ct);
+      unlockState.code=normCode(code);
+      saveUnlock();
+    }
+    if(unlockState.tier>0){
+      var want=parseInt(q.get('tier')||'0',10);
+      if(!(want>=1 && want<=unlockState.tier)) want=unlockState.tier;
+      renderBook(want);
+    }
     setTimeout(function(){
       $result.scrollIntoView({behavior:'auto',block:'start'});
     },60);
@@ -5111,15 +5196,6 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     }
     if(err){ err.textContent=''; err.classList.remove('on'); }
     if(!state.profile){
-      /* 사주를 아직 적지 않았어도 코드는 이 브라우저에 등록해 둔다 — 사주를 적으면 그대로 펼쳐진다 */
-      if(t>unlockState.tier){
-        unlockState.tier=t; unlockState.code=normCode(v);
-        saveUnlock();
-      }else if(!unlockState.code){
-        unlockState.code=normCode(v);
-        saveUnlock();
-      }
-      unlockedNote();
       closeModal();
       toast('코드는 맞소 · 사주를 먼저 적어 주십시오');
       el('formPanel').scrollIntoView({behavior:'smooth',block:'center'});
@@ -5142,7 +5218,6 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
   }
 
   loadUnlock();
-  var urlUnlockTier=applyUnlockQuery();   /* ?unlock=코드로 들어온 결제 고객 — 등록하고 주소에서는 즉시 지운다 */
   if(resetDone) toast('봉인을 지웠소 · 아직 열리지 않은 처음 화면입니다');
 
   if(el('bkCopyTop')) el('bkCopyTop').addEventListener('click',function(){
@@ -5180,34 +5255,11 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
 
   unlockedNote();
 
-  var sharedIn=applyShareParams();
-  var restoredIn=false;
-  if(!sharedIn){
-    /* 같은 브라우저로 다시 들어왔다면 지난번에 적은 사주와 결과를 그대로 되살린다 */
-    restoredIn=restoreLastInput();
-    /* 결제한 브라우저라면 서책까지 바로 펼쳐 둔다 (다른 기기·다른 브라우저에서는 잠금 그대로) */
-    if(restoredIn && unlockState.tier>0 && state.profile) renderBook(unlockState.tier);
-  }
-  unlockedNote();
-
-  if(urlUnlockTier && !resetDone){
-    if(state.profile){
-      if(!bookState.book) renderBook(unlockState.tier);
-      toast(unlockState.tier>=3?'봉인이 풀렸소 · 풀패키지가 펼쳐집니다':(unlockState.tier===2?'봉인이 풀렸소 · 평생 운명의서까지 펼쳐집니다':'봉인이 풀렸소 · '+josa(bookTitle(1,(state.profile&&state.profile.theme)||'신년운세'),'이','가')+' 펼쳐집니다'));
-    }else{
-      /* 생년월일을 적기 전에 결제부터 한 사람 — 코드는 등록해 두고 사주 칸으로 안내한다 */
-      toast('열람 코드가 이 브라우저에 등록되었소 · 사주를 적으면 서책이 펼쳐집니다');
-      setTimeout(function(){ el('formPanel').scrollIntoView({behavior:'smooth',block:'center'}); },600);
-    }
-  }else if(restoredIn && !resetDone){
-    setTimeout(function(){
-      if(unlockState.tier>0){
-        toast('지난번 서책을 그대로 펼쳐 두었소');
-        try{ el('books').scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){}
-      }else{
-        toast('지난번에 적은 사주를 그대로 폈소');
-      }
-    },700);
+  if(!applyShareParams()){
+    /* 코드만 먼저 넣어 둔 사람에게 상태를 알린다 */
+    if(unlockState.tier>0) unlockedNote();
+  }else{
+    unlockedNote();
   }
 
   /* 오늘의 일진 — 서책 엔진이 모두 준비된 뒤 처음 한 번 채운다 */
