@@ -4701,7 +4701,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
   /* =========================================================
      10. 서책 렌더링 · 복사 · 공유 · 해금
      ========================================================= */
-  var UNLOCK_KEY='geum_unlock_v1';
+  var UNLOCK_KEY='geum_unlock_v2';
   var unlockState={ tier:0, code:'' };
   var bookState={ tier:0, theme:'', book:null, plain:'' };
   var resetDone=false;
@@ -4738,6 +4738,8 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
 
   function loadUnlock(){
     applyResetQuery();
+    /* 예전 키(geum_unlock_v1)로 이미 풀려 있던 브라우저도 다시 잠기게 한다 */
+    try{ localStorage.removeItem('geum_unlock_v1'); }catch(e){}
     try{
       var raw=localStorage.getItem(UNLOCK_KEY);
       if(raw){
@@ -4751,6 +4753,39 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
   }
   function normCode(s){ return String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,''); }
   function tierForCode(s){ return UNLOCK_CODES[normCode(s)]||0; }
+
+  /* 래피드 상품의 '콘텐츠 보기' 링크 — ?unlock=코드로 들어온 결제 고객
+     · 생년월일을 아직 적지 않았어도 코드를 이 브라우저(geum_unlock_v2)에 등록한다.
+       사주만 적으면 서책이 그대로 펼쳐진다.
+     · 코드는 주소창에서 **즉시** 지운다(history.replaceState). 주소를 복사해
+       남에게 보내도 해금 코드가 따라가지 않고, 새로고침해도 주소로 다시 풀리지 않는다.
+     · 공유하기(shareURL)는 코드를 붙이지 않으므로 지인·인스타·스레드로 들어오는 길은 잠금 그대로다. */
+  function applyUnlockQuery(){
+    var q;
+    try{ q=new URLSearchParams(location.search); }catch(e){ return 0; }
+    var got=0;
+    var raw=q.get('unlock');
+    if(raw){
+      var t=tierForCode(raw);
+      got=t;
+      if(t>unlockState.tier){
+        unlockState.tier=t; unlockState.code=normCode(raw);
+        saveUnlock();
+      }else if(t && !unlockState.code){
+        unlockState.code=normCode(raw);
+        saveUnlock();
+      }
+    }
+    /* 코드·단계 파라미터는 주소창에서 곧바로 지운다 */
+    if(q.has('unlock') || q.has('tier')){
+      q.delete('unlock'); q.delete('tier');
+      try{
+        var qs=q.toString();
+        if(history.replaceState) history.replaceState(null,'',location.pathname+(qs?'?'+qs:'')+location.hash);
+      }catch(e){}
+    }
+    return got;
+  }
 
   function esc(s){
     return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
@@ -4875,14 +4910,13 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     var b=String(p.y)+pad2(p.m)+pad2(p.d);
     var q='?b='+b+'&t='+(p.hourIdx===null?'':p.hourIdx)
         +'&g='+encodeURIComponent(p.gender||'')
-        +'&th='+encodeURIComponent(p.theme||'')
-        +'&tier='+(bookState.tier||unlockState.tier||1);
+        +'&th='+encodeURIComponent(p.theme||'');
     if(p.partner){
       q+='&p2b='+String(p.partner.y)+pad2(p.partner.m)+pad2(p.partner.d)
         +'&p2t='+(p.partner.hourIdx===null?'':p.partner.hourIdx)
         +'&p2g='+encodeURIComponent(p.partner.gender||'');
     }
-    if(unlockState.code) q+='&unlock='+encodeURIComponent(unlockState.code);
+    /* 공유 링크에는 열람 코드·유료 단계를 싣지 않는다 — 받은 사람은 무료 결과만 본다 */
     return location.origin+location.pathname+q;
   }
 
@@ -4928,14 +4962,8 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
   function applyShareParams(){
     var q;
     try{ q=new URLSearchParams(location.search); }catch(e){ return false; }
-    /* ?unlock=GEUMVIP 처럼 코드만 든 주소도 먼저 등록한다 */
-    var code0=q.get('unlock');
-    var ct0=tierForCode(code0);
-    if(ct0){
-      unlockState.tier=Math.max(unlockState.tier,ct0);
-      unlockState.code=normCode(code0);
-      saveUnlock();
-    }
+    /* 주소의 ?unlock= 코드는 applyUnlockQuery에서 한 번만 받고 즉시 주소창에서 지운다.
+       이 함수는 주소로 해금하지 않는다 — 공유 링크를 받은 사람은 무료 결과만 본다. */
     var b=q.get('b');
     if(!b) return false;
     var r=parseBirth(b);
@@ -4961,21 +4989,12 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     }
     var p=readForm();
     if(!p) return false;
+    shareView=true;   /* 남의 공유 링크로 연 화면 — 주제를 바꿔도 내 저장 입력은 건드리지 않는다 */
     renderResult(p);
     $result.classList.add('on');
 
-    var code=q.get('unlock');
-    var ct=tierForCode(code);
-    if(ct){
-      unlockState.tier=Math.max(unlockState.tier,ct);
-      unlockState.code=normCode(code);
-      saveUnlock();
-    }
-    if(unlockState.tier>0){
-      var want=parseInt(q.get('tier')||'0',10);
-      if(!(want>=1 && want<=unlockState.tier)) want=unlockState.tier;
-      renderBook(want);
-    }
+    /* 이 브라우저에 이미 등록된 열람 코드가 있을 때만 서책을 펼친다 (공유 링크만으로는 잠긴 채) */
+    if(unlockState.tier>0) renderBook(unlockState.tier);
     setTimeout(function(){
       $result.scrollIntoView({behavior:'auto',block:'start'});
     },60);
@@ -5207,9 +5226,15 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     }
     if(err){ err.textContent=''; err.classList.remove('on'); }
     if(!state.profile){
-      /* 사주를 아직 적지 않았어도 코드는 등록해 둔다 — 여기서 버리면 사주를 적은 뒤
-         서책이 잠긴 채로 남아, 결제한 손님이 코드가 틀린 줄 안다. */
-      unlockWith(v,{scroll:false,toast:false});
+      /* 사주를 아직 적지 않았어도 코드는 이 브라우저에 등록해 둔다 — 사주를 적으면 그대로 펼쳐진다 */
+      if(t>unlockState.tier){
+        unlockState.tier=t; unlockState.code=normCode(v);
+        saveUnlock();
+      }else if(!unlockState.code){
+        unlockState.code=normCode(v);
+        saveUnlock();
+      }
+      unlockedNote();
       closeModal();
       toast('코드는 맞소 · 사주를 적으면 서책이 펼쳐집니다');
       el('formPanel').scrollIntoView({behavior:'smooth',block:'center'});
@@ -5232,6 +5257,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
   }
 
   loadUnlock();
+  var urlUnlockTier=applyUnlockQuery();   /* ?unlock=코드로 들어온 결제 고객 — 등록하고 주소에서는 즉시 지운다 */
   if(resetDone) toast('봉인을 지웠소 · 아직 열리지 않은 처음 화면입니다');
 
   if(el('bkCopyTop')) el('bkCopyTop').addEventListener('click',function(){
@@ -5269,11 +5295,34 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
 
   unlockedNote();
 
-  if(!applyShareParams()){
-    /* 코드만 먼저 넣어 둔 사람에게 상태를 알린다 */
-    if(unlockState.tier>0) unlockedNote();
-  }else{
-    unlockedNote();
+  var sharedIn=applyShareParams();
+  var restoredIn=false;
+  if(!sharedIn){
+    /* 같은 브라우저로 다시 들어왔다면 지난번에 적은 사주와 결과를 그대로 되살린다 */
+    restoredIn=restoreLastInput();
+    /* 결제한 브라우저라면 서책까지 바로 펼쳐 둔다 (다른 기기·다른 브라우저에서는 잠금 그대로) */
+    if(restoredIn && unlockState.tier>0 && state.profile) renderBook(unlockState.tier);
+  }
+  unlockedNote();
+
+  if(urlUnlockTier && !resetDone){
+    if(state.profile){
+      if(!bookState.book) renderBook(unlockState.tier);
+      toast(unlockState.tier>=3?'봉인이 풀렸소 · 풀패키지가 펼쳐집니다':(unlockState.tier===2?'봉인이 풀렸소 · 평생 운명의서까지 펼쳐집니다':'봉인이 풀렸소 · 2027 신년비책이 펼쳐집니다'));
+    }else{
+      /* 생년월일을 적기 전에 결제부터 한 사람 — 코드는 등록해 두고 사주 칸으로 안내한다 */
+      toast('열람 코드가 이 브라우저에 등록되었소 · 사주를 적으면 서책이 펼쳐집니다');
+      setTimeout(function(){ el('formPanel').scrollIntoView({behavior:'smooth',block:'center'}); },600);
+    }
+  }else if(restoredIn && !resetDone){
+    setTimeout(function(){
+      if(unlockState.tier>0){
+        toast('지난번 서책을 그대로 펼쳐 두었소');
+        try{ el('books').scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){}
+      }else{
+        toast('지난번에 적은 사주를 그대로 폈소');
+      }
+    },700);
   }
 
   /* 오늘의 일진 — 서책 엔진이 모두 준비된 뒤 처음 한 번 채운다 */
