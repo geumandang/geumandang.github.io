@@ -4000,7 +4000,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
       P('무엇을 할지보다 언제 하는지가 인연의 값을 바꾸오. 네 가지로 잘랐소.'),
       TB(['무엇','움직일 달 (GO)','멈출·미룰 달 (STOP·HOLD)','판정'], tim.map(function(t){ return [t.key, t.goText, t.stopText, t.verdict]; })),
       P('붉은 달에 이미 마음을 열었다면, 초록 달에 말을 매듭지시오. 붉은 달에 매듭짓는 것이 가장 비싼 실수요.'),
-      P('멈출·미룰 달 칸은 새로 마음을 열지 않을 달이오 — 🔴 멈춤은 접는 달, 🟡 관망과 초록이라도 원국과 충이 걸린 달은 결론을 미루는 달이오.'),
+      P('멈출·미룰 달 칸은 새로 마음을 열지 않을 달이오 — 🔴 멈춤은 접는 달, 🟡 관망과 초록이라도 원국과 충이 걸린 달은 결론을 미루는 달이오. 「관계를 접을 때」 줄만 그 반대요 — 움직일 달 칸이 접어도 되는 달, 멈출·미룰 달 칸이 합이 걸려 접지 말고 두는 달이오.'),
       P('혼인은 두 사람만의 일이 아니오. 두 집안을 만나는 자리는 '+tim[2].goText+' 가운데 한 번으로 몰아 두시오.')
     ],3));
     chs.push(CH('處方 — 함께 두는 색과 자리','緣處方',[
@@ -4034,14 +4034,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
       {key:'관계를 접을 때', gods:['겁재','상관']}
     ];
     return defs.map(function(def){
-      if(def.key==='관계를 접을 때'){
-        var cut=rows.filter(function(r){ return r.rel.chung.length; }).sort(function(x,y){ return x.score-y.score; }).slice(0,2);
-        if(!cut.length) cut=rows.slice().sort(function(x,y){ return x.score-y.score; }).slice(0,1);
-        var keep=rows.filter(function(r){ return r.rel.hap.length; }).sort(function(x,y){ return y.score-x.score; }).slice(0,2);
-        if(!keep.length) keep=rows.slice().sort(function(x,y){ return y.score-x.score; }).slice(0,1);
-        return {key:def.key, go:cut, stop:keep, goText:monthNames(cut), stopText:monthNames(keep),
-                verdict:'STOP — '+mLab(keep[0])+'에 정한 결론은 한 달만 더 두시오. 접는 일은 '+mLab(cut[0])+'에 하시오.'};
-      }
+      if(def.key==='관계를 접을 때') return loveCutRow(rows,def.key);
       var go=rows.filter(function(r){ return def.gods.indexOf(r.god)>=0 && !r.rel.chung.length && r.score>=3; });
       if(!go.length) go=rows.filter(function(r){ return !r.rel.chung.length; }).sort(function(x,y){ return y.score-x.score; }).slice(0,1);
       go=go.sort(function(x,y){ return y.score-x.score; }).slice(0,3);
@@ -4053,6 +4046,36 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
       if(!verdict) verdict='조건부 GO — 문이 하나뿐이오. '+mLab(go[0])+'을 놓치면 그해에는 없소.';
       return {key:def.key, go:go, stop:stop, goText:goText, stopText:stopText, verdict:verdict};
     });
+  }
+
+  /* '관계를 접을 때' 줄 — 같은 달이 GO·STOP 양쪽에 나오지 않도록 가른다.
+     합이 걸린 달은 접지 않고 두는 달(STOP), 충만 걸리고 합이 없는 달은 접어도 되는 달(GO).
+     합과 충이 함께 걸린 달은 두는 쪽에 두되, 충 신호를 숨기지 않고 '결론은 한 달 더'를 붙인다. */
+  function loveCutRow(rows,key){
+    var keep=rows.filter(function(r){ return r.rel.hap.length; }).sort(function(x,y){ return y.score-x.score; }).slice(0,2);
+    if(!keep.length) keep=rows.slice().sort(function(x,y){ return y.score-x.score; }).slice(0,1);
+    var inKeep={}; keep.forEach(function(r){ inKeep[r.m]=1; });
+    var cut=rows.filter(function(r){ return r.rel.chung.length && !r.rel.hap.length && !inKeep[r.m]; })
+                 .sort(function(x,y){ return x.score-y.score; }).slice(0,2);
+    /* 충만 걸린 달이 없으면 가장 눌린 달 하나를 쓰되, 두는 달과는 겹치지 않게 고른다 */
+    if(!cut.length) cut=rows.filter(function(r){ return !r.rel.hap.length && !inKeep[r.m]; })
+                            .sort(function(x,y){ return x.score-y.score; }).slice(0,1);
+    var joint=keep.filter(function(r){ return r.rel.chung.length; });
+    var stopText=monthNames(keep);
+    var verdict;
+    if(cut.length){
+      var others=keep.filter(function(r){ return !r.rel.chung.length; });
+      verdict='STOP — 접는 일은 '+mLab(cut[0])+'에 하시오. ';
+      if(joint.length){
+        verdict+=josa(monthNames(joint),'은','는')+' 합과 충이 겹치니 접지 말고 결론은 한 달 더 두시오.';
+        if(others.length) verdict+=' '+josa(monthNames(others),'은','는')+' 합이 걸려 접지 마시오.';
+      }else{
+        verdict+=josa(stopText,'은','는')+' 합이 걸려 접지 마시오.';
+      }
+    }else{
+      verdict='STOP — 이 해에는 접을 때가 따로 없소. '+josa(stopText,'은','는')+' 합'+(joint.length?'과 충':'')+'이 걸려 접지 말고, 결론은 한 달 더 두시오.';
+    }
+    return {key:key, go:cut, stop:keep, goText:(cut.length?monthNames(cut):'없소'), stopText:stopText, verdict:verdict};
   }
 
   /* 같은 달이 여러 항목에 걸리면 '동거·혼인은 5월'처럼 한 번만 적는다 */
@@ -4257,7 +4280,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
       P('무엇을 할지보다 언제 하는지가 두 사람의 값을 바꾸오. 네 가지로 잘랐소.'),
       TB(['무엇','움직일 달 (GO)','멈출·미룰 달 (STOP·HOLD)','판정'], tim.rows.map(function(t){ return [t.key, t.goText, t.stopText, t.verdict]; })),
       P('두 사람 모두에게 초록이 걸린 달에만 큰 결정을 두시오. 한 사람만 초록인 달은 그 사람의 이야기를 듣는 달이오.'),
-      P('멈출·미룰 달 칸은 두 사람이 결론을 미루는 달이오 — 🟡 관망은 한 사람만 열린 달이니 그 사람의 이야기를 듣는 데 쓰고, 🔴 멈춤은 둘 다 닫힌 달이니 그 달에는 정하지 마시오.'),
+      P('멈출·미룰 달 칸은 두 사람이 결론을 미루는 달이오 — 🟡 관망은 한 사람만 열린 달이니 그 사람의 이야기를 듣는 데 쓰고, 🔴 멈춤은 둘 다 닫힌 달이니 그 달에는 정하지 마시오. 「관계를 접을 때」 줄만 그 반대요 — 움직일 달 칸이 접어도 되는 달, 멈출·미룰 달 칸이 두 사람의 달이 열려 접지 말고 두는 달이오.'),
       VD('가장 센 달은 '+mRef(best[0])+'이오. 그 달에 한 가지만 정하시오. 한 달에 두 결정을 몰면 둘 다 흔들리오.')
     ],3));
     chs.push(CH('處方 — 두 사람의 부적','雙處方',[
@@ -4300,10 +4323,24 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     var rows=defs.map(function(def){
       var go, stop, verdict;
       if(def.key==='관계를 접을 때'){
-        go=monthNames(pm.filter(function(x){ return x.relA.chung.length&&x.relB.chung.length; }).slice(0,2));
-        if(!go) go=monthNames(worst.slice(0,1));
-        stop=monthNames(best.slice(0,2));
-        verdict='STOP — 접는 일은 서두르지 마시오. '+go+'에 정한 마음은 한 달만 더 두시오.';
+        /* 같은 달이 GO·STOP 양쪽에 나오지 않도록 — 두는 달(best)과 겹치는 달은 접는 달에서 뺀다 */
+        var keepPm=best.slice(0,2);
+        var inKeepPm={}; keepPm.forEach(function(x){ inKeepPm[x.m]=1; });
+        var cutPm=pm.filter(function(x){ return x.relA.chung.length&&x.relB.chung.length&&!inKeepPm[x.m]; })
+                    .sort(function(a,b){ return a.s-b.s; }).slice(0,2);
+        /* 두 사람이 함께 흔들리는 달이 없으면 가장 눌린 달 하나 — 두는 달과는 겹치지 않게 */
+        if(!cutPm.length) cutPm=pm.filter(function(x){ return !inKeepPm[x.m]; }).sort(function(a,b){ return a.s-b.s; }).slice(0,1);
+        var jointPm=keepPm.filter(function(x){ return x.relA.chung.length||x.relB.chung.length; });
+        var othersPm=keepPm.filter(function(x){ return !(x.relA.chung.length||x.relB.chung.length); });
+        go=cutPm.length?monthNames(cutPm):'없소';
+        stop=monthNames(keepPm);
+        verdict='STOP — 접는 일은 '+(cutPm.length?monthNames(cutPm):'')+(cutPm.length?'에 하되, ':'')+'서두르지 말고 한 달을 더 두시오. ';
+        if(jointPm.length){
+          verdict+=josa(monthNames(jointPm),'은','는')+' 자리가 흔들리니 결론만 미루'+(othersPm.length?'고, ':'시오.');
+          if(othersPm.length) verdict+=josa(monthNames(othersPm),'은','는')+' 두 사람의 달이 열려 있으니 그 달에는 접지 마시오.';
+        }else{
+          verdict+=josa(stop,'은','는')+' 두 사람의 달이 열려 있으니 그 달에는 접지 마시오.';
+        }
       }else{
         go=monthsOf(def.test, best.slice(0,1));
         stop=monthsAsc(worst.slice(0,3));
