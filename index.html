@@ -2547,13 +2547,20 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
       else bits.push('문이 좁다');
     }else if(s==='🟡'){
       bits.push(r.rel.hap.length?'사람은 만나되 값을 정하지 말 것':'지킨다. 새로 열지 말 것');
+    }else if(r.rel.chung.length){
+      /* 초록이라도 원국과 충이 걸린 달은 '열린 달'이 아니다 — 문은 열리나 매듭은 충 없는 초록 달로 미룬다 */
+      bits.push(r.rel.hap.length?'사람을 거쳐 열리나 매듭은 충 없는 초록 달로 미루시오':'매듭은 충 없는 초록 달로 미루시오');
     }else{
       bits.push(r.rel.hap.length?'사람을 거쳐 열린다':((r.god==='정재'||r.god==='편재')?'값을 올릴 수 있다':'밀어도 된다'));
     }
     return bits.join(' · ');
   }
   function monthTodo(r){
-    return sigOf(r.score)==='🔴' ? '닫고 정리한다' : MONTH_TODO[r.god];
+    var s=sigOf(r.score);
+    if(s==='🔴') return '닫고 정리한다';
+    /* 초록이어도 충이 걸린 달은 열린 달이 아니니, 매듭을 내밀지 않는다 */
+    if(s==='🟢'&&r.rel.chung.length) return '열되 매듭은 미룬다';
+    return MONTH_TODO[r.god];
   }
   function signalRows(rows){
     return rows.map(function(r){
@@ -2864,10 +2871,13 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
 
   function signalChapter(ctx){
     var ms=monthScores(ctx), b=bestOf(ms,2), o=openMonths(ms), w=worstOf(ms,2), sc=sigCount(ms);
+    /* 초록이라도 원국과 충이 걸린 달은 열린 달이 아니다 — 목록과 표가 같은 규칙을 말한다 */
+    var chungGreen=byMonth(ms.filter(function(r){ return sigOf(r.score)==='🟢'&&r.rel.chung.length; }));
     var out=[];
     out.push(LEAD('열두 달을 신호로 적었소. 초록에서 걸고, 붉은 데서 멈추시오.'));
     out.push(TB(['달','간지','신호','한 줄 주의','할 일'], signalRows(ms)));
-    out.push(P('🟢 공격 — 움직여도 된다. 🟡 관망 — 지킨다. 🔴 멈춤 — 서명·이직·큰돈을 두지 않는다.'));
+    out.push(P('🟢 공격 — 움직여도 된다. 🟡 관망 — 지킨다. 🔴 멈춤 — 서명·이직·큰돈을 두지 않는다.'
+      +(chungGreen.length?' 초록이라도 원국과 부딪히는 '+monthNames(chungGreen)+'은 매듭을 미루는 달이니, 열린 달로 치지 않았소.':'')));
     out.push(P('이 해의 초록은 '+sc['🟢']+'달, 노랑은 '+sc['🟡']+'달, 붉음은 '+sc['🔴']+'달이오. 초록이 노랑보다 적은 해는 그 자체로 경고요 — 벌이보다 지키기가 답이오.'));
     var og=sortDesc(o);
     out.push(P(og.length
@@ -3030,7 +3040,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     out.push(LEAD('1단은 이 해를, 2단은 열두 달을 보았소. 3단은 삼 년을 한 상에 올리고, 움직일 때와 멈출 때를 날짜로 자르오.'));
     out.push(VD('2027년에 문을 열고, 2028년에 값을 치르고, 2029년에 자리를 굳히시오. 순서를 뒤집으면 같은 운도 흔들리오.'));
     out.push(P('삼 년 가운데 가장 무거운 해는 '+heavy.y+'년('+ganji(heavy.stem,heavy.branch)+')이오. '+heavy.god+'의 하늘이라 '+YEAR_SHORT[heavy.god]+'. 그 해에 큰 결정을 몰아 두시오.'));
-    out.push(P('움직일 때는 '+tm[0].goText+', 멈출 때는 '+josa(tm[0].stopText,'이오','요')+'. 네 가지 결정의 날짜를 아래 표에 다 적었소.'));
+    out.push(P('움직일 때는 '+tm[0].goText+', 멈추거나 미룰 때는 '+josa(tm[0].stopText,'이오','요')+'. 네 가지 결정의 날짜를 아래 표에 다 적었소.'));
     out.push(P('부적은 색·방위·수·시간 네 가지요. 값은 들지 않소. 사서 붙이는 부적보다 오래 가오.'));
     out.push(P('귀인은 '+gwi+' 띠, 피할 사람은 '+josa(avoidTypes(ctx)[2][1],'이오','요')+'. 3단은 그 둘까지 짚어 드리오.'));
     out.push(QT('삼 년을 한눈에 보는 사람은 조급해하지 않소. 조급함은 대개 순서를 모르는 데서 오오.'));
@@ -3081,11 +3091,14 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
   function timingChapter(ctx,p){
     var T=timingOf(ctx);
     var rows=T.map(function(t){ return [t.key, t.goText, t.stopText, t.verdict]; });
+    /* 접은 일은 붉은 달에서 먼저 꼽는다 — 판정은 그대로, 라벨만 신호와 맞춘다 */
+    var stopRed=T[0].stop.filter(function(r){ return sigOf(r.score)==='🔴'; })[0]||T[0].stop[0];
     var out=[];
     out.push(LEAD('무엇을 할지보다 언제 하는지가 값을 바꾸오. 네 가지 결정의 날짜를 잘라 적었소.'));
-    out.push(TB(['무엇','움직일 달 (GO)','멈출 달 (STOP)','판정'], rows));
+    out.push(TB(['무엇','움직일 달 (GO)','멈출·미룰 달 (STOP·HOLD)','판정'], rows));
     out.push(P('공통 규칙은 하나요. 붉은 달에 이미 걸었다면, 초록 달에 매듭지시오. 붉은 달에 매듭짓는 것이 그해의 가장 비싼 실수요.'));
-    out.push(P('두 번째 규칙. 같은 결정을 두 번 하지 마시오. '+mLab(T[0].stop[0])+'에 한 번 접은 일은 그해에 다시 펴지 마시오.'));
+    out.push(P('멈출·미룰 달 칸은 새로 걸지 않을 달이오 — 🔴 멈춤은 닫고 정리하는 달, 🟡 관망과 초록이라도 원국과 충이 걸린 달은 매듭을 미루는 달이오.'));
+    out.push(P('두 번째 규칙. 같은 결정을 두 번 하지 마시오. '+mLab(stopRed)+'에 한 번 접은 일은 그해에 다시 펴지 마시오.'));
     var two=byMonth(T[0].go[0].m===T[1].go[0].m?[T[0].go[0]]:[T[0].go[0],T[1].go[0]]);
     out.push(VD('그대의 결정은 '+two.map(function(r){ return mLab(r); }).join('과 ')+'에 몰아 두시오. 나머지 달은 지키는 데 쓰시오.'));
     return out;
@@ -3642,8 +3655,8 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
       worstH=altW||worstH;
     }
     var avoidHour=worstH?hourLabelOf(worstH.h):hourLabelOf(avoidBr);
-    var hourWhy=worstH?hourShort(worstH):'오늘 지지 '+BR_KR[b]+'('+BR[b]+')'+hjSuf(BR_KR[b],'과','와')+' 부딪히는 '+BR_KR[avoidBr]+'('+BR[avoidBr]+')의 시간이오';
-    var goodHour=bestH?(hourLabelOf(bestH.h)+' — '+hourShort(bestH)):hourLabelOf(yukBr)+' — 오늘 지지 '+BR_KR[b]+'('+BR[b]+')'+hjSuf(BR_KR[b],'과','와')+' 합하는 '+BR_KR[yukBr]+'('+BR[yukBr]+')의 시간';
+    var hourWhy=worstH?hourShort(worstH,'avoid'):'오늘 지지 '+BR_KR[b]+'('+BR[b]+')'+hjSuf(BR_KR[b],'과','와')+' 부딪히는 '+BR_KR[avoidBr]+'('+BR[avoidBr]+')의 시간이오';
+    var goodHour=bestH?(hourLabelOf(bestH.h)+' — '+hourShort(bestH,'good')):hourLabelOf(yukBr)+' — 오늘 지지 '+BR_KR[b]+'('+BR[b]+')'+hjSuf(BR_KR[b],'과','와')+' 합하는 '+BR_KR[yukBr]+'('+BR[yukBr]+')의 시간';
     var stance=A?(DAY_STANCE[A.strong?'강':'약'][elRel]||DAY_STANCE[A.strong?'강':'약'].other):'';
     var adv=null;
     if(A){
@@ -3658,23 +3671,29 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
             genderNote:d?genderTone(p,d):'', genderFwd:d?genderForward(p,d):null, roleSec:g?roleSection(g):'',
             say:g?TODAY_SAY[g]:null, todayEl:todayEl, tEl:todayEl,yongEl:yongEl};
   }
-  /* 그 사람의 원국과 그 시각의 천간을 함께 읽어 이유를 만든다 */
-  function hourParts(row){
+  /* 그 사람의 원국과 그 시각의 천간을 함께 읽어 이유를 만든다.
+     이유를 쓸 때 긍정(육합·반합)과 부정(충·형·해·원진·파)을 섞지 않는다 — '피할 때'에 긍정 신호를,
+     '좋은 때'에 부정 신호를 늘어놓으면 같은 문장이 두 가지로 읽힌다. mode로 한쪽만 거른다. */
+  var HOUR_GOOD_REL=['육합','반합'];
+  function hourParts(row, mode){
     var kinds=[], brs=[];
     (row.rels||[]).forEach(function(r){
+      var good=HOUR_GOOD_REL.indexOf(r.kind)>=0;
+      if(mode==='good'&&!good) return;
+      if(mode==='avoid'&&good) return;
       if(kinds.indexOf(r.kind)<0) kinds.push(r.kind);
       if(brs.indexOf(r.br)<0) brs.push(r.br);
     });
     return {kinds:kinds,brs:brs};
   }
-  function hourReason(row){
-    var p=hourParts(row);
+  function hourReason(row, mode){
+    var p=hourParts(row, mode);
     var why='그 시각의 '+STEM[row.hs]+'('+STEM_KR[row.hs]+')'+hjSuf(STEM[row.hs],'이','가')+' 그대에게 '+josa(row.god,'으로','로')+' 서기 때문이오';
     if(p.kinds.length) why='그 시각의 '+STEM[row.hs]+'('+STEM_KR[row.hs]+')'+hjSuf(STEM[row.hs],'이','가')+' 그대에게 '+josa(row.god,'으로','로')+' 서고, 그대의 원국 '+p.brs.join('·')+' 자리와 '+p.kinds.join('·')+suf(p.kinds[p.kinds.length-1],'이','가')+' 겹치기 때문이오';
     return why+'.';
   }
-  function hourShort(row){
-    var p=hourParts(row);
+  function hourShort(row, mode){
+    var p=hourParts(row, mode);
     var tail=STEM[row.hs]+'('+STEM_KR[row.hs]+')'+hjSuf(STEM[row.hs],'이','가')+' '+josa(row.god,'으로','로')+' 서는 때';
     if(p.kinds.length) return '원국 '+p.brs.join('·')+' 자리와 '+p.kinds.join('·')+', '+tail;
     return tail;
@@ -3788,13 +3807,16 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     if(r.rel.chung.length) bits.push('원국 '+uniqList(r.rel.chung).join('·')+' 자리와 충');
     if(s==='🔴') bits.push(r.god==='겁재'?'헤어짐이 오는 달':(r.rel.chung.length?'다툼이 새로 열린다':'마음이 식는다'));
     else if(s==='🟡') bits.push(r.rel.hap.length?'만나되 선을 넘지 말 것':'지킨다. 새 사람을 들이지 말 것');
+    /* 초록이라도 원국과 충이 걸린 달은 '문이 열리는 달'이 아니다 — 결론은 충 없는 초록 달로 */
+    else if(r.rel.chung.length) bits.push('만남은 열려도 결론은 초록 달로 미루시오');
     else bits.push(r.rel.hap.length?'만남이 열린다':'먼저 말을 거시오');
     return bits.join(' · ');
   }
   function loveSignalRows(rows){
     return rows.map(function(r){
       var s=sigOf(r.score);
-      return [r.m+'월', ganji(r.stem,r.branch)+' '+krGanji(r.stem,r.branch), s+' '+sigWord(s), loveWarn(r), s==='🔴'?'정리하고 닫는다':LOVE_TODO[r.god]];
+      return [r.m+'월', ganji(r.stem,r.branch)+' '+krGanji(r.stem,r.branch), s+' '+sigWord(s), loveWarn(r),
+              s==='🔴'?'정리하고 닫는다':((s==='🟢'&&r.rel.chung.length)?'만나되 정하지 않는다':LOVE_TODO[r.god])];
     });
   }
   function loveSig(rows){
@@ -3894,6 +3916,8 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     var a=ctx.a, d=ctx.d;
     var rows=loveMonths(ctx,p), O=loveOpenMonths(ctx,p,3), w=worstOf(rows,2), sc=loveSig(rows);
     var age=age2027(p), cur=currentDaewoon(ctx,age);
+    /* 초록이라도 원국과 충이 걸린 달은 문이 열린 달 목록에 드지 않는다 — 표와 목록이 같은 규칙을 말한다 */
+    var chungGreen=byMonth(rows.filter(function(r){ return sigOf(r.score)==='🟢'&&r.rel.chung.length; }));
     var chs=[];
     chs.push(CH('二段 · 開封 — 인연의 신호등','二段',[
       LEAD('1단에서 그대는 인연의 자리까지만 보았소. 2단은 그 문이 열리는 달과 닫히는 달을 가르오.'),
@@ -3908,7 +3932,8 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     chs.push(CH('月別 緣信號燈 — 2027 열두 달','緣信號',[
       LEAD('사람의 문은 달마다 다르게 열리오. 열린 달에 열고, 닫힌 달에 닫으시오.'),
       TB(['달','간지','신호','한 줄 주의','할 일'], loveSignalRows(rows)),
-      P('🟢 공격 — 먼저 말을 거시오. 🟡 관망 — 만나되 정하지 마시오. 🔴 멈춤 — 새 사람도, 새 약속도 두지 마시오.'),
+      P('🟢 공격 — 먼저 말을 거시오. 🟡 관망 — 만나되 정하지 마시오. 🔴 멈춤 — 새 사람도, 새 약속도 두지 마시오.'
+        +(chungGreen.length?' 초록이라도 원국과 부딪히는 '+monthNames(chungGreen)+'은 만나도 결론을 미루는 달이니, 문이 열린 달로 치지 않았소.':'')),
       P(O.open
         ? '가장 넓은 문은 '+mRef(O.months[0])+'이오. '+(O.months[0].rel.hap.length?'원국과 합이 걸린 달이라 만남이 오래가오.':'그 달의 하늘이 그대의 인연성을 함께 세우오.')+' 반대로 '+mRef(w[0])+'에는 연락도 줄이시오.'
         : '이 해에 활짝 열리는 문은 없소. 굳이 꼽으면 '+mRef(O.months[0])+' — 그 달에도 새 사람을 들이지 말고 곁에 있던 사람을 보시오. 반대로 '+mRef(w[0])+'에는 연락도 줄이시오.'),
@@ -3973,8 +3998,9 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     ],3));
     chs.push(CH('時機 — 고백·동거·혼인 GO/STOP','時機',[
       P('무엇을 할지보다 언제 하는지가 인연의 값을 바꾸오. 네 가지로 잘랐소.'),
-      TB(['무엇','움직일 달 (GO)','멈출 달 (STOP)','판정'], tim.map(function(t){ return [t.key, t.goText, t.stopText, t.verdict]; })),
+      TB(['무엇','움직일 달 (GO)','멈출·미룰 달 (STOP·HOLD)','판정'], tim.map(function(t){ return [t.key, t.goText, t.stopText, t.verdict]; })),
       P('붉은 달에 이미 마음을 열었다면, 초록 달에 말을 매듭지시오. 붉은 달에 매듭짓는 것이 가장 비싼 실수요.'),
+      P('멈출·미룰 달 칸은 새로 마음을 열지 않을 달이오 — 🔴 멈춤은 접는 달, 🟡 관망과 초록이라도 원국과 충이 걸린 달은 결론을 미루는 달이오.'),
       P('혼인은 두 사람만의 일이 아니오. 두 집안을 만나는 자리는 '+tim[2].goText+' 가운데 한 번으로 몰아 두시오.')
     ],3));
     chs.push(CH('處方 — 함께 두는 색과 자리','緣處方',[
@@ -4229,8 +4255,9 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     ],3));
     chs.push(CH('時機 — 동거·혼인·정리 GO/STOP','雙時機',[
       P('무엇을 할지보다 언제 하는지가 두 사람의 값을 바꾸오. 네 가지로 잘랐소.'),
-      TB(['무엇','움직일 달 (GO)','멈출 달 (STOP)','판정'], tim.rows.map(function(t){ return [t.key, t.goText, t.stopText, t.verdict]; })),
+      TB(['무엇','움직일 달 (GO)','멈출·미룰 달 (STOP·HOLD)','판정'], tim.rows.map(function(t){ return [t.key, t.goText, t.stopText, t.verdict]; })),
       P('두 사람 모두에게 초록이 걸린 달에만 큰 결정을 두시오. 한 사람만 초록인 달은 그 사람의 이야기를 듣는 달이오.'),
+      P('멈출·미룰 달 칸은 두 사람이 결론을 미루는 달이오 — 🟡 관망은 한 사람만 열린 달이니 그 사람의 이야기를 듣는 데 쓰고, 🔴 멈춤은 둘 다 닫힌 달이니 그 달에는 정하지 마시오.'),
       VD('가장 센 달은 '+mRef(best[0])+'이오. 그 달에 한 가지만 정하시오. 한 달에 두 결정을 몰면 둘 다 흔들리오.')
     ],3));
     chs.push(CH('處方 — 두 사람의 부적','雙處方',[
@@ -4350,13 +4377,16 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     if(r.rel.chung.length) bits.push('원국 '+uniqList(r.rel.chung).join('·')+' 자리와 충');
     if(s==='🔴') bits.push(r.god==='겁재'?'돈이 샌다. 보증·대여 금지':(r.god==='편관'?'독촉이 온다. 흥정 금지':'나갈 돈이 크다'));
     else if(s==='🟡') bits.push(r.rel.hap.length?'사람을 거쳐 들어오나 작다':'지킨다. 새 지출을 열지 말 것');
+    /* 초록이라도 원국과 충이 걸린 달은 '트이는 달'이 아니다 — 값은 올려도 매듭은 미룬다 */
+    else if(r.rel.chung.length) bits.push('값은 올려도 매듭은 초록 달로 미루시오');
     else bits.push(r.rel.hap.length?'값을 올려도 받힌다':'값을 올리고 청구하시오');
     return bits.join(' · ');
   }
   function moneySignalRows(rows){
     return rows.map(function(r){
       var s=sigOf(r.score);
-      return [r.m+'월', ganji(r.stem,r.branch)+' '+krGanji(r.stem,r.branch), s+' '+sigWord(s), moneyWarn(r), s==='🔴'?'지출을 닫는다':(s==='🟢'?'값을 올리고 청구한다':MONEY_TODO[r.god])];
+      return [r.m+'월', ganji(r.stem,r.branch)+' '+krGanji(r.stem,r.branch), s+' '+sigWord(s), moneyWarn(r),
+              s==='🔴'?'지출을 닫는다':(s==='🟢'?(r.rel.chung.length?'값만 부르고 매듭은 미룬다':'값을 올리고 청구한다'):MONEY_TODO[r.god])];
     });
   }
   function moneySig(rows){
@@ -4437,6 +4467,8 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     var rows=moneyMonths(ctx), b=bestOf(rows,2), w=worstOf(rows,2), sc=moneySig(rows);
     var age=age2027(p), cur=currentDaewoon(ctx,age);
     var T=moneyTop3(ctx);
+    /* 초록이라도 원국과 충이 걸린 달은 트이는 달 목록에 드지 않는다 — 표와 목록이 같은 규칙을 말한다 */
+    var chungGreen=byMonth(rows.filter(function(r){ return sigOf(r.score)==='🟢'&&r.rel.chung.length; }));
     var chs=[];
     chs.push(CH('二段 · 開封 — 재물의 신호등','二段',[
       LEAD('1단에서 그대는 돈의 그릇까지만 보았소. 2단은 그 그릇이 언제 차고 언제 비는지를 가르오.'),
@@ -4452,7 +4484,8 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     chs.push(CH('月別 財信號燈 — 2027 열두 달','財信號',[
       LEAD('재물의 문은 달마다 다르게 열리오. 초록에 청구하고, 붉은 데서 닫으시오.'),
       TB(['달','간지','신호','돈의 주의','할 일'], moneySignalRows(rows)),
-      P('🟢 공격 — 값을 올리고 청구하시오. 🟡 관망 — 지키고, 새 지출을 열지 마시오. 🔴 멈춤 — 서명·보증·큰돈을 두지 마시오.'),
+      P('🟢 공격 — 값을 올리고 청구하시오. 🟡 관망 — 지키고, 새 지출을 열지 마시오. 🔴 멈춤 — 서명·보증·큰돈을 두지 마시오.'
+        +(chungGreen.length?' 초록이라도 원국과 충이 걸린 '+monthNames(chungGreen)+'은 값은 올려도 매듭을 미루는 달이니, 트이는 달 목록에는 넣지 않았소.':'')),
       P('가장 센 초록은 '+mRef(b[0])+'이오. 미뤄 둔 청구서를 그 달에 내고, 값을 올릴 일을 그 달에 올리시오.'),
       VD(mLab(w[0])+' — 이 달에 낸 돈은 돌아오지 않소.')
     ],2));
@@ -4513,9 +4546,10 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     ],3));
     chs.push(CH('時機 — 사업·계약·투자 GO/STOP','財時機',[
       P('무엇을 할지보다 언제 하는지가 돈의 값을 바꾸오. 네 가지로 잘랐소.'),
-      TB(['무엇','움직일 달 (GO)','멈출 달 (STOP)','판정'], tim.map(function(t){ return [t.key, t.goText, t.stopText, t.verdict]; })),
+      TB(['무엇','움직일 달 (GO)','멈출·미룰 달 (STOP·HOLD)','판정'], tim.map(function(t){ return [t.key, t.goText, t.stopText, t.verdict]; })),
       P('붉은 달에 걸었다면 초록 달에 닫으시오. 매듭을 붉은 달에 짓는 것이 돈이 새는 가장 빠른 길이오.'),
-      P('같은 결정을 두 번 하지 마시오. '+mLab(tim[1].stop[0])+'에 접은 일은 그해에 다시 펴지 마시오.')
+      P('멈출·미룰 달 칸은 새로 돈을 걸지 않을 달이오 — 🔴 멈춤은 지출을 닫는 달, 🟡 관망과 초록이라도 원국과 충이 걸린 달은 매듭을 미루는 달이오.'),
+      P('같은 결정을 두 번 하지 마시오. '+mLab((tim[1].stop.filter(function(r){ return sigOf(r.score)==='🔴'; })[0]||tim[1].stop[0]))+'에 접은 일은 그해에 다시 펴지 마시오.')
     ],3));
     chs.push(CH('處方 — 재물의 부적','財處方',[
       P('재물의 부적은 세 자리요 — 지갑, 장부, 시각. 그대의 약은 '+josa(EL_HZ[a.yong]+'('+a.yong+')','이오','요')+'.'),
@@ -4603,8 +4637,8 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     chs.push(CH('時辰 — 오늘의 열두 시간','時辰',[
       P('오늘 일진 '+T.gz+'의 천간 '+STEM[T.stem]+'에서 열두 시간을 놓고, 그대의 일간 '+STEM[d.day.stem]+'('+st.kr+')에 하나하나 대 보았소. 같은 날이라도 그대의 여덟 글자에 따라 눌리는 시각과 토이는 시각이 달라지오.'),
       TB(['시각','간지','십성','한 줄'], hourRows),
-      P((T.bestH.clean?'가장 트이는 시각은 ':'오늘 그대에게 가장 나은 시각은 ')+josa(HOUR_LABEL[T.bestH.h],'이오','요')+' — 그때의 십성은 '+josa(T.bestH.god,'이오','요')+'. '+hourReason(T.bestH)+(T.bestH.clean?'':' 부딪힘이 아주 없는 때는 아니니, 큰 서명보다 말과 연락을 그 시각에 두시오.')+' 값을 부르거나 서명할 일은 그 시각에 두시오.'),
-      P('가장 눌리는 시각은 '+josa(HOUR_LABEL[T.worstH.h],'이오','요')+' — 그때의 십성은 '+josa(T.worstH.god,'이오','요')+'. '+hourReason(T.worstH)+' 그 시각에는 큰 결정을 두지 말고 몸을 움직이시오.'),
+      P((T.bestH.clean?'가장 트이는 시각은 ':'오늘 그대에게 가장 나은 시각은 ')+josa(HOUR_LABEL[T.bestH.h],'이오','요')+' — 그때의 십성은 '+josa(T.bestH.god,'이오','요')+'. '+hourReason(T.bestH,'good')+(T.bestH.clean?'':' 부딪힘이 아주 없는 때는 아니니, 큰 서명보다 말과 연락을 그 시각에 두시오.')+' 값을 부르거나 서명할 일은 그 시각에 두시오.'),
+      P('가장 눌리는 시각은 '+josa(HOUR_LABEL[T.worstH.h],'이오','요')+' — 그때의 십성은 '+josa(T.worstH.god,'이오','요')+'. '+hourReason(T.worstH,'avoid')+' 그 시각에는 큰 결정을 두지 말고 몸을 움직이시오.'),
       (T.genderFwd===null?null:P(T.genderFwd?'계절이 앞으로 가는 사주니, 트이는 시각에는 먼저 말을 거시오.':'계절이 뒤로 가는 사주니, 트이는 시각에는 받을 것을 받아 두시오.'))
     ].filter(Boolean),1));
     chs.push(CH('財·業·緣 — 세 가지 자리','財業緣',[
