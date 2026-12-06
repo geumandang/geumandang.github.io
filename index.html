@@ -4065,15 +4065,13 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     var verdict;
     if(cut.length){
       var others=keep.filter(function(r){ return !r.rel.chung.length; });
-      verdict='STOP — 접는 일은 '+mLab(cut[0])+'에 하시오. ';
-      if(joint.length){
-        verdict+=josa(monthNames(joint),'은','는')+' 합과 충이 겹치니 접지 말고 결론은 한 달 더 두시오.';
-        if(others.length) verdict+=' '+josa(monthNames(others),'은','는')+' 합이 걸려 접지 마시오.';
-      }else{
-        verdict+=josa(stopText,'은','는')+' 합이 걸려 접지 마시오.';
-      }
+      var J=monthNames(joint), O=monthNames(others);
+      verdict='STOP — 접는 달은 '+mLab(cut[0])+'. ';
+      if(J) verdict+=josa(J,'은','는')+' 합과 충이 겹치니 접지 말고 결론만 미루'+(O?'고, ':'시오.');
+      if(O) verdict+=O+'도 접지 마시오.';
+      if(!J && !O) verdict+=josa(stopText,'은','는')+' 합이 걸려 접지 마시오.';
     }else{
-      verdict='STOP — 이 해에는 접을 때가 따로 없소. '+josa(stopText,'은','는')+' 합'+(joint.length?'과 충':'')+'이 걸려 접지 말고, 결론은 한 달 더 두시오.';
+      verdict='STOP — 이 해에는 접을 달이 따로 없소. '+josa(stopText,'은','는')+' 합'+(joint.length?'과 충':'')+'이 걸려 접지 말고, 결론만 한 달 더 두시오.';
     }
     return {key:key, go:cut, stop:keep, goText:(cut.length?monthNames(cut):'없소'), stopText:stopText, verdict:verdict};
   }
@@ -4332,15 +4330,13 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
         if(!cutPm.length) cutPm=pm.filter(function(x){ return !inKeepPm[x.m]; }).sort(function(a,b){ return a.s-b.s; }).slice(0,1);
         var jointPm=keepPm.filter(function(x){ return x.relA.chung.length||x.relB.chung.length; });
         var othersPm=keepPm.filter(function(x){ return !(x.relA.chung.length||x.relB.chung.length); });
+        var JP=monthNames(jointPm), OP=monthNames(othersPm);
         go=cutPm.length?monthNames(cutPm):'없소';
         stop=monthNames(keepPm);
-        verdict='STOP — 접는 일은 '+(cutPm.length?monthNames(cutPm):'')+(cutPm.length?'에 하되, ':'')+'서두르지 말고 한 달을 더 두시오. ';
-        if(jointPm.length){
-          verdict+=josa(monthNames(jointPm),'은','는')+' 자리가 흔들리니 결론만 미루'+(othersPm.length?'고, ':'시오.');
-          if(othersPm.length) verdict+=josa(monthNames(othersPm),'은','는')+' 두 사람의 달이 열려 있으니 그 달에는 접지 마시오.';
-        }else{
-          verdict+=josa(stop,'은','는')+' 두 사람의 달이 열려 있으니 그 달에는 접지 마시오.';
-        }
+        verdict='STOP — 접는 달은 '+(cutPm.length?monthNames(cutPm):'따로 없')+'. ';
+        if(JP) verdict+=josa(JP,'은','는')+' 자리가 흔들리니 결론만 미루'+(OP?'고, ':'시오.');
+        if(OP) verdict+=OP+(JP?'도':'은')+' 접지 마시오.';
+        if(!JP && !OP) verdict+=josa(stop,'은','는')+' 접지 마시오.';
       }else{
         go=monthsOf(def.test, best.slice(0,1));
         stop=monthsAsc(worst.slice(0,3));
