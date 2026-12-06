@@ -2716,11 +2716,13 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     var o=f.o, reds=f.reds, flat=f.flat;
     var b=bestOf(rows,2);
     var bs=byMonth(b), ws=byMonth(worstOf(rows,2));
-    var moneyLow=sortAsc(rows.filter(function(r){ return r.god==='겁재'||r.rel.chung.length; }))[0]||sortAsc(rows)[0];
+    /* 재물 문장도 재물 신호등 기준 — 신년운세와 재물·사업운이 같은 달을 말해야 한다 */
+    var mrows=rowsIn(moneyMonths(ctx), half==='상'?1:7, half==='상'?6:12);
+    var moneyLow=sortAsc(mrows.filter(function(r){ return sigOf(r.score)==='🔴'; }))[0]||sortAsc(mrows)[0];
     var bodyLow=sortAsc(rows)[0];
     var godsIn=function(list,gods){ return list.filter(function(r){ return gods.indexOf(r.god)>=0; }); };
-    var moneyOpen=sortDesc(godsIn(o,['정재','편재','식신']));
-    var moneyWait=byMonth(godsIn(rows.filter(function(r){ return sigOf(r.score)==='🟡'&&!r.rel.chung.length; }),['정재','편재','식신']));
+    var moneyOpen=sortDesc(mrows.filter(function(r){ return sigOf(r.score)==='🟢'&&!r.rel.chung.length; }));
+    var moneyWait=byMonth(mrows.filter(function(r){ return sigOf(r.score)==='🟡'&&!r.rel.chung.length; }));
     var workOpen=sortDesc(godsIn(o,['정관','편관']));
     var workWait=byMonth(godsIn(rows.filter(function(r){ return sigOf(r.score)==='🟡'&&!r.rel.chung.length; }),['정관','편관']));
     var hapOpen=sortDesc(o.filter(function(r){ return r.rel.hap.length; }));
@@ -2745,10 +2747,10 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
       out.push(H('재물'));
       var moneyLine;
       if(moneyOpen.length){
-        moneyLine='재물의 문은 '+mRef(moneyOpen[0])+'에 열리오 — '+moneyOpen[0].god+'의 하늘이다. 값을 올릴 일은 그 달에 올리시오.';
-        if(moneyLow) moneyLine+=' 반대로 '+mRef(moneyLow)+'에 돈이 새오. 서명과 큰 결제는 그 달 앞뒤로 나누시오.';
+        moneyLine='재물의 문은 '+byMonth(moneyOpen).map(mRef).join('·')+'에 열리오. 가장 값이 서는 달은 '+mRef(moneyOpen[0])+' — '+moneyOpen[0].god+'의 하늘이니, 값을 올릴 일은 그 달에 올리시오.';
+        if(moneyLow&&sigOf(moneyLow.score)==='🔴') moneyLine+=' 반대로 '+mRef(moneyLow)+'에 돈이 새오. 서명과 큰 결제는 그 달 앞뒤로 나누시오.';
       }else if(moneyWait.length){
-        moneyLine='이 반년에 재물의 문은 활짝 열리지 않소. 그 가운데 가장 나은 달은 '+mRef(moneyWait[0])+' — '+moneyWait[0].god+'의 하늘이나 신호는 관망이니, 새 값을 부르기보다 이미 정한 값을 받아 두시오.';
+        moneyLine='이 반년에 재물의 문은 활짝 열리지 않소. 그 가운데 가장 나은 달은 '+mRef(sortDesc(moneyWait)[0])+' — '+sortDesc(moneyWait)[0].god+'의 하늘이나 신호는 관망이니, 새 값을 부르기보다 이미 정한 값을 받아 두시오.';
       }else{
         moneyLine='이 반년에 재물의 문은 크게 열리지 않소. 벌기보다 지키는 쪽으로 두시오.'+(moneyLow?' 특히 '+mRef(moneyLow)+'에는 돈이 새니 서명과 큰 결제를 그 달 앞뒤로 나누시오.':'');
       }
@@ -3426,14 +3428,10 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     else if(jae>=2 && bi<=1){ empl='사업·부업형'; emplLine='사람과 시장을 직접 상대하는 일에서 돈이 붙오. 다만 한 곳에 크게 걸지 말고 여러 길을 열어 두시오.'; }
     else { empl='혼합형 — 급여 + 부업'; emplLine='한 곳에서 받는 돈만으로는 그릇이 차지 않소. 급여를 바탕에 두고 부업을 하나 얹는 쪽이 그대의 길이오.'; }
     var months=monthScores(ctx);
-    var chance=months.filter(function(r){
-      return (r.god==='정재'||r.god==='편재'||r.god==='식신'||r.god==='상관') && !r.rel.chung.length;
-    }).sort(function(x,y){ return y.score-x.score; }).slice(0,3);
-    var warn=months.filter(function(r){
-      return r.rel.chung.length || r.god==='겁재' || r.god==='편관';
-    }).sort(function(x,y){ return x.score-y.score; }).slice(0,3);
-    if(!chance.length) chance=months.slice().sort(function(x,y){ return y.score-x.score; }).slice(0,2);
-    if(!warn.length) warn=months.slice().sort(function(x,y){ return x.score-y.score; }).slice(0,2);
+    /* 트이는 달·새는 달은 재물 신호등 하나로만 정한다 — 무료 총평과 1·2단이 같은 달을 말해야 한다 */
+    var MO=moneyOpenOf(ctx);
+    var chance=MO.open.length?MO.open:MO.rows.slice().sort(function(x,y){ return y.score-x.score; }).slice(0,2);
+    var warn=MO.shut.length?MO.shut:MO.rows.slice().sort(function(x,y){ return x.score-y.score; }).slice(0,2);
     return {jae:jae,sik:sik,inC:inC,bi:bi,gwan:gwan,warehouses:warehouses,
             type:type,typeLine:typeLine,empl:empl,emplLine:emplLine,chance:chance,warn:warn,months:months};
   }
@@ -4333,6 +4331,18 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
       return {m:r.m, stem:r.stem, branch:r.branch, god:r.god, rel:r.rel, score:sc};
     });
   }
+  /* 재물이 트이는 달·새는 달 — 재물 신호등(moneyMonths) 하나로만 정한다.
+     무료 총평 · 1단 · 2단 · 신년운세 1단이 서로 다른 달을 부르지 않게 여기서 한 번만 센다. */
+  function moneyOpenOf(ctx){
+    var rows=moneyMonths(ctx);
+    return {
+      rows:rows,
+      open:rows.filter(function(r){ return sigOf(r.score)==='🟢' && !r.rel.chung.length; })
+               .sort(function(x,y){ return y.score-x.score; }),
+      shut:rows.filter(function(r){ return sigOf(r.score)==='🔴'; })
+               .sort(function(x,y){ return x.score-y.score; })
+    };
+  }
   function moneyWarn(r){
     var s=sigOf(r.score), bits=[];
     if(r.rel.chung.length) bits.push('원국 '+uniqList(r.rel.chung).join('·')+' 자리와 충');
@@ -4372,11 +4382,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
   function moneyTier1(ctx,p){
     var a=ctx.a, d=ctx.d;
     var M=moneyOf(ctx,p);
-    var ms=moneyMonths(ctx);
-    var chance=ms.filter(function(r){ return (r.god==='정재'||r.god==='편재'||r.god==='식신') && !r.rel.chung.length; }).sort(function(x,y){ return y.score-x.score; }).slice(0,3);
-    var warn=ms.filter(function(r){ return r.rel.chung.length || r.god==='겁재' || r.god==='편관'; }).sort(function(x,y){ return x.score-y.score; }).slice(0,3);
-    if(!chance.length) chance=ms.slice().sort(function(x,y){ return y.score-x.score; }).slice(0,2);
-    if(!warn.length) warn=ms.slice().sort(function(x,y){ return x.score-y.score; }).slice(0,2);
+    var chance=M.chance, warn=M.warn;   /* 무료 총평과 같은 달만 쓴다 — 두 곳이 다른 달을 부르면 안 된다 */
     var chs=[];
     chs.push(CH('開卷 — 돈 그릇, 한 줄 판정','開卷',[
       P(whoOf(p)+'의 여덟 글자에서 돈만 골라 읽었소. '+birthOf(p)+'. '+fourOf(d)+'.'),
@@ -4396,7 +4402,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
       P('정미년 열두 달에서 재물의 문이 열리는 달만 골랐소.'),
       UL(byMonth(chance).map(function(r){ return mRef(r)+' — '+r.god+'의 하늘. '+(r.rel.hap.length?'사람을 거쳐 들어오오.':'값을 올릴 수 있소.'); })
         .concat(byMonth(warn).map(function(r){ return mRef(r)+' — '+(r.rel.chung.length?'원국과 부딪히오. ':'')+(r.god==='겁재'?'보증과 대여를 하지 마시오.':(r.god==='편관'?'독촉이 오오. 값을 흥정하지 마시오.':'큰 지출을 미루시오.')); }))),
-      P('초록 달의 초순에 청구하고 하순에 값을 받으시오. 붉은 달에는 서명하지 마시오. 이 순서 하나가 그해 재물의 절반을 정하오.'),
+      P('트이는 달의 초순에 청구하고 하순에 값을 받으시오. 붉은 달에는 서명하지 마시오. 이 순서 하나가 그해 재물의 절반을 정하오.'),
       VD('그대의 재물은 '+mLab(chance[0])+'에 벌고 '+mLab(warn[0])+'에 지키는 것이오.')
     ],1));
     chs.push(CH('禁忌 — 돈을 잃는 방식','損財',[
@@ -4425,6 +4431,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
   function moneyTier2(ctx,p){
     var a=ctx.a, d=ctx.d;
     var M=moneyOf(ctx,p);
+    var MO=moneyOpenOf(ctx);
     var rows=moneyMonths(ctx), b=bestOf(rows,2), w=worstOf(rows,2), sc=moneySig(rows);
     var age=age2027(p), cur=currentDaewoon(ctx,age);
     var T=moneyTop3(ctx);
@@ -4432,7 +4439,9 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     chs.push(CH('二段 · 開封 — 재물의 신호등','二段',[
       LEAD('1단에서 그대는 돈의 그릇까지만 보았소. 2단은 그 그릇이 언제 차고 언제 비는지를 가르오.'),
       P('새로 여는 것은 넷이오 — 열두 달의 재물 신호등, 십 년 대운의 부의 흐름, 돈의 구조와 업·부업 셋, 그리고 재물을 잃는 사람의 유형이오.'),
-      VD('2027년 그대의 돈은 '+monthNames(b)+'에 들어오고 '+sigMonths(rows,'🔴')+'에 나가오. 그 달이 다르면 같은 노력도 값이 달라지오.'),
+      VD(MO.open.length
+        ? '2027년 그대의 돈은 '+monthNames(MO.open)+'에 들어오고 '+sigMonths(rows,'🔴')+'에 나가오. 그 달이 다르면 같은 노력도 값이 달라지오.'
+        : '2027년 그대의 돈이 활짝 트이는 달은 없소. 가장 나은 달은 '+monthNames(MO.rows.slice().sort(function(x,y){ return y.score-x.score; }).slice(0,2))+'이니 그 달에도 새 지출을 열지 말고, '+sigMonths(rows,'🔴')+'에는 나가는 돈을 닫으시오.'),
       P('열두 달의 신호는 🟢 '+sc['🟢']+' · 🟡 '+sc['🟡']+' · 🔴 '+sc['🔴']+'이오.'),
       P('지금 그대는 '+age+'세, '+ganji(cur.stem,cur.branch)+' 대운이오. 이 계절의 돈은 이 계절 안에서 매듭지어야 남소.'),
       P('돈은 '+josa(M.type,'으로','로')+' 들어오고, 업은 '+T[0][1]+'이오. 아래 세 장에 근거를 적었소.'),
@@ -5196,8 +5205,11 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     }
     if(err){ err.textContent=''; err.classList.remove('on'); }
     if(!state.profile){
+      /* 사주를 아직 적지 않았어도 코드는 등록해 둔다 — 여기서 버리면 사주를 적은 뒤
+         서책이 잠긴 채로 남아, 결제한 손님이 코드가 틀린 줄 안다. */
+      unlockWith(v,{scroll:false,toast:false});
       closeModal();
-      toast('코드는 맞소 · 사주를 먼저 적어 주십시오');
+      toast('코드는 맞소 · 사주를 적으면 서책이 펼쳐집니다');
       el('formPanel').scrollIntoView({behavior:'smooth',block:'center'});
       return;
     }
