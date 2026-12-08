@@ -4273,7 +4273,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     chs.push(CH('三年 — 두 사람의 삼 년','三年雙',[
       P('두 사람의 해는 각자의 십성이 겹치는 자리에서 정해지오. 한 사람에게 열린 해가 다른 사람에게 닫혀 있을 수 있소.'),
       TB(['해','간지',who1,who2,'두 사람의 결'], rows),
-      P('2027년은 '+tenGod(d1.day.stem,3)+'과 '+tenGod(d2.day.stem,3)+'의 해요. 2028년에 두 사람의 생활이 실제로 맞물리고, 2029년에 그 생활이 문서와 자리로 굳소.'),
+      P('2027년은 '+tenGod(d1.day.stem,3)+hjSuf(tenGod(d1.day.stem,3),'과','와')+' '+tenGod(d2.day.stem,3)+'의 해요. 2028년에 두 사람의 생활이 실제로 맞물리고, 2029년에 그 생활이 문서와 자리로 굳소.'),
       VD('자리를 정하는 일은 2028년으로 두시오. 2027년에는 서로의 생활을 알아보는 데 쓰시오.')
     ],3));
     chs.push(CH('時機 — 동거·혼인·정리 GO/STOP','雙時機',[
@@ -4660,7 +4660,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
       P(T.elNote),
       (T.genderNote?P(T.genderNote):null),
       P('오늘의 지지 '+BR[T.branch]+hjSuf(BR[T.branch],'이','가')+' 원국에 이렇게 걸리오. '+relsLine(T.rels)),
-      P('지금 그대는 '+ganji(cur.stem,cur.branch)+'('+curGod+') 대운의 '+ageNow+'세 계절에 서 있소. 오늘의 '+T.god+'은 그 계절 위에 얹히는 하루라, 계절의 결을 거스르면 하루가 길어지오.')
+      P('지금 그대는 '+ganji(cur.stem,cur.branch)+'('+curGod+') 대운의 '+ageNow+'세 계절에 서 있소. 오늘의 '+T.god+(hasJong(T.god)?'은':'는')+' 그 계절 위에 얹히는 하루라, 계절의 결을 거스르면 하루가 길어지오.')
     ].filter(Boolean),1));
     var hourRows=[];
     (T.hours||[]).forEach(function(row){
