@@ -2707,14 +2707,14 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     var v=f.oTop.length?f.oTop[0]:sortDesc(rows)[0];
     var g=halfGuard(rows,[v],f.reds);
     var gTxt=g.length?monthPairText(g):'';
-    var tail=gTxt?(', '+gTxt+'에는 매듭만 지으시오.'):' 매듭질 일만 남기시오.';
+    var tail=gTxt?(', '+gTxt+'에는 매듭을 미루시오.'):' 매듭질 일만 남기시오.';
     var allRed=rows.every(function(r){ return sigOf(r.score)==='🔴'; });
     if(allRed) return '이 반년의 판정 — 열린 문도 값의 자리도 없소. 가장 덜 막힌 '+v.m+'월에도 새로 부르지 말고'+tail+' 거두는 일은 베는 일이 아니오.';
     if(f.o.length){
-      if(g.length&&g[0].m<v.m) return '이 반년의 판정 — '+gTxt+'에는 매듭만 지으시오. 값을 확정할 달은 '+v.m+'월이오. 거두는 일은 베는 일이 아니오.';
+      if(g.length&&g[0].m<v.m) return '이 반년의 판정 — '+gTxt+'에는 매듭을 미루시오. 값을 확정할 달은 '+v.m+'월이오. 거두는 일은 베는 일이 아니오.';
       return '이 반년의 판정 — '+v.m+'월에 값을 확정하고'+tail+' 거두는 일은 베는 일이 아니오.';
     }
-    if(g.length&&g[0].m<v.m) return '이 반년의 판정 — '+gTxt+'에는 매듭만 지으시오. 값은 가장 나은 '+v.m+'월에 확정하되 크게 부르지는 마시오. 거두는 일은 베는 일이 아니오.';
+    if(g.length&&g[0].m<v.m) return '이 반년의 판정 — '+gTxt+'에는 매듭을 미루시오. 값은 가장 나은 '+v.m+'월에 확정하되 크게 부르지는 마시오. 거두는 일은 베는 일이 아니오.';
     return '이 반년의 판정 — 가장 나은 '+v.m+'월에 값을 확정하되 크게 부르지는 말고'+tail+' 거두는 일은 베는 일이 아니오.';
   }
 
