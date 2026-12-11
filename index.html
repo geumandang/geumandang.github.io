@@ -4208,12 +4208,17 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     var A=g.A, B=g.B, d1=A.d, d2=B.d, a1=A.a, a2=B.a;
     var who1=whoOf(p), who2=otherOf(p);
     var pm=pairMonthsOf(g), best=pm.slice().sort(function(x,y){ return y.s-x.s; }), worst=pm.slice().sort(function(x,y){ return x.s-y.s; });
+    /* '함께 열린 달'은 七장 신호등의 🟢(두 사람이 함께 움직일 수 있는 달)과 같은 기준으로 고른다 */
+    var og=best.filter(function(x){ return pairSig(x.s)==='🟢'; });
+    var hold=worst.filter(function(x){ return pairSig(x.s)!=='🟢'; });
     var sc=pairSigCount(g);
     var chs=[];
     chs.push(CH('二段 · 開封 — 두 사람의 2027','二段',[
       LEAD(who1+suf(who1,'과','와')+' '+who2+'의 열두 달을 겹쳐 놓았소. 두 사람에게 함께 열리는 달은 그리 많지 않소.'),
       P('새로 여는 것은 넷이오 — 두 사람의 월별 신호등, 서로의 빈자리, 각자의 안방, 이 사이를 깨는 유형이오.'),
-      VD('두 사람에게 함께 열린 달은 '+monthNames(best.slice(0,2))+'이오. 그 달에 자리를 만들고, '+monthNames(worst.slice(0,2))+'에는 결론을 미루시오.'),
+      VD(og.length
+        ? '두 사람에게 함께 열린 달은 '+monthNames(og.slice(0,2))+'이오. 그 달에 자리를 만들고, '+(hold.length?monthNames(hold.slice(0,2))+'에는 결론을 미루시오.':'그 달 밖에서는 자리를 정하지 마시오.')
+        : '두 사람에게 함께 열린 달은 이 해에 없소. 가장 덜 막힌 달은 '+monthNames(best.slice(0,2))+'이오 — 그 달에도 자리를 정하지 말고, 서로의 사정을 확인하는 데만 쓰시오.'),
       P('열두 달의 신호는 🟢 '+sc['🟢']+' · 🟡 '+sc['🟡']+' · 🔴 '+sc['🔴']+'이오.'),
       P('점수 '+g.score+'점은 두 사람의 글자만으로 계산한 것이오. 살아가며 만드는 몫은 그 위에 얹히오.'),
       QT('두 사람의 달이 겹치는 곳이 적을수록, 그 적은 달을 아껴 쓰시오.')
@@ -4222,7 +4227,9 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
       LEAD('한 사람에게 열린 달이 다른 사람에게 닫혀 있을 수 있소. 두 사람의 신호를 같이 적었소.'),
       TB(['달','간지','신호','한 사람만 열린 달인지','할 일'], pairSignalRows(g)),
       P('🟢 는 두 사람이 함께 움직일 수 있는 달이오. 🟡 는 한 사람만 열린 달이라, 그 사람의 이야기를 듣는 데 쓰시오. 🔴 는 결론을 미루는 달이오.'),
-      P('가장 센 달은 '+mRef(best[0])+'이오. 그 달에 두 집안을 만나거나 자리를 정하면 말이 가벼워지오.'),
+      P(pairSig(best[0].s)==='🟢'
+        ? '가장 센 달은 '+mRef(best[0])+'이오. 그 달에 두 집안을 만나거나 자리를 정하면 말이 가벼워지오.'
+        : '가장 덜 막힌 달은 '+mRef(best[0])+'이오. 그 달에는 두 집안 인사를 가볍게 나누되, 자리를 정하지는 마시오.'),
       VD(mLab(worst[0])+' — 이 달에 헤어짐을 말하지도, 함께 살자를 정하지도 마시오.')
     ],2));
     chs.push(CH('引力 — 서로의 빈자리','引力',[
@@ -4268,7 +4275,13 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
       LEAD('2단은 이 해의 달을 보았소. 3단은 삼 년과, 동거·혼인·정리를 언제 꺼낼지를 자르오.'),
       VD('2027년에 서로를 알아보고, 2028년에 생활을 맞추고, 2029년에 문서로 굳히시오.'),
       P('두 사람에게 가장 무거운 해는 '+tim.heavy+'년이오. 그 해에는 큰 결정을 하나로 줄이시오.'),
-      P(uniteTerms([['동거',tim.rows[0].goText],['혼인',tim.rows[1].goText]])+'이오. 네 가지 결정의 날짜를 아래 표에 다 적었소.'),
+      P((function(){
+        var gp=[['동거',tim.rows[0].goText],['혼인',tim.rows[1].goText]];
+        var have=gp.filter(function(x){ return x[1]!=='없소'; });
+        var miss=gp.filter(function(x){ return x[1]==='없소'; }).map(function(x){ return x[0]; });
+        if(!have.length) return josa(miss.join('·'),'은','는')+' 이 해에 맞는 달이 없소.';
+        return uniteTerms(have)+'이오.'+(miss.length?' 다만 '+josa(miss.join('·'),'은','는')+' 이 해에 맞는 달이 없소.':'');
+      })()+' 네 가지 결정의 날짜를 아래 표에 다 적었소.'),
       P('부적은 두 사람이 함께 두는 색과 자리요. 값은 들지 않소.'),
       QT('두 사람의 삼 년을 한눈에 보면, 한 해의 다툼이 작아 보이오.')
     ],3));
@@ -4291,7 +4304,9 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
       TB(['무엇','움직일 달 (GO)','멈출·미룰 달 (STOP·HOLD)','판정'], tim.rows.map(function(t){ return [t.key, t.goText, t.stopText, t.verdict]; })),
       P('두 사람 모두에게 초록이 걸린 달에만 큰 결정을 두시오. 한 사람만 초록인 달은 그 사람의 이야기를 듣는 달이오.'),
       P('멈출·미룰 달 칸은 두 사람이 결론을 미루는 달이오 — 🟡 관망은 한 사람만 열린 달이니 그 사람의 이야기를 듣는 데 쓰고, 🔴 멈춤은 둘 다 닫힌 달이니 그 달에는 정하지 마시오. 「관계를 접을 때」 줄만 그 반대요 — 움직일 달 칸이 접어도 되는 달, 멈출·미룰 달 칸이 두 사람의 달이 열려 접지 말고 두는 달이오.'),
-      VD('가장 센 달은 '+mRef(best[0])+'이오. 그 달에 한 가지만 정하시오. 한 달에 두 결정을 몰면 둘 다 흔들리오.')
+      VD(pairSig(best[0].s)==='🟢'
+        ? '가장 센 달은 '+mRef(best[0])+'이오. 그 달에 한 가지만 정하시오. 한 달에 두 결정을 몰면 둘 다 흔들리오.'
+        : '가장 덜 막힌 달은 '+mRef(best[0])+'이오. 그 달에는 결론을 내지 말고, 한 가지만 확인하시오. 한 달에 두 결정을 몰면 둘 다 흔들리오.')
     ],3));
     chs.push(CH('處方 — 두 사람의 부적','雙處方',[
       P('두 사람의 부적은 각자의 약을 함께 두는 것이오. '+(A.a.yong===B.a.yong?('두 사람의 약이 같은 '+EL_HZ[A.a.yong]+'('+A.a.yong+')이라, 그 색 하나로 방을 통일하시오.'):('그대의 약은 '+EL_HZ[A.a.yong]+', '+who2+'의 약은 '+EL_HZ[B.a.yong]+(hasJong(B.a.yong)?'이오':'요')+'.'))),
@@ -4324,11 +4339,9 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
       {key:'두 집안 만남', test:function(x){ return x.s>=4&&!x.relA.chung.length&&!x.relB.chung.length; }},
       {key:'관계를 접을 때', test:function(x){ return x.relA.chung.length&&x.relB.chung.length; }}
     ];
-    function monthsOf(fn, fallback){
-      var arr=pm.filter(fn);
-      if(!arr.length) arr=fallback;
-      arr=arr.slice().sort(function(x,y){ return (fn===defs[3].test?x.s-y.s:y.s-x.s); }).slice(0,3);
-      return monthNames(arr);
+    /* GO·STOP은 七장 신호등과 같은 기준 — GO는 🟢 달만, STOP은 🟢이 아닌 달만 적는다 */
+    function monthsOf(fn){
+      return pm.filter(fn).sort(function(x,y){ return y.s-x.s; }).slice(0,3);
     }
     var rows=defs.map(function(def){
       var go, stop, verdict;
@@ -4350,9 +4363,13 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
         if(OP) verdict+=OP+(JP?'도':'은')+' 접지 마시오.';
         if(!JP && !OP) verdict+=josa(stop,'은','는')+' 접지 마시오.';
       }else{
-        go=monthsOf(def.test, best.slice(0,1));
-        stop=monthsAsc(worst.slice(0,3));
-        verdict='GO — '+(go.indexOf('·')>=0?go+' 가운데 한 달만 고르시오. 두 결정을 한 달에 몰지 마시오.':go+' 하나뿐이오. 그 달에 두 결정을 몰지 마시오.');
+        var goPm=monthsOf(def.test);
+        var stopPm=worst.filter(function(x){ return pairSig(x.s)!=='🟢'; }).slice(0,3);
+        go=goPm.length?monthNames(goPm):'없소';
+        stop=stopPm.length?monthNames(stopPm):'없소';
+        verdict=goPm.length
+          ? 'GO — '+(go.indexOf('·')>=0?go+' 가운데 한 달만 고르시오. 두 결정을 한 달에 몰지 마시오.':go+' 하나뿐이오. 그 달에 두 결정을 몰지 마시오.')
+          : 'GO — 이 해에는 '+def.key+'에 맞는 달이 없소. 가장 덜 막힌 '+monthNames(best.slice(0,1))+'에도 결론은 내지 마시오.';
       }
       return {key:def.key, goText:go, stopText:stop, verdict:verdict};
     });
