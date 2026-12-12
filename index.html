@@ -2421,6 +2421,8 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
   }
   function nameOr(p){ return p.name ? p.name+' 님' : '그대'; }
   function age2027(p){ return Math.max(1, 2027 - p.y); }
+  /* 2027년 기준 나이가 첫 대운보다 어리면 그해에는 아직 대운이 열리지 않았다 */
+  function beforeFirstDaewoon(ctx,age){ return age < ctx.dw.list[0].age; }
 
   /* ---- 오행 → 몸의 자리 ---- */
   var EL_BODY={
@@ -2873,7 +2875,9 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
       : '2027년 그대에게 열린 달은 없소 — 열두 달 모두 지키거나 멈추는 데 쓰는 해요. '+sigMonths(ms,'🔴')+'은 특히 닫으시오.'));
     out.push(P('닫힌 달은 '+sigMonths(ms,'🔴')+'이오. 그 달에 서명하면 그해의 이익이 그 달에 다 나가오.'));
     out.push(P('열두 달의 신호는 🟢 '+sc['🟢']+' · 🟡 '+sc['🟡']+' · 🔴 '+sc['🔴']+'이오. 초록이 셋을 넘지 않는 해는 벌이보다 지키기가 답이오.'));
-    out.push(P('지금 그대는 '+age+'세, '+ganji(cur.stem,cur.branch)+' 대운의 '+(age-cur.age)+'년째요. 이 계절에 벌인 것은 이 계절 안에서 거두어야 하오.'));
+    out.push(P(beforeFirstDaewoon(ctx,age)
+      ? '2027년 기준 그대는 '+age+'세, 첫 계절 '+ganji(cur.stem,cur.branch)+' 대운은 '+cur.age+'세에 열리오. 그 전까지는 원국의 여덟 글자로 살림을 세우시오.'
+      : '2027년 기준 그대는 '+age+'세, '+ganji(cur.stem,cur.branch)+' 대운의 '+(age-cur.age+1)+'년째요. 이 계절에 벌인 것은 이 계절 안에서 거두어야 하오.'));
     out.push(P('돈은 '+josa(M.kind,'으로','로')+' 들어오고, 업은 '+T[0][1]+', 피할 인연은 '+josa(A[0][0],'이오','요')+'. 아래 네 장에 근거를 적었소.'));
     out.push(QT('문이 어디인지 아는 것과, 그 문이 언제 닫히는지 아는 것은 다른 일이오.'));
     return out;
@@ -2930,10 +2934,13 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
       : '성별을 적지 않으셨으므로 순행으로 놓았소. 여성이라면 이 표의 순서가 뒤집히오.')));
     out.push(P('첫 대운은 만 '+ctx.dw.startAge+'세에 열리고, 이후 십 년마다 계절이 바뀌오.'));
     out.push(TB(['나이','간지','십성','신호','그 십 년의 판정'], rows));
-    out.push(P('그대가 지금 서 있는 계절은 '+ganji(cur.stem,cur.branch)+'('+tenGod(d.day.stem,cur.stem)+') — 위 표에서 그대의 나이가 걸린 줄이오. 그 줄의 판정이 오늘의 그대에게 걸려 있으니, 이 계절이 끝나기 전에 벌인 것은 이 안에서 거두시오.'));
-    if(next) out.push(P('다음 계절은 '+ganji(next.stem,next.branch)+'('+tenGod(d.day.stem,next.stem)+') — '+next.age+'세부터요. 그 줄을 미리 읽어 두고, 지금의 것을 매듭지어 넘기시오.'));
+    var pre=beforeFirstDaewoon(ctx,age);
+    out.push(P(pre
+      ? '2027년 기준 그대의 첫 계절은 '+ganji(cur.stem,cur.branch)+'('+tenGod(d.day.stem,cur.stem)+') — '+cur.age+'세에 열리오. 위 표에서 그 줄을 미리 읽어 두고, 그때까지는 원국의 판정으로 살림을 세우시오.'
+      : '2027년 기준 그대가 서 있는 계절은 '+ganji(cur.stem,cur.branch)+'('+tenGod(d.day.stem,cur.stem)+') — 위 표에서 그대의 나이가 걸린 줄이오. 그 줄의 판정이 그해의 그대에게 걸려 있으니, 이 계절이 끝나기 전에 벌인 것은 이 안에서 거두시오.'));
+    if(next && !pre) out.push(P('다음 계절은 '+ganji(next.stem,next.branch)+'('+tenGod(d.day.stem,next.stem)+') — '+next.age+'세부터요. 그 줄을 미리 읽어 두고, 이 계절의 것을 매듭지어 넘기시오.'));
     out.push(P(good.length?('앞으로 값이 트이는 계절은 '+josa(good.map(function(w){ return w.age+'세('+ganji(w.stem,w.branch)+')'; }).join(', '),'이오','요')+'. 그 계절이 오기 전에 자격과 사람을 쌓아 두어야 그릇이 넘치지 않소.'):'앞으로 재성이 크게 서는 계절은 드물소. 그릇을 넓히는 일이 먼저요.'));
-    out.push(P(bad.length?('앞으로 몸이 먼저 꺾이는 계절은 '+josa(bad.map(function(w){ return w.age+'세'; }).join(', '),'이오','요')+'. 그때는 벌이를 늘리지 말고 나가는 것을 줄이시오.'):'앞으로 크게 눌리는 계절은 두드러지지 않소. 그래서 지금의 속도를 지키는 것이 답이오.'));
+    out.push(P(bad.length?('앞으로 몸이 먼저 꺾이는 계절은 '+josa(bad.map(function(w){ return w.age+'세'; }).join(', '),'이오','요')+'. 그때는 벌이를 늘리지 말고 나가는 것을 줄이시오.'):'앞으로 크게 눌리는 계절은 두드러지지 않소. 그래서 이 속도를 지키는 것이 답이오.'));
     return out;
   }
 
@@ -3946,7 +3953,9 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
         ? '2027년, 그대의 사람 문이 가장 넓은 달은 '+monthNames(O.months)+'이오. 그 달에 사람을 만들고, '+loveRedMonths(rows)+'에는 아무도 들이지 마시오.'
         : '2027년, 그대에게 활짝 열린 문은 없소. 굳이 꼽으면 '+monthNames(O.months)+' — 그 달에도 새 사람을 들이지 말고, '+loveRedMonths(rows)+'에는 아무도 들이지 마시오.'),
       P('열두 달의 신호는 🟢 '+sc['🟢']+' · 🟡 '+sc['🟡']+' · 🔴 '+sc['🔴']+'이오. '+(sc['🟢']<=2?'초록이 둘을 넘지 않으니, 그 둘로 승부하시오.':'초록이 여럿이오. 그중 앞의 둘만 쓰고 나머지는 거르시오.')),
-      P('지금 그대는 '+age+'세, '+ganji(cur.stem,cur.branch)+'('+tenGod(d.day.stem,cur.stem)+') 대운이오. 이 계절에 만난 사람이 이 계절의 값이 되오.'),
+      P(beforeFirstDaewoon(ctx,age)
+        ? '2027년 기준 그대는 '+age+'세, 첫 계절 '+ganji(cur.stem,cur.branch)+'('+tenGod(d.day.stem,cur.stem)+')은 '+cur.age+'세에 열리오. 그 전까지는 원국의 인연 자리로 보시오.'
+        : '2027년 기준 그대는 '+age+'세, '+ganji(cur.stem,cur.branch)+'('+tenGod(d.day.stem,cur.stem)+') 대운이오. 이 계절에 만난 사람이 이 계절의 값이 되오.'),
       QT('문이 열린 달에 만나지 않으면, 그 사람은 다른 문으로 들어가오.')
     ],2));
     chs.push(CH('月別 緣信號燈 — 2027 열두 달','緣信號',[
@@ -3976,7 +3985,9 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     chs.push(CH('大運 — 인연의 십 년','緣運',[
       P('인연도 계절을 타오. 대운에서 인연성이 서는 십 년에 만난 사람이 오래 남소.'),
       TB(['나이','간지','십성','신호','그 십 년의 인연'], dwRows),
-      P('지금 계절은 '+ganji(cur.stem,cur.branch)+'이오. 이 계절에 만나는 사람은 설렘보다 생활이 먼저 맞는 사람이오. 밥값을 어떻게 나누는지, 잠자는 시각이 어떻게 다른지부터 보시오.'),
+      P(beforeFirstDaewoon(ctx,age)
+        ? '2027년 기준 그대의 첫 계절은 '+ganji(cur.stem,cur.branch)+' — '+cur.age+'세에 열리오. 그때까지는 원국의 인연 자리로 사람을 보시오.'
+        : '2027년 기준 그대의 계절은 '+ganji(cur.stem,cur.branch)+'이오. 이 계절에 만나는 사람은 설렘보다 생활이 먼저 맞는 사람이오. 밥값을 어떻게 나누는지, 잠자는 시각이 어떻게 다른지부터 보시오.'),
       VD((function(){ var ages=ctx.dw.list.filter(function(w2){ var g=tenGod(d.day.stem,w2.stem); return g==='정관'||g==='정재'; }).map(function(w2){ return w2.age+'세'; });
         return ages.length ? '인연성이 서는 계절은 '+josa(ages.join(', '),'이오','요')+'. 그 전까지 사람을 쌓아 두시오.' : '인연성이 서는 계절은 아직 앞에 없소. 그때까지 사람을 쌓아 두시오.'; })())
     ],2));
@@ -4547,7 +4558,9 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
         ? '2027년 그대의 돈은 '+monthNames(MO.open)+'에 들어오고 '+sigMonths(rows,'🔴')+'에 나가오. 그 달이 다르면 같은 노력도 값이 달라지오.'
         : '2027년 그대의 돈이 활짝 트이는 달은 없소. 가장 나은 달은 '+monthNames(MO.rows.slice().sort(function(x,y){ return y.score-x.score; }).slice(0,2))+'이니 그 달에도 새 지출을 열지 말고, '+sigMonths(rows,'🔴')+'에는 나가는 돈을 닫으시오.'),
       P('열두 달의 신호는 🟢 '+sc['🟢']+' · 🟡 '+sc['🟡']+' · 🔴 '+sc['🔴']+'이오.'),
-      P('지금 그대는 '+age+'세, '+ganji(cur.stem,cur.branch)+' 대운이오. 이 계절의 돈은 이 계절 안에서 매듭지어야 남소.'),
+      P(beforeFirstDaewoon(ctx,age)
+        ? '2027년 기준 그대는 '+age+'세, 첫 계절 '+ganji(cur.stem,cur.branch)+' 대운은 '+cur.age+'세에 열리오. 그 전까지는 원국의 재물 그릇으로 보시오.'
+        : '2027년 기준 그대는 '+age+'세, '+ganji(cur.stem,cur.branch)+' 대운이오. 이 계절의 돈은 이 계절 안에서 매듭지어야 남소.'),
       P('돈은 '+josa(M.type,'으로','로')+' 들어오고, 업은 '+T[0][1]+'이오. 아래 세 장에 근거를 적었소.'),
       QT('돈이 들어오는 달을 아는 것과, 그 달에 값을 부르는 것은 다른 일이오.')
     ],2));
@@ -5271,8 +5284,13 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
   function bookToc(pkgId){
     var tier = pkgId==='p3'?3:(pkgId==='p2'?2:1);
     var th = themeKey(state.theme);
-    if(th===THEME_TODAY) tier=1;
-    var p = state.profile || {y:1990,m:1,d:1,hourIdx:null,gender:'',name:'',dateLabel:'',hourLabel:'태어난 시간 모름',theme:th};
+    /* 오늘 테마는 무료 일진 서책 한 권뿐이라 단이 없다 — 결제창이 파는 것은 2027 사주 서책이므로,
+       오늘 테마에서도 그 서책을 고른 단으로 엮어 목차를 보여 준다 */
+    if(th===THEME_TODAY) th=THEME_YEAR;
+    var base = state.profile || {y:1990,m:1,d:1,hourIdx:null,gender:'',name:'',dateLabel:'',hourLabel:'태어난 시간 모름'};
+    var p = {};
+    for(var k in base) p[k]=base[k];
+    p.theme=th;
     var built;
     try{ built=buildBook(tier,p); }catch(e){ return []; }
     var list=[], last=0;
