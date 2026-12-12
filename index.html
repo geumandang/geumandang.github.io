@@ -3954,7 +3954,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
         : '2027년, 그대에게 활짝 열린 문은 없소. 굳이 꼽으면 '+monthNames(O.months)+' — 그 달에도 새 사람을 들이지 말고, '+loveRedMonths(rows)+'에는 아무도 들이지 마시오.'),
       P('열두 달의 신호는 🟢 '+sc['🟢']+' · 🟡 '+sc['🟡']+' · 🔴 '+sc['🔴']+'이오. '+(sc['🟢']<=2?'초록이 둘을 넘지 않으니, 그 둘로 승부하시오.':'초록이 여럿이오. 그중 앞의 둘만 쓰고 나머지는 거르시오.')),
       P(beforeFirstDaewoon(ctx,age)
-        ? '2027년 기준 그대는 '+age+'세, 첫 계절 '+ganji(cur.stem,cur.branch)+'('+tenGod(d.day.stem,cur.stem)+')은 '+cur.age+'세에 열리오. 그 전까지는 원국의 인연 자리로 보시오.'
+        ? '2027년 기준 그대는 '+age+'세, 첫 계절 '+ganji(cur.stem,cur.branch)+'('+tenGod(d.day.stem,cur.stem)+')'+suf(tenGod(d.day.stem,cur.stem),'은','는')+' '+cur.age+'세에 열리오. 그 전까지는 원국의 인연 자리로 보시오.'
         : '2027년 기준 그대는 '+age+'세, '+ganji(cur.stem,cur.branch)+'('+tenGod(d.day.stem,cur.stem)+') 대운이오. 이 계절에 만난 사람이 이 계절의 값이 되오.'),
       QT('문이 열린 달에 만나지 않으면, 그 사람은 다른 문으로 들어가오.')
     ],2));
