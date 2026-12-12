@@ -1905,7 +1905,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     renderToday(d);
 
     // 열람 코드가 등록된 브라우저라면 서책을 함께 펼친다 — 주제나 사주가 바뀌면 새 내용으로 다시 그린다
-    if(unlockState.tier>0) renderBook(Math.min(bookState.tier||unlockState.tier,unlockState.tier,3));
+    if(unlockState.tier>0) renderBook(Math.min(bookState.paidTier||bookState.tier||unlockState.tier,unlockState.tier,3));
   }
 
   function renderToday(d){
@@ -4820,7 +4820,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
      ========================================================= */
   var UNLOCK_KEY='geum_unlock_v2';
   var unlockState={ tier:0, code:'' };
-  var bookState={ tier:0, theme:'', book:null, plain:'' };
+  var bookState={ tier:0, paidTier:0, theme:'', view:'', book:null, plain:'' };
   var resetDone=false;
 
   /* ?reset=1 · ?lock=1 — 이 브라우저에 저장된 열람 코드를 지우고 미해금(일반 손님) 화면으로 되돌린다 */
@@ -4831,7 +4831,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     if(!on(q.get('reset')) && !on(q.get('lock'))) return false;
 
     unlockState.tier=0; unlockState.code='';
-    bookState.tier=0; bookState.book=null; bookState.plain='';
+    bookState.tier=0; bookState.paidTier=0; bookState.theme=''; bookState.view=''; bookState.book=null; bookState.plain='';
     try{
       localStorage.removeItem(UNLOCK_KEY);
       /* 이름이 같은 옛 키가 남아 있으면 함께 지운다 */
@@ -4955,24 +4955,63 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     return out.join('\n').replace(/\n{3,}/g,'\n\n');
   }
 
-  function renderBook(tier){
+  /* 오늘 테마에서 펼칠 수 있는 서책 — 무료 「오늘의 서책」과, 산 2027 사주 서책(신년운세)을 탭으로 오간다.
+     오늘 테마가 아니면 null이고, 단(1·2·3단) 탭만 그린다. */
+  function bookViews(p){
+    if(themeKey(p.theme)!==THEME_TODAY) return null;
+    var out=[{ view:'today', tier:1, theme:THEME_TODAY, label:'오늘의 서책' }];
+    for(var t=1;t<=unlockState.tier;t++)
+      out.push({ view:'paid', tier:t, theme:THEME_YEAR, label:tierShort(t,THEME_YEAR) });
+    return out;
+  }
+
+  /* renderBook(단, 보기)
+     — 보기: 'today'(무료 오늘 서책) · 'paid'(2027 신년 사주 서책) · 없으면 오늘 테마에서는 오늘 서책.
+       결제·해금 직후에는 'paid'로 불러, 오늘 운세에서 사도 산 2027 서책이 바로 펼쳐지게 한다. */
+  function renderBook(tier, view){
     var p=state.profile;
     if(!p){ toast('사주를 먼저 적어 주십시오'); return false; }
     var th=themeKey(p.theme);
-    var built=buildBook(tier,p);
-    bookState.tier=tier;
-    bookState.theme=p.theme;
+    var views=bookViews(p);
+    var cur='';
+    if(views){
+      cur=(view==='today'||view==='paid')?view:'today';
+      if(cur==='paid' && unlockState.tier<1) cur='today';
+    }
+    var paid = views ? (cur==='paid') : true;
+    var bookTh = views ? (paid?THEME_YEAR:THEME_TODAY) : th;
+    var bookTier = paid ? Math.min(Math.max(tier||1,1),3) : 1;
+    var bp=p;
+    if(views){
+      /* 오늘 테마의 사주를 2027 사주 서책으로 엮으려면 주제만 바꾼 사본이 필요하다 */
+      bp={}; for(var k in p) bp[k]=p[k];
+      bp.theme=bookTh;
+    }
+    var built=buildBook(bookTier,bp);
+    bookState.tier=bookTier;
+    /* 단 탭을 떠나 무료 오늘 서책을 봐도, 주제를 신년운세로 바꿀 때는 산 단으로 돌아갈 수 있게 */
+    if(paid) bookState.paidTier=bookTier;
+    bookState.theme=bookTh;
+    bookState.view=cur;
     bookState.book=built;
-    bookState.plain=buildPlain(built,p,tier,p.theme);
+    bookState.plain=buildPlain(built,p,bookTier,bookTh);
 
-    el('bkTitle').textContent=bookTitle(tier,p.theme);
+    el('bkTitle').textContent=bookTitle(bookTier,bookTh);
     var metaLine=nameOr(p)+' · '+birthLine(p);
     if(th===THEME_LOVE && p.partner) metaLine+=' · '+otherOf(p)+' · '+birthOf(p.partner);
-    el('bkMeta').textContent=metaLine+' · '+(p.theme||'신년운세')+' 풀이';
+    el('bkMeta').textContent=metaLine+' · '+(bookTh||p.theme||'신년운세')+' 풀이'
+      + ((views&&paid)?' · 오늘 운세에서 해금한 사주 서책':'');
     var tabs='';
-    var maxT=(th===THEME_TODAY)?1:unlockState.tier;
-    for(var t=1;t<=maxT;t++){
-      tabs+='<button class="bk-tab'+(t===Math.min(tier,maxT)?' on':'')+'" type="button" data-tier="'+t+'">'+tierShort(t,p.theme)+'</button>';
+    if(views){
+      views.forEach(function(v){
+        var on=(v.view===cur) && (v.view!=='paid' || v.tier===bookTier);
+        tabs+='<button class="bk-tab'+(on?' on':'')+'" type="button" data-view="'+v.view+'" data-tier="'+v.tier+'">'+v.label+'</button>';
+      });
+    }else{
+      var maxT=unlockState.tier;
+      for(var t=1;t<=maxT;t++){
+        tabs+='<button class="bk-tab'+(t===Math.min(bookTier,maxT)?' on':'')+'" type="button" data-tier="'+t+'">'+tierShort(t,p.theme)+'</button>';
+      }
     }
     el('bkTabs').innerHTML=tabs;
 
@@ -4981,7 +5020,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
       html+='<section class="bk-ch" style="animation-delay:'+(i*60)+'ms">'
         + '<div class="bk-ch-h"><span class="bk-ch-num">'+ch.num+'</span>'
         + '<h3>'+esc(ch.title)+'</h3>'
-        + (tier>1 && ch.tier ? '<span class="bk-ch-tier">'+ch.tier+'단</span>' : '')
+        + (bookTier>1 && ch.tier ? '<span class="bk-ch-tier">'+ch.tier+'단</span>' : '')
         + '<span class="bk-ch-han">'+esc(ch.han)+'</span></div>'
         + ch.blocks.map(blockHTML).join('')
         + '</section>';
@@ -4991,8 +5030,9 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     if(typeof unlockedNote==='function') unlockedNote();
     Array.prototype.forEach.call(document.querySelectorAll('#bkTabs .bk-tab'),function(b){
       b.addEventListener('click',function(){
-        var t=parseInt(b.getAttribute('data-tier'),10);
-        if(t && t<=unlockState.tier) renderBook(t);
+        var v=b.getAttribute('data-view')||'';
+        var t=parseInt(b.getAttribute('data-tier'),10)||1;
+        if(v==='today' || t<=unlockState.tier) renderBook(t, v);
       });
     });
     return true;
@@ -5040,8 +5080,8 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
   function doShare(){
     var url=shareURL();
     var p=state.profile;
-    var title = bookState.tier ? ('금안당 · '+bookTitle(bookState.tier,p?p.theme:'')) : '금안당 · 당주 신유의 사주 풀이';
-    var text = (p? (nameOr(p)+'의 ') : '')+'금안당 당주 신유가 읽은 '+(bookState.tier?bookTitle(bookState.tier,p.theme):'2027 정미년 사주')+'. 아래를 열면 같은 풀이가 그대로 펼쳐집니다.';
+    var title = bookState.tier ? ('금안당 · '+bookTitle(bookState.tier,bookState.theme||(p?p.theme:''))) : '금안당 · 당주 신유의 사주 풀이';
+    var text = (p? (nameOr(p)+'의 ') : '')+'금안당 당주 신유가 읽은 '+(bookState.tier?bookTitle(bookState.tier,bookState.theme||p.theme):'2027 정미년 사주')+'. 아래를 열면 같은 풀이가 그대로 펼쳐집니다.';
     if(navigator.share){
       navigator.share({ title:title, text:text, url:url }).catch(function(err){
         if(err && err.name==='AbortError') return;   /* 사용자가 닫은 경우 */
@@ -5050,6 +5090,17 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
       return;
     }
     copyPlain(url,'공유 주소를 복사했소 · 카톡에 붙여 넣으시오');
+  }
+
+  /* 봉인이 풀렸을 때의 안내 — 오늘 테마에서 해금하면 산 2027 사주 서책이 그 자리에서 펼쳐진다 */
+  function unlockToast(tier){
+    var th=themeKey((state.profile&&state.profile.theme)||state.theme||'');
+    var shown=Math.min(tier,unlockState.tier);
+    if(th===THEME_TODAY){
+      toast('봉인이 풀렸소 · 2027 사주 서책 '+shown+'단이 펼쳐졌소 · 위 탭의 「오늘의 서책」으로 돌아갈 수 있소');
+      return;
+    }
+    toast(unlockState.tier>=3?'봉인이 풀렸소 · 풀패키지가 펼쳐집니다':(unlockState.tier===2?'봉인이 풀렸소 · 평생 운명의서까지 펼쳐집니다':'봉인이 풀렸소 · '+josa(bookTitle(1,(state.profile&&state.profile.theme)||'신년운세'),'이','가')+' 펼쳐집니다'));
   }
 
   /* 열람 코드로 봉인 해제 */
@@ -5065,13 +5116,12 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
       saveUnlock();
     }
     if(state.profile){
-      renderBook(Math.max(bookState.tier||0, Math.min(t, unlockState.tier)));
+      /* 'paid' — 오늘 테마에서 해금해도 무료 오늘 서책이 아니라 산 2027 사주 서책을 펼친다 */
+      renderBook(Math.max(bookState.tier||0, Math.min(t, unlockState.tier)), 'paid');
       if(opts && opts.scroll!==false)
         setTimeout(function(){ el('books').scrollIntoView({behavior:'smooth',block:'start'}); },120);
     }
-    if(opts && opts.toast!==false)
-      var shown=Math.min(t,unlockState.tier);
-      toast(unlockState.tier>=3?'봉인이 풀렸소 · 풀패키지가 펼쳐집니다':(unlockState.tier===2?'봉인이 풀렸소 · 평생 운명의서까지 펼쳐집니다':'봉인이 풀렸소 · '+josa(bookTitle(1,(state.profile&&state.profile.theme)||'신년운세'),'이','가')+' 펼쳐집니다'));
+    if(opts && opts.toast!==false) unlockToast(t);
     return t;
   }
 
@@ -5333,7 +5383,8 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
       return;
     }
     var t=Math.min(Math.max(tier,1),unlockState.tier);
-    renderBook(t);
+    /* 'paid' — 오늘 테마에서 '서책 펼치기'를 눌러도 산 2027 사주 서책이 펼쳐진다 */
+    renderBook(t,'paid');
     closeModal();
     setTimeout(function(){ el('books').scrollIntoView({behavior:'smooth',block:'start'}); },140);
   }
@@ -5383,11 +5434,11 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
   if(resetDone) toast('봉인을 지웠소 · 아직 열리지 않은 처음 화면입니다');
 
   if(el('bkCopyTop')) el('bkCopyTop').addEventListener('click',function(){
-    if(!bookState.plain && state.profile) renderBook(bookState.tier||unlockState.tier||1);
+    if(!bookState.plain && state.profile) renderBook(bookState.tier||unlockState.tier||1, bookState.view);
     copyPlain(bookState.plain,'서책 전체를 복사했소 · 붙여 넣으시오');
   });
   if(el('bkCopyBot')) el('bkCopyBot').addEventListener('click',function(){
-    if(!bookState.plain && state.profile) renderBook(bookState.tier||unlockState.tier||1);
+    if(!bookState.plain && state.profile) renderBook(bookState.tier||unlockState.tier||1, bookState.view);
     copyPlain(bookState.plain,'서책 전체를 복사했소 · 붙여 넣으시오');
   });
   if(el('bkShareTop')) el('bkShareTop').addEventListener('click',doShare);
@@ -5429,8 +5480,9 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
 
   if(urlUnlockTier && !resetDone){
     if(state.profile){
-      if(!bookState.book) renderBook(unlockState.tier);
-      toast(unlockState.tier>=3?'봉인이 풀렸소 · 풀패키지가 펼쳐집니다':(unlockState.tier===2?'봉인이 풀렸소 · 평생 운명의서까지 펼쳐집니다':'봉인이 풀렸소 · 2027 신년비책이 펼쳐집니다'));
+      /* 결제하고 ?unlock=코드로 들어온 사람 — 오늘 테마에서도 산 2027 사주 서책을 바로 펼친다 */
+      renderBook(unlockState.tier,'paid');
+      unlockToast(urlUnlockTier);
     }else{
       /* 생년월일을 적기 전에 결제부터 한 사람 — 코드는 등록해 두고 사주 칸으로 안내한다 */
       toast('열람 코드가 이 브라우저에 등록되었소 · 사주를 적으면 서책이 펼쳐집니다');
