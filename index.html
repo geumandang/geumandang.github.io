@@ -2756,11 +2756,19 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
       out.push(P(seasonFlow(ctx,'상')));
       out.push(H('재물'));
       var moneyLine;
-      if(moneyOpen.length){
-        moneyLine=(moneyOpen.length===1)
-          ? '재물의 문은 '+mRef(moneyOpen[0])+'에 열리오 — '+moneyOpen[0].god+'의 하늘이니, 값을 올릴 일은 그 달에 올리시오.'
-          : '재물의 문은 '+byMonth(moneyOpen).map(mRef).join('·')+'에 열리오. 가장 값이 서는 달은 '+mRef(moneyOpen[0])+' — '+moneyOpen[0].god+'의 하늘이니, 값을 올릴 일은 그 달에 올리시오.';
+      /* 이 책의 2단 신호등이 관망·멈춤인 달은 '재물의 문이 열린 달'로 부르지 않는다.
+         재물 기운만 서는 달은 관망으로 따로 적어, 1단 재물 장과 2단 표가 같은 달을 열고 닫는 모순을 막는다 */
+      var genSig=function(mo){ var g=rows.filter(function(x){ return x.m===mo; })[0]; return g?sigOf(g.score):''; };
+      var moneyStrong=moneyOpen.filter(function(r){ return genSig(r.m)==='🟢'; });
+      var moneySoft=moneyOpen.filter(function(r){ return genSig(r.m)!=='🟢'; });
+      if(moneyStrong.length){
+        moneyLine=(moneyStrong.length===1)
+          ? '재물의 문은 '+mRef(moneyStrong[0])+'에 열리오 — '+moneyStrong[0].god+'의 하늘이니, 값을 올릴 일은 그 달에 올리시오.'
+          : '재물의 문은 '+byMonth(moneyStrong).map(mRef).join('·')+'에 열리오. 가장 값이 서는 달은 '+mRef(sortDesc(moneyStrong)[0])+' — '+sortDesc(moneyStrong)[0].god+'의 하늘이니, 값을 올릴 일은 그 달에 올리시오.';
+        if(moneySoft.length) moneyLine+=' '+byMonth(moneySoft).map(mRef).join('·')+'은 재물 기운이 서는 달이나 이 책의 신호는 관망이니, 새 값을 부르지 말고 이미 정한 값을 받아 두시오.';
         if(moneyLow&&sigOf(moneyLow.score)==='🔴') moneyLine+=' 반대로 '+mRef(moneyLow)+'에 돈이 새오. 서명과 큰 결제는 그 달 앞뒤로 나누시오.';
+      }else if(moneySoft.length){
+        moneyLine='이 반년에 재물의 문은 활짝 열리지 않소. 그 가운데 가장 나은 달은 '+mRef(sortDesc(moneySoft)[0])+' — '+sortDesc(moneySoft)[0].god+'의 하늘이나 신호는 관망이니, 새 값을 부르기보다 이미 정한 값을 받아 두시오.';
       }else if(moneyWait.length){
         moneyLine='이 반년에 재물의 문은 활짝 열리지 않소. 그 가운데 가장 나은 달은 '+mRef(sortDesc(moneyWait)[0])+' — '+sortDesc(moneyWait)[0].god+'의 하늘이나 신호는 관망이니, 새 값을 부르기보다 이미 정한 값을 받아 두시오.';
       }else{
