@@ -3067,7 +3067,11 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     out.push(LEAD('1단은 이 해를, 2단은 열두 달을 보았소. 3단은 삼 년을 한 상에 올리고, 움직일 때와 멈출 때를 날짜로 자르오.'));
     out.push(VD('2027년에 문을 열고, 2028년에 값을 치르고, 2029년에 자리를 굳히시오. 순서를 뒤집으면 같은 운도 흔들리오.'));
     out.push(P('삼 년 가운데 가장 무거운 해는 '+heavy.y+'년('+ganji(heavy.stem,heavy.branch)+')이오. '+heavy.god+'의 하늘이라 '+YEAR_SHORT[heavy.god]+'. 그 해에 큰 결정을 몰아 두시오.'));
-    out.push(P('움직일 때는 '+tm[0].goText+', 멈추거나 미룰 때는 '+josa(tm[0].stopText,'이오','요')+'. 네 가지 결정의 날짜를 아래 표에 다 적었소.'));
+    /* 결정마다 GO 달이 다르다 — 이직의 달만 적으면 아래 표와 어긋난다 */
+    var goList=tm.map(function(t){ return t.key+' '+t.goText; });
+    out.push(P(uniqList(tm.map(function(t){ return t.goText; })).length===1
+      ? '움직일 때는 '+tm[0].goText+', 멈추거나 미룰 때는 '+josa(tm[0].stopText,'이오','요')+'. 네 가지 결정의 날짜를 아래 표에 다 적었소.'
+      : '움직일 달은 결정마다 다르오 — '+goList.slice(0,-1).join(', ')+', '+josa(goList[goList.length-1],'이오','요')+'. 멈추거나 미룰 때는 '+josa(tm[0].stopText,'이오','요')+'. 네 가지 결정의 날짜를 아래 표에 다 적었소.'));
     out.push(P('부적은 색·방위·수·시간 네 가지요. 값은 들지 않소. 사서 붙이는 부적보다 오래 가오.'));
     out.push(P('귀인은 '+gwi+' 띠, 피할 사람은 '+josa(avoidTypes(ctx)[2][1],'이오','요')+'. 3단은 그 둘까지 짚어 드리오.'));
     out.push(QT('삼 년을 한눈에 보는 사람은 조급해하지 않소. 조급함은 대개 순서를 모르는 데서 오오.'));
@@ -3646,7 +3650,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     else if(elRel==='gi') elNote='오늘의 하늘은 그대의 忌神인 '+josa(EL_HZ[todayEl]+'('+todayEl+')','이오','요')+'. 힘이 겉도니 세게 밀지 말고 안으로 접으시오.';
     else elNote='오늘의 하늘은 '+josa(EL_HZ[todayEl]+'('+todayEl+')','이오','요')+'. 그대의 用神과는 다른 결이니 내 몫만 정확히 챙기시오.';
     if(elRel==='gi') colorNote='오늘은 '+EL_HZ[todayEl]+'('+todayEl+')의 기운이 무거우니, 그 색을 크게 두지 말고 '+EL_HZ[colorEl]+'('+colorEl+') 색을 곁에 두시오.';
-    else if(elRel==='yong') colorNote='오늘의 하늘이 그대의 用神과 같은 결이라, '+rec.color+'가 하루 종일 힘을 받소.';
+    else if(elRel==='yong') colorNote='오늘의 하늘이 그대의 用神과 같은 결이라, '+josa(rec.color,'이','가')+' 하루 종일 힘을 받소.';
     else colorNote='오늘은 '+EL_HZ[colorEl]+'('+colorEl+')의 날이오. '+rec.color+' 하나를 몸에 두고, 숫자는 '+luckyNum+'을 쓰시오.';
     var avoidBr=BR_KR.indexOf(CHUNG[BR_KR[b]]);
     var yukBr=BR_KR.indexOf(YUKHAP[BR_KR[b]]);
