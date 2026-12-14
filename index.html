@@ -4399,7 +4399,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
         stop=stopPm.length?monthNames(stopPm):'없소';
         verdict=goPm.length
           ? 'GO — '+(go.indexOf('·')>=0?go+' 가운데 한 달만 고르시오. 두 결정을 한 달에 몰지 마시오.':go+' 하나뿐이오. 그 달에 두 결정을 몰지 마시오.')
-          : 'GO — 이 해에는 '+def.key+'에 맞는 달이 없소. 가장 덜 막힌 '+monthNames(best.slice(0,1))+'에도 결론은 내지 마시오.';
+          : 'HOLD — 이 해에는 '+def.key+'에 맞는 달이 없소. 가장 덜 막힌 '+monthNames(best.slice(0,1))+'에도 결론은 내지 마시오.';
       }
       return {key:def.key, goText:go, stopText:stop, verdict:verdict};
     });
