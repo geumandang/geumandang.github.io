@@ -1340,9 +1340,9 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
       :'다른 것을 틀림이라 부르는 순간 이 인연이 먼저 지오.';
     var s2='배우자 자리인 일지끼리는 '+josa(dr,'이요','요')+'. 두 사람의 자리를 겹쳐 계산하면 '+g.score+'점, '+g.label+suf(g.label,'이라','라')+' 하겠소. '+judge;
     var s3;
-    if(g.fill1N>0&&g.fill2N>0) s3='상대의 여덟 글자에는 그대의 用神 '+EZT(g.A.a.yong,'이','가')+' '+g.fill1N+'자 있고, 그대의 글자에도 상대의 用神 '+EZT(g.B.a.yong,'이','가')+' '+g.fill2N+'자 있소. 서로가 서로의 약이 되는 드문 자리요.';
-    else if(g.fill1N>0) s3='상대의 여덟 글자에 그대의 用神 '+EZT(g.A.a.yong,'이','가')+' '+g.fill1N+'자 있소. 그대는 상대 곁에서 이유 없이 숨이 편해지오. 다만 그대의 글자는 상대의 목마름을 채우지 못하니, 상대에게 그대는 늘 목마른 사람이오.';
-    else if(g.fill2N>0) s3='그대의 여덟 글자에 상대의 用神 '+EZT(g.B.a.yong,'이','가')+' '+g.fill2N+'자 있소. 상대가 그대에게 기대는 사이요. 그 기댐이 무거워지면 그대가 먼저 마르니, 채워 주되 다 주지는 마시오.';
+    if(g.fill1N>0&&g.fill2N>0) s3='상대의 여덟 글자에는 그대의 '+g.fill1Txt+'가 있고, 그대의 글자에도 상대의 '+g.fill2Txt+'가 있소. 서로가 서로의 약이 되는 드문 자리요.';
+    else if(g.fill1N>0) s3='상대의 여덟 글자에 그대의 '+g.fill1Txt+'가 있소. 그대는 상대 곁에서 이유 없이 숨이 편해지오. 다만 그대의 글자는 상대의 목마름을 채우지 못하니, 상대에게 그대는 늘 목마른 사람이오.';
+    else if(g.fill2N>0) s3='그대의 여덟 글자에 상대의 '+g.fill2Txt+'가 있소. 상대가 그대에게 기대는 사이요. 그 기댐이 무거워지면 그대가 먼저 마르니, 채워 주되 다 주지는 마시오.';
     else s3='두 사람의 글자 어디에도 서로의 用神이 드러나지 않았소. 끌림은 크나 오래 곁에 있으면 둘 다 마르오. 두 사람이 밖에서 그 기운을 함께 채워야 하오.';
     var e1='두 사람의 원국을 맞대면 합 '+g.hapN+'군데 · 충 '+g.chungN+'군데 · 형 '+g.hyeongN+'군데 · 원진 '+g.wonjinN+'군데요.';
     var e2;
@@ -3325,6 +3325,12 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     });
     var fill1N=fill1.reduce(function(s,x){ return s+x.n; },0);
     var fill2N=fill2.reduce(function(s,x){ return s+x.n; },0);
+    /* 用神과 喜神을 각각 몇 자 들고 있는지 — 합계(fill1N)를 用神 한 자의 수로 부르지 않게 */
+    function fillTxt(list, yongEl){
+      return list.map(function(x){
+        return (x.el===yongEl?'用神 ':'喜神 ')+EL_HZ[x.el]+'('+x.el+') '+x.n+'자';
+      }).join(' · ');
+    }
     var yongHit=(STEM_EL[B.d.day.stem]===A.a.yong);
     var giHit=(STEM_EL[B.d.day.stem]===A.a.gi);
     var chungN=0, hapN=0, hyeongN=0, haeN=0, wonjinN=0;
@@ -3361,6 +3367,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     return {
       A:A,B:B,stemHap:stemHap,stemK:stemK,dayRel:dayRel,cross:cross,fulls:fulls,
       fill1:fill1,fill2:fill2,fill1N:fill1N,fill2N:fill2N,
+      fill1Txt:fillTxt(fill1,A.a.yong),fill2Txt:fillTxt(fill2,B.a.yong),
       yongHit:yongHit,giHit:giHit,chungN:chungN,hapN:hapN,hyeongN:hyeongN,haeN:haeN,wonjinN:wonjinN,
       score:score,label:label
     };
@@ -3429,7 +3436,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     h+='<dl class="bk-kv">'+rows.map(function(r){ return '<div><dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+(r[2]!=='—'?'<br>'+esc(r[2]):'')+'</dd></div>'; }).join('')+'</dl>';
     h+='<p class="tc-note">'+stemHapSentence(g)+'</p>';
     h+='<p class="tc-note">'+(g.fill1N
-      ? '상대의 여덟 글자에 그대의 用神인 '+EL_HZ[g.A.a.yong]+'('+g.A.a.yong+')의 기운이 '+g.fill1N+'자 있소. 그래서 그대는 상대 곁에서 이유 없이 숨이 편해지오.'
+      ? '상대의 여덟 글자에 그대의 '+g.fill1Txt+'가 있소. 그래서 그대는 상대 곁에서 이유 없이 숨이 편해지오.'
       : '상대의 여덟 글자에는 그대의 用神인 '+EL_HZ[g.A.a.yong]+'('+g.A.a.yong+')의 기운이 드러나지 않았소. 끌림은 크나 오래 곁에 있으면 그대가 마르오 — 두 사람이 밖에서 그 기운을 함께 채워야 하오.')+'</p>';
     h+='<p class="tc-caution">이 점수는 두 사람의 글자에서 계산한 자리일 뿐, 마음을 정하는 것은 두 사람의 몫이오. 아래 密書에서 끌리는 이유와 갈등이 터지는 자리, 오래 가는 처방까지 적었소.</p>';
     return h;
@@ -4179,7 +4186,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     ul.push('일간 — '+(g.stemHap?('천간합 '+EZT(g.stemHap,'이오','요')+'. 하늘에서 이미 묶인 자리요.'):('합은 아니오. '+g.stemK.text+' 자리요.')));
     ul.push('일지 — '+josa(dayRelNames,'이오','요')+'. 살림의 자리가 '+(g.dayRel.some(function(r){ return r.kind==='육합'; })?'맞물렸소.':(g.dayRel.some(function(r){ return r.kind==='충'; })?'정면으로 부딪히오.':'부딪히지도 얽히지도 않소.')));
     ul.push('원국 사이 — 합 '+g.hapN+' · 충 '+g.chungN+' · 형 '+g.hyeongN+' · 해 '+g.haeN+' · 원진 '+g.wonjinN+'이오.'+(g.fulls.length?' 두 사람을 모으면 '+g.fulls[0].name+'이 완성되오.':''));
-    ul.push('오행 보완 — '+(g.fill1N?('상대가 그대의 약 '+EZT(a1.yong,'을','를')+' '+g.fill1N+'자 들고 있소.'):('상대는 그대의 약을 들고 있지 않소.'))+' '+(g.fill2N?'그대도 상대의 약을 '+g.fill2N+'자 들고 있소.':'그대는 상대의 약을 채우지 못하오.'));
+    ul.push('오행 보완 — '+(g.fill1N?('상대가 그대의 '+g.fill1Txt+'를 들고 있소.'):('상대는 그대의 약을 들고 있지 않소.'))+' '+(g.fill2N?'그대도 상대의 '+g.fill2Txt+'를 들고 있소.':'그대는 상대의 약을 채우지 못하오.'));
     chs.push(CH('合 沖 — 점수의 근거','合沖',[
       P('점수는 느낌이 아니라 글자에서 나왔소. 네 줄로 줄이면 이러하오.'),
       UL(ul),
