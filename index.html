@@ -2399,6 +2399,10 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     return false;
   }
   function josa(s,w,wo){ return s+(hasJong(s)?w:wo); }
+  /* 숫자 뒤 조사는 읽는 소리(일·이·삼·사·오·육·칠·팔·구·십)의 받침으로 고른다 —
+     사이트는 숫자를 소리로 읽으므로('2와 7') '2을'이 아니라 '2를', '5을'이 아니라 '5를'이 맞다 */
+  var NUM_SAY={1:'일',2:'이',3:'삼',4:'사',5:'오',6:'육',7:'칠',8:'팔',9:'구',10:'십'};
+  function numJosa(n,w,wo){ return String(n)+(hasJong(NUM_SAY[String(n)]||String(n))?w:wo); }
   function uniqList(a){ var o=[]; a.forEach(function(v){ if(o.indexOf(v)<0) o.push(v); }); return o; }
   function EZT(el,w,wo){ return EL_HZ[el]+'('+el+')'+(hasJong(el)?w:wo); }
   function P(x){ return {t:'p',x:x}; }
@@ -3658,7 +3662,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
     else elNote='오늘의 하늘은 '+josa(EL_HZ[todayEl]+'('+todayEl+')','이오','요')+'. 그대의 用神과는 다른 결이니 내 몫만 정확히 챙기시오.';
     if(elRel==='gi') colorNote='오늘은 '+EL_HZ[todayEl]+'('+todayEl+')의 기운이 무거우니, 그 색을 크게 두지 말고 '+EL_HZ[colorEl]+'('+colorEl+') 색을 곁에 두시오.';
     else if(elRel==='yong') colorNote='오늘의 하늘이 그대의 用神과 같은 결이라, '+josa(rec.color,'이','가')+' 하루 종일 힘을 받소.';
-    else colorNote='오늘은 '+EL_HZ[colorEl]+'('+colorEl+')의 날이오. '+rec.color+' 하나를 몸에 두고, 숫자는 '+luckyNum+'을 쓰시오.';
+    else colorNote='오늘은 '+EL_HZ[colorEl]+'('+colorEl+')의 날이오. '+rec.color+' 하나를 몸에 두고, 숫자는 '+numJosa(luckyNum,'을','를')+' 쓰시오.';
     var avoidBr=BR_KR.indexOf(CHUNG[BR_KR[b]]);
     var yukBr=BR_KR.indexOf(YUKHAP[BR_KR[b]]);
     var natalChung = d?natal.map(function(x,i){ return x===BR_KR[avoidBr]?x:null; }).filter(Boolean):[];
