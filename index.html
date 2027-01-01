@@ -807,7 +807,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
         <div class="field">
           <label for="birth">생년월일</label>
           <input class="input" id="birth" name="birth" type="text" inputmode="numeric" autocomplete="bday" maxlength="10" placeholder="예: 0000-00-00" aria-describedby="birthHint" required>
-          <p class="field-hint" id="birthHint">숫자만 쳐도 0000-00-00 처럼 정리됩니다 · 1920~2026년</p>
+          <p class="field-hint" id="birthHint">숫자만 쳐도 0000-00-00 처럼 정리됩니다 · 1920~2027년</p>
           <p class="field-err" id="birthErr" role="alert"></p>
         </div>
 
@@ -1559,7 +1559,7 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
   /* =========================================================
      2-B. 생년월일 · 숫자 8자리 직접 입력 (아이폰 숫자 키패드)
      ========================================================= */
-  var BIRTH_MIN_Y=1920, BIRTH_MAX_Y=2026;
+  var BIRTH_MIN_Y=1920, BIRTH_MAX_Y=new Date().getFullYear(); /* 해가 바뀌면 그 해까지 — 2026으로 굳어 있어 2027-01-01부터 2027년생이 막히던 것 */
   var $birth=el('birth'), $birthErr=el('birthErr');
   var BIRTH_HINT='생년월일을 숫자 8자리로 적어 주십시오. 예: 00000000';
 
@@ -1597,6 +1597,9 @@ footer .fh{margin-top:14px;font-size:11px;letter-spacing:.5em;color:rgba(217,182
   }
 
   if($birth){
+    // 해가 바뀌면 연도 범위 안내도 함께 따라간다 (1920~2026년으로 굳어 있던 문구)
+    var $birthHint=el('birthHint');
+    if($birthHint) $birthHint.textContent='숫자만 쳐도 0000-00-00 처럼 정리됩니다 · '+BIRTH_MIN_Y+'~'+BIRTH_MAX_Y+'년';
     // 입력하는 대로 0000-00-00 형태로 하이픈을 넣어 준다
     $birth.addEventListener('input',function(){
       var ds=birthDigits($birth.value);
